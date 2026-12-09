@@ -63,7 +63,7 @@ addParagraph('Training covered React.js, React Native with Expo, Node.js, Expres
 
 addSection('Education')
 addLine('B.Sc. in Computer Science | University of Gondar, Ethiopia', { bold: true })
-addParagraph('Graduated June 23, 2026 | CGPA: 3.27/4.00 | National Exit Exam: 60%')
+addParagraph('Graduated June 2026')
 
 addSection('Certifications and additional training')
 addParagraph('Full-Stack Web & Mobile App Development - Erkab Skills Training Organization (2026)')

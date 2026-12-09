@@ -5,11 +5,12 @@ export const personalInfo = {
   location: 'Gondar, Amhara, Ethiopia',
   email: 'seteybrhaney8@gmail.com',
   phones: ['+251 922 487 435', '+251 943 837 543'],
-  github: ['https://github.com/setey21', 'https://github.com/setey'],
+  github: ['https://github.com/setey21'],
+  portfolio: 'https://i-am-setey.vercel.app/',
   education: {
     degree: 'B.Sc. in Computer Science',
     university: 'University of Gondar, Ethiopia',
-    graduation: 'June 23, 2026',
+    graduation: 'June 2026',
   },
 }
 
@@ -20,44 +21,40 @@ export const navItems = [
   ['Experience', 'experience'],
   ['Projects', 'projects'],
   ['Education', 'education'],
+  ['Certifications', 'certifications'],
   ['Contact', 'contact'],
 ]
 
 export const skills = [
   {
-    category: 'Languages',
-    items: ['Amharic - Native', 'English - Professional', 'Tigrinya - Native'],
-    description: 'Communication skills across local and professional contexts.',
-  },
-  {
-    category: 'Frontend Development',
+    category: 'Frontend',
     items: ['HTML5', 'CSS3', 'JavaScript', 'React.js'],
-    description: 'Responsive and accessible interfaces built with modern web technologies.',
+    description: 'Interface development with modern web technologies.',
   },
   {
-    category: 'Backend & APIs',
+    category: 'Backend',
     items: ['Node.js', 'Express.js', 'RESTful API development', 'API integration'],
-    description: 'Server-side application concepts and structured API integration.',
+    description: 'Server-side development and API integration.',
   },
   {
-    category: 'Mobile Development',
+    category: 'Mobile',
     items: ['React Native', 'Expo'],
-    description: 'Cross-platform mobile application development concepts.',
+    description: 'Cross-platform mobile application development.',
   },
   {
-    category: 'Database Technologies',
+    category: 'Database',
     items: ['PostgreSQL', 'Oracle SQL', 'Database design', 'Backup & optimization'],
-    description: 'Database operations, administration concepts, and structured data design.',
+    description: 'SQL, database operations, design, backup, and optimization.',
   },
   {
-    category: 'IT Infrastructure',
+    category: 'IT & Infrastructure',
     items: ['Windows Server', 'Ubuntu Linux', 'Active Directory', 'LAN', 'DNS', 'DHCP'],
-    description: 'Practical experience supporting networks, systems, users, and infrastructure.',
+    description: 'Systems, user administration, networking, and infrastructure.',
   },
   {
-    category: 'Development Tools',
+    category: 'Tools',
     items: ['Git', 'GitHub', 'VS Code', 'Vercel', 'Render'],
-    description: 'Version control, development workflows, and application deployment tools.',
+    description: 'Version control, development, and deployment workflows.',
   },
 ]
 
@@ -77,7 +74,7 @@ export const experience = [
     ],
   },
   {
-    type: 'Postgraduate intensive training',
+    type: 'Professional training',
     role: 'Full-Stack Web & Mobile Development',
     organization: 'Erkab Skills Training Organization',
     date: '2026 | 3 Months',
@@ -96,24 +93,21 @@ export const projects = [
   {
     title: 'Smart Digital Job & Skill Matching Portal',
     category: 'Web Development',
-    description:
-      'Project concept for connecting job opportunities with relevant skills. Detailed features and live status are still being documented.',
-    stack: ['React.js', 'REST API concepts'],
+    description: 'A web project area listed in my CV. A detailed feature overview and verified demo are not available yet.',
+    stack: ['React.js', 'REST APIs'],
     placeholder: true,
   },
   {
     title: 'Doctor AI — Mobile Health Assistant',
     category: 'Mobile Development',
-    description:
-      'Mobile health assistant project. A detailed description, available build, and repository link can be added when verified project assets are provided.',
+    description: 'A mobile health project area listed in my CV. A detailed feature overview and verified demo are not available yet.',
     stack: ['React Native', 'Expo'],
     placeholder: true,
   },
   {
     title: 'Academic & Database Systems',
     category: 'Database Systems',
-    description:
-      'Academic database-oriented project area covering structured data, SQL operations, and system administration concepts.',
+    description: 'Academic and database systems work listed in my CV. A detailed overview and verified repository are not available yet.',
     stack: ['Oracle SQL', 'PostgreSQL'],
     placeholder: true,
   },
@@ -137,21 +131,3 @@ export const certifications = [
   },
 ]
 
-export const services = [
-  ['Responsive Website Development', 'Build clean, responsive interfaces for desktop and mobile devices.'],
-  ['React.js Frontend Development', 'Create maintainable component-based React applications.'],
-  ['Full-Stack Web Applications', 'Develop connected frontend and backend application concepts.'],
-  ['Mobile Application Development', 'Build cross-platform mobile interfaces with React Native and Expo.'],
-  ['RESTful API Development', 'Design structured API concepts and application integrations.'],
-  ['Database Design & Administration', 'Support data modeling, SQL operations, backup, and optimization concepts.'],
-  ['Basic IT Infrastructure Support', 'Assist with operating systems, users, networking, and system administration.'],
-]
-
-export const processSteps = [
-  ['01', 'Understand the Problem', 'Clarify the goal, users, constraints, and expected outcome.'],
-  ['02', 'Research and Plan', 'Define requirements and select a practical technical approach.'],
-  ['03', 'Design the User Experience', 'Create clear layouts, accessible flows, and consistent interfaces.'],
-  ['04', 'Develop the Application', 'Build reusable components and reliable application behavior.'],
-  ['05', 'Test and Debug', 'Validate functionality, responsiveness, and edge cases.'],
-  ['06', 'Improve and Maintain', 'Review performance and refine the solution over time.'],
-]
