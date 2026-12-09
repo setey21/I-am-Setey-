@@ -170,7 +170,13 @@ function Portfolio() {
   const reducedMotion = reducedMotionPreference === true
   const revealVariants = reducedMotion ? reducedRevealVariants : fadeUpVariants
   const listStaggerVariants = reducedMotion ? reducedStaggerVariants : staggerVariants
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('theme')
+    const savedPreferenceVersion = localStorage.getItem('theme-preference-version')
+    return savedTheme === 'dark' || (savedTheme === 'light' && savedPreferenceVersion === '2')
+      ? savedTheme
+      : 'dark'
+  })
   const [language, setLanguage] = useState(() => {
     const savedLanguage = localStorage.getItem('language')
     return savedLanguage === 'am' || savedLanguage === 'ti' ? savedLanguage : 'en'
@@ -191,6 +197,8 @@ function Portfolio() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('theme', theme)
+    localStorage.setItem('theme-preference-version', '2')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101E30' : '#FFFFFF')
   }, [theme])
 
   useEffect(() => {

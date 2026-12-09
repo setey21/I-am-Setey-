@@ -3,15 +3,15 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #f4f6f9;
-  --bg-secondary: #eaf0f4;
+  --bg: #ffffff;
+  --bg-secondary: #f4f6f9;
   --card: #ffffff;
   --text: #101e30;
   --muted: #596777;
   --accent: #b7f52a;
   --accent-ink: #101e30;
   --border: #dce3e9;
-  --nav: rgba(244, 246, 249, 0.94);
+  --nav: rgba(255, 255, 255, 0.94);
   --shadow: 0 20px 55px rgba(16, 30, 48, 0.09);
   color: var(--text);
   background: var(--bg);
