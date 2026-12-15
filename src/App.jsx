@@ -166,6 +166,7 @@ function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadU
 }
 
 function Portfolio() {
+  const cvDownloadUrl = '/images/seteysetey22%20(1).pdf'
   const reducedMotionPreference = useReducedMotion()
   const reducedMotion = reducedMotionPreference === true
   const revealVariants = reducedMotion ? reducedRevealVariants : fadeUpVariants
@@ -181,8 +182,6 @@ function Portfolio() {
     const savedLanguage = localStorage.getItem('language')
     return savedLanguage === 'am' || savedLanguage === 'ti' ? savedLanguage : 'en'
   })
-  const [cvDownloadUrl, setCvDownloadUrl] = useState('/Setey-Brhaney-Haftie-CV.pdf')
-  const [cvLoadError, setCvLoadError] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [projectFilter, setProjectFilter] = useState('All')
@@ -210,21 +209,6 @@ function Portfolio() {
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', t.pageDescription)
   }, [language, t])
 
-  useEffect(() => {
-    let cancelled = false
-    fetch('/api/cv', { cache: 'no-store' })
-      .then((response) => {
-        if (!response.ok) throw new Error('Could not check the current CV.')
-        return response.json()
-      })
-      .then((result) => {
-        if (!cancelled && result?.downloadUrl) setCvDownloadUrl(result.downloadUrl)
-      })
-      .catch(() => {
-        if (!cancelled) setCvLoadError(true)
-      })
-    return () => { cancelled = true }
-  }, [])
 
   useEffect(() => {
     const onScroll = () => {
@@ -449,6 +433,12 @@ function Portfolio() {
                   </motion.article>
                 ))}
               </motion.div>
+              <motion.div className="about-languages" variants={revealVariants}>
+                <p className="languages-label">{t.about.languagesTitle}</p>
+                <div className="tag-list">
+                  {t.about.languages.map((language) => <span key={language}>{language}</span>)}
+                </div>
+              </motion.div>
             </motion.div>
           </motion.div>
         </AnimatedSection>
@@ -552,7 +542,6 @@ function Portfolio() {
                 <p className="cv-label">{t.education.cvHeading}</p>
                 <strong>{t.education.cvTitle}</strong>
                 <p className="cv-note">{t.education.cvDescription}</p>
-                {cvLoadError && <p className="cv-note" role="status">{t.education.unavailable}</p>}
               </div>
               <motion.a className="button" href={cvDownloadUrl} download whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.98 }} transition={{ duration: 0.25, ease: 'easeOut' }}><Download /> {t.education.download}</motion.a>
             </motion.div>

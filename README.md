@@ -1,30 +1,20 @@
 # Setey Brhaney Haftie - Professional Portfolio
 
-A responsive React portfolio with a private CV-management dashboard and an email-enabled contact form. Vercel serverless API routes handle administrator sign-in, CV uploads, and contact form delivery. The CV is stored in Vercel Blob as a public PDF so portfolio visitors can download the current version. Contact messages are sent to the email address shown on the portfolio through Resend. No database is used.
+A responsive React portfolio with a private CV-management dashboard and an email-enabled contact form. Vercel serverless API routes handle administrator sign-in, CV uploads, and contact form delivery. Contact messages are sent to the email address shown on the portfolio through Resend. No database is used.
 
 ## What visitors can do
 
 - View the portfolio, education, skills, internship, training, project areas, and contact details.
-- Download the current public CV.
+- Download the public CV PDF.
 - Send a message through the contact form. The message is delivered to the portfolio email address, and the visitor's email is set as the reply-to address.
 
 Visitors do not receive an upload control. The `/admin` page is not linked in the public navigation. Someone who types `/admin` can reach the sign-in screen, but cannot see the authenticated dashboard or upload anything without the administrator password.
 
-## How CV publishing works
+## Public CV download
 
-1. The administrator opens `https://your-domain.vercel.app/admin`.
-2. They enter the password configured only in Vercel environment variables.
-3. The server issues a signed, HTTP-only, secure session cookie that expires after eight hours. The password and Blob credentials are never included in the browser bundle.
-4. The administrator selects a PDF up to 50 MB and chooses **Upload and publish CV**.
-5. The protected API validates the session, same-origin request, allowed CV path, PDF content type, and maximum size before issuing a short-lived upload token.
-6. The browser uploads directly to Vercel Blob. Files larger than 4 MB use multipart transfer, so the file does not pass through the serverless function request-body limit.
-7. Vercel Blob validates the restricted token and upload completion. The previous CV at the fixed path is overwritten.
-8. The public portfolio reads the file's download URL from `/api/cv`. Visitors can download the new CV; they cannot upload or change it. After uploading, reload the public page if it was already open.
+The portfolio's Download CV links serve `public/images/seteysetey22 (1).pdf` directly. This is the original provided PDF; the build copies it unchanged. Public downloads do not use the CV API or modify the PDF.
 
-The CV itself is intentionally public. Anyone with the portfolio can download it. The dashboard is private, not the CV.
-The Blob file uses a 60-second cache lifetime, so a recently cached download may take up to about a minute to reflect a replacement.
-
-The included `public/Setey-Brhaney-Haftie-CV.pdf` is the fallback CV generated from the details supplied for this project. A CV uploaded through the dashboard is stored in Blob and takes precedence over that fallback. Older versions are overwritten at the same Blob path.
+The private `/admin` dashboard and Blob upload API remain separate from the public download links. Uploading a PDF there does not replace the public static CV.
 
 ## One-time Vercel setup
 
@@ -128,10 +118,10 @@ npm run build
 - `src/data/content.js` - Portfolio content.
 - `api/admin/` - Password login, session check, logout, and protected upload endpoints.
 - `api/contact.js` - Validates contact messages and sends them using Resend.
-- `api/cv.js` - Provides the current public CV download URL.
+- `api/cv.js` - CV storage metadata endpoint used by the private dashboard.
 - `server/adminAuth.js` - Signed session and origin-validation helpers.
 - `public/images/setey.jpg` - Provided portrait.
-- `public/Setey-Brhaney-Haftie-CV.pdf` - Included fallback CV.
+- `public/images/seteysetey22 (1).pdf` - Public CV PDF served by the portfolio download links.
 - `.env.example` - Names and minimum requirements for administrator secrets; it contains no real credentials.
 - `tests/adminAuth.test.js` - Authentication, origin, and invalid-upload tests.
 - `vercel.json` - Rewrites `/admin` to the React app and prevents indexing that path.

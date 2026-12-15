@@ -71,7 +71,7 @@ addParagraph('Employability & Entrepreneurship Skills - CEED, University of Gond
 addParagraph('English Language Proficiency - Office of the Registrar, University of Gondar (2026)')
 
 addSection('Languages and project areas')
-addParagraph('Languages: Amharic (native), Tigrinya (fluent), English (proficient - academic and technical).')
+addParagraph('Languages: English; Amharic (Mother tongue); Tigrinya (Mother tongue).')
 addParagraph('Project areas: Smart Digital Job & Skill Matching Portal; Doctor AI - Mobile Health Assistant; Academic & Database Systems. Detailed project features and live links are not listed until verified.')
 
 const escapePdfText = (text) => text.replace(/[\\()]/g, '\\$&')

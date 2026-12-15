@@ -62,6 +62,8 @@ export const translations = {
         { value: 'July–Sep 2025', label: 'IT internship' },
         { value: 'B.Sc.', label: 'Computer Science' },
       ],
+      languagesTitle: 'Languages',
+      languages: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
     },
     skills: {
       eyebrow: 'Technical Skills',
@@ -273,6 +275,8 @@ export const translations = {
         { value: 'ሐምሌ–መስከረም 2025', label: 'የአይቲ ልምምድ' },
         { value: 'B.Sc.', label: 'የኮምፒውተር ሳይንስ' },
       ],
+      languagesTitle: 'ቋንቋዎች',
+      languages: ['እንግሊዝኛ', 'አማርኛ — የእናት ቋንቋ', 'ትግርኛ — የእናት ቋንቋ'],
     },
     skills: {
       eyebrow: 'ቴክኒካዊ ክህሎቶች',
@@ -484,6 +488,8 @@ export const translations = {
         { value: 'ሓምለ–መስከረም 2025', label: 'ልምምድ ኣይቲ' },
         { value: 'B.Sc.', label: 'ኮምፒዩተር ሳይንስ' },
       ],
+      languagesTitle: 'ቋንቋታት',
+      languages: ['እንግሊዝኛ', 'ኣማርኛ — ናይ ኣደ ቋንቋ', 'ትግርኛ — ናይ ኣደ ቋንቋ'],
     },
     skills: {
       eyebrow: 'ቴክኒካዊ ክእለታት',

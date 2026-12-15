@@ -125,6 +125,8 @@ main { overflow: hidden; }
 .stat-card { display: flex; min-height: 105px; min-width: 0; flex-direction: column; justify-content: center; padding: 16px 19px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .stat-card strong { color: var(--text); font-size: clamp(19px, 2vw, 25px); font-weight: 760; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .stat-card span { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.languages-label { margin: 0; color: var(--text); font-size: 13px; font-weight: 700; }
+.about-languages .tag-list { margin-top: 8px; }
 
 .card-grid { display: grid; gap: 14px; }
 .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

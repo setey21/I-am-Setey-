@@ -6,6 +6,11 @@ import {
 import { translations } from '../src/data/translations.js'
 
 const locales = ['en', 'am', 'ti']
+const expectedLanguages = {
+  en: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
+  am: ['እንግሊዝኛ', 'አማርኛ — የእናት ቋንቋ', 'ትግርኛ — የእናት ቋንቋ'],
+  ti: ['እንግሊዝኛ', 'ኣማርኛ — ናይ ኣደ ቋንቋ', 'ትግርኛ — ናይ ኣደ ቋንቋ'],
+}
 
 function getShape(value) {
   if (Array.isArray(value)) return value.map(getShape)
@@ -33,6 +38,9 @@ describe('portfolio translations', () => {
     assert.notEqual(translations.ti.navigation.home, translations.en.navigation.home)
     assert.equal(translations.am.identity.name, 'ሰጠይ ብርሃነይ ሃፍቴ')
     assert.equal(translations.ti.identity.name, 'ሰጠይ ብርሃነይ ሃፍቴ')
+    for (const locale of locales) {
+      assert.deepEqual(translations[locale].about.languages, expectedLanguages[locale])
+    }
   })
 
   it('covers every content-driven navigation item, skill, experience, project, and certification', () => {
