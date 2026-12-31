@@ -1218,6 +1218,12 @@ export default function AdminDashboard() {
   const uploadMedia = async (event) => {
     event.preventDefault()
     if (!selectedFile) return setError('Choose an image, video, or PDF first.')
+    const mimeType = String(selectedFile.type || '').toLowerCase()
+    const hasExtension = /\.[^.]+$/.test(selectedFile.name)
+    const isGenericMime = ['', 'application/octet-stream', 'binary/octet-stream'].includes(mimeType)
+    const isVideo = mimeType.startsWith('video/')
+      || /\.(?:mp4|webm|mov|qt)$/i.test(selectedFile.name)
+      || (!hasExtension && isGenericMime)
     setBusy(true)
     setError('')
     setSuccess('')
@@ -1226,9 +1232,7 @@ export default function AdminDashboard() {
     try {
       await adminApi.uploadMedia(
         selectedFile,
-        selectedFile.type.startsWith('video/') || /\.(?:mp4|webm|mov|qt)$/i.test(selectedFile.name)
-          ? 'videos'
-          : 'general',
+        isVideo ? 'videos' : 'general',
         'SBH portfolio media',
         (progress) => setMediaUploadProgress(progress),
       )
@@ -2696,7 +2700,7 @@ export default function AdminDashboard() {
               <label>Select image, video, or PDF<input
                 ref={mediaInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,.mp4,video/webm,.webm,video/quicktime,.mov,.qt,application/pdf"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,.mp4,video/webm,.webm,video/quicktime,.mov,.qt,application/pdf,application/octet-stream"
                 onChange={(event) => {
                   setSelectedFile(event.target.files?.[0] || null)
                   setMediaUploadFailed(false)
