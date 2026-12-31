@@ -23,11 +23,31 @@ test('CV search includes position, department, and description with publication 
     department: 'Infrastructure',
     description: 'Switching and routing',
     is_published: true,
+    resource_type: 'document',
+    mime_type: 'application/pdf',
+    storage_provider: 'cloudinary',
+    cleanup_pending: false,
+    public_url: 'https://res.cloudinary.com/example/raw/upload/v1/cv.pdf',
   }
 
   assert.equal(resumeMatchesFilter(resume, 'routing', 'published'), true)
   assert.equal(resumeMatchesFilter(resume, 'network', 'all'), true)
   assert.equal(resumeMatchesFilter(resume, 'infrastructure', 'draft'), false)
+})
+
+test('does not present a published CV with an invalid delivery URL as published', () => {
+  const resume = {
+    title: 'Broken CV',
+    is_published: true,
+    resource_type: 'document',
+    mime_type: 'application/pdf',
+    storage_provider: 'cloudinary',
+    cleanup_pending: false,
+    public_url: 'https://res.cloudinary.com/example/image/upload/v1/cv.pdf',
+  }
+
+  assert.equal(resumeMatchesFilter(resume, '', 'published'), false)
+  assert.equal(resumeMatchesFilter(resume, '', 'draft'), true)
 })
 
 test('serializes editable publication, featured, and order fields', () => {

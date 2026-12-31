@@ -15,8 +15,13 @@ export function createResumeDraft(file, id, displayOrder = 0) {
 }
 
 export function resumeMatchesFilter(resume, query, status) {
-  if (status === 'published' && !resume.is_published) return false
-  if (status === 'draft' && resume.is_published) return false
+  const isDeliverable = resume.resource_type === 'document'
+    && resume.mime_type === 'application/pdf'
+    && resume.storage_provider === 'cloudinary'
+    && resume.cleanup_pending !== true
+    && /^https:\/\/res[.]cloudinary[.]com\/[^/]+\/raw\/upload\/.+[.]pdf$/i.test(resume.public_url || '')
+  if (status === 'published' && (!resume.is_published || !isDeliverable)) return false
+  if (status === 'draft' && resume.is_published && isDeliverable) return false
   const normalizedQuery = query.trim().toLowerCase()
   if (!normalizedQuery) return true
   return [

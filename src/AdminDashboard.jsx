@@ -84,6 +84,8 @@ function mediaHasVerifiedPdfDelivery(item) {
     const url = new URL(item.public_url)
     return item.resource_type === 'document'
       && item.mime_type === 'application/pdf'
+      && item.storage_provider === 'cloudinary'
+      && item.cleanup_pending !== true
       && url.protocol === 'https:'
       && url.hostname === 'res.cloudinary.com'
       && /^\/[^/]+\/raw\/upload\/.+\.pdf$/i.test(url.pathname)
@@ -231,6 +233,7 @@ export default function AdminDashboard() {
   const [existingCvMediaId, setExistingCvMediaId] = useState('')
   const [existingCvTitle, setExistingCvTitle] = useState('')
   const [cvDrafts, setCvDrafts] = useState([])
+  const [cvReplacementDraft, setCvReplacementDraft] = useState(null)
   const [editingCvId, setEditingCvId] = useState(null)
   const [cvDraft, setCvDraft] = useState({
     title: '',
@@ -253,6 +256,7 @@ export default function AdminDashboard() {
   const projectSubmitLock = useRef(false)
   const galleryUploadLock = useRef(false)
   const screenshotSubmitLock = useRef(false)
+  const cvReplaceLock = useRef(false)
   const projectFormRef = useRef(null)
   const projectEditorRef = useRef(null)
   const projectListRef = useRef(null)
@@ -1222,7 +1226,9 @@ export default function AdminDashboard() {
     try {
       await adminApi.uploadMedia(
         selectedFile,
-        selectedFile.type.startsWith('video/') ? 'videos' : 'general',
+        selectedFile.type.startsWith('video/') || /\.(?:mp4|webm|mov|qt)$/i.test(selectedFile.name)
+          ? 'videos'
+          : 'general',
         'SBH portfolio media',
         (progress) => setMediaUploadProgress(progress),
       )
@@ -1481,7 +1487,7 @@ export default function AdminDashboard() {
     setError('')
     setSuccess('')
     const created = []
-    for (const draft of cvDrafts) {
+    for (const draft of cvDrafts.filter((item) => item.status !== 'uploaded')) {
       try {
         setCvDrafts((items) => items.map((item) => item.id === draft.id
           ? { ...item, status: 'uploading' }
@@ -1679,16 +1685,35 @@ export default function AdminDashboard() {
   }
 
   const replaceCv = async (resume, file) => {
-    if (!file) return
+    if (!resume || !file || cvReplaceLock.current) return
     if (file.size > MAX_FILE_BYTES) return setError(`${file.name} must be 50 MB or smaller.`)
-    if (!/\.pdf$/i.test(file.name) || file.type !== 'application/pdf') {
+    if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) {
       return setError('The replacement must be a PDF file.')
     }
+    cvReplaceLock.current = true
+    setCvReplacementDraft({ resumeId: resume.id, file, progress: 0, error: '' })
     setBusy(true)
     setError('')
     setSuccess('')
     try {
-      const uploaded = await adminApi.uploadMedia(file, 'resumes', resume.title)
+      const uploaded = await adminApi.uploadMedia(
+        file,
+        'resumes',
+        resume.title,
+        (progress) => setCvReplacementDraft((draft) => draft
+          ? { ...draft, progress }
+          : draft),
+      )
+      if (uploaded.item.id === resume.media_id) {
+        setResumes((await adminApi.resumes()).items || [])
+        setMedia((await adminApi.media()).items || [])
+        setCvReplacementDraft(null)
+        setReplaceCvId(null)
+        setSuccess(uploaded.repaired
+          ? 'PDF delivery repaired. The existing CV and media records were retained.'
+          : 'This CV already uses that verified PDF; no replacement was needed.')
+        return
+      }
       const published = await adminApi.publishResume({
         media_id: uploaded.item.id,
         replaces_resume_id: resume.id,
@@ -1709,12 +1734,17 @@ export default function AdminDashboard() {
             ? { ...item, is_primary: false }
             : item),
       ])
+      setCvReplacementDraft(null)
+      setReplaceCvId(null)
       setSuccess('CV replaced. The previous version was retained as a draft.')
     } catch (requestError) {
+      setCvReplacementDraft((draft) => draft
+        ? { ...draft, error: requestError.message }
+        : draft)
       setError(requestError.message)
     } finally {
-      setReplaceCvId(null)
       setBusy(false)
+      cvReplaceLock.current = false
       if (cvReplaceInputRef.current) cvReplaceInputRef.current.value = ''
     }
   }
@@ -2666,7 +2696,7 @@ export default function AdminDashboard() {
               <label>Select image, video, or PDF<input
                 ref={mediaInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,.mp4,video/webm,.webm,video/quicktime,.mov,.qt,application/pdf"
                 onChange={(event) => {
                   setSelectedFile(event.target.files?.[0] || null)
                   setMediaUploadFailed(false)
@@ -2983,9 +3013,33 @@ export default function AdminDashboard() {
               hidden
               onChange={(event) => {
                 const resume = resumes.find((item) => item.id === replaceCvId)
-                replaceCv(resume, event.target.files?.[0] || null)
+                const file = event.target.files?.[0] || null
+                event.target.value = ''
+                replaceCv(resume, file)
               }}
             />
+            {cvReplacementDraft && (
+              <div className="admin-cv-draft">
+                <strong>Replacing CV with {cvReplacementDraft.file.name}</strong>
+                <progress max="100" value={cvReplacementDraft.progress}>
+                  {cvReplacementDraft.progress}% uploaded
+                </progress>
+                {cvReplacementDraft.error && <p className="admin-error">{cvReplacementDraft.error}</p>}
+                {cvReplacementDraft.error && (
+                  <button
+                    className="button button-secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => replaceCv(
+                      resumes.find((item) => item.id === cvReplacementDraft.resumeId),
+                      cvReplacementDraft.file,
+                    )}
+                  >
+                    Retry replacement
+                  </button>
+                )}
+              </div>
+            )}
             <form className="admin-editor admin-cv-uploader" onSubmit={uploadCv}>
               <h2>Upload CV documents</h2>
               <p>Add one or more role-specific PDF CVs. Each PDF will be saved as an independent record.</p>
@@ -3035,7 +3089,7 @@ export default function AdminDashboard() {
                       {cvUploadProgress[draft.id] || 0}% uploaded
                     </progress>
                   )}
-                  {draft.status === 'selected' && (
+                  {draft.status !== 'uploading' && draft.status !== 'uploaded' && (
                     <div className="admin-editor-grid">
                       <label>CV title<input value={draft.title} onChange={(event) => setCvDrafts((items) => items.map((item) => item.id === draft.id ? { ...item, title: event.target.value } : item))} /></label>
                       <label>Job position<input value={draft.position} onChange={(event) => setCvDrafts((items) => items.map((item) => item.id === draft.id ? { ...item, position: event.target.value } : item))} /></label>
@@ -3126,9 +3180,16 @@ export default function AdminDashboard() {
                         <span>{resume.position || 'Position not set'} · {resume.department || 'Department not set'}</span>
                         {resume.description && <p>{resume.description}</p>}
                         <small>{resume.original_name || 'PDF'} · {resume.download_count || 0} downloads · order {resume.display_order ?? 0}</small>
+                        {!mediaHasVerifiedPdfDelivery(resume) && (
+                          <p className="admin-media-warning">Delivery is unavailable. Use Replace to re-upload the original PDF; the existing CV record will be retained.</p>
+                        )}
                       </div>
                       <div className="admin-cv-actions">
-                        <span className={`admin-status-badge ${resume.is_published ? 'is-published' : ''}`}>{resume.is_published ? 'Published' : 'Draft'}</span>
+                        <span className={`admin-status-badge ${resume.is_published && mediaHasVerifiedPdfDelivery(resume) ? 'is-published' : 'is-warning'}`}>
+                          {!mediaHasVerifiedPdfDelivery(resume)
+                            ? 'Unavailable · repair required'
+                            : resume.is_published ? 'Published' : 'Draft'}
+                        </span>
                         {resume.is_primary && <span className="admin-status-badge">Featured</span>}
                         <button type="button" className="icon-button" aria-label={`Edit ${resume.title}`} onClick={() => startCvEdit(resume)}><Pencil /></button>
                         <button
@@ -3143,10 +3204,16 @@ export default function AdminDashboard() {
                         >
                           <Upload />
                         </button>
-                        <button type="button" className="icon-button" aria-label={`${resume.is_published ? 'Unpublish' : 'Publish'} ${resume.title}`} onClick={() => toggleCvPublication(resume)}>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={`${resume.is_published ? 'Unpublish' : 'Publish'} ${resume.title}`}
+                          disabled={busy || (!mediaHasVerifiedPdfDelivery(resume) && !resume.is_published)}
+                          onClick={() => toggleCvPublication(resume)}
+                        >
                           {resume.is_published ? <EyeOff /> : <Eye />}
                         </button>
-                        {resume.public_url && <a className="icon-button" aria-label={`Open ${resume.title}`} href={resume.public_url} target="_blank" rel="noopener noreferrer"><ExternalLink /></a>}
+                        {mediaHasVerifiedPdfDelivery(resume) && <a className="icon-button" aria-label={`Open ${resume.title}`} href={resume.public_url} target="_blank" rel="noopener noreferrer"><ExternalLink /></a>}
                         <button type="button" className="icon-button" aria-label={`Delete ${resume.title}`} onClick={() => deleteCv(resume)}><Trash2 /></button>
                       </div>
                     </article>

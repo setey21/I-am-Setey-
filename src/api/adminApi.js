@@ -60,7 +60,7 @@ function uploadRequest(path, form, onProgress) {
       }
     })
     xhr.addEventListener('error', () => {
-      reject(new Error(`Could not reach the admin API at ${API_BASE}. Check that the backend is deployed and allows this site in its CORS configuration.`))
+      reject(new Error('Network error; retry the upload after checking your connection.'))
     })
     xhr.addEventListener('load', () => {
       let payload
