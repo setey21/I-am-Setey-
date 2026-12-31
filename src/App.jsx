@@ -22,6 +22,7 @@ import { publicApi } from './api/publicApi'
 import { adminApi } from './api/adminApi'
 import { hasVerifiedAdminSession } from './utils/adminSession'
 import { publishedContentOrFallback } from './utils/publicContent'
+import { formatYearRange } from './utils/dateRange'
 import { filterSkillGroups, groupPublishedSkills } from './utils/skillGroups'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
@@ -624,7 +625,7 @@ function Portfolio() {
                 type: item.employment_type || 'Experience',
                 role: item.position,
                 organization: item.organization,
-                date: [item.start_date, item.end_date].filter(Boolean).join(' – '),
+                date: formatYearRange(item.start_date, item.end_date),
                 description: item.description,
                 points: [],
               } : t.experience.entries[index]
@@ -745,7 +746,7 @@ function Portfolio() {
                     <h3>{education.qualification}</h3>
                     <p>{education.institution}</p>
                     {education.field_of_study && <p>{education.field_of_study}</p>}
-                    {(education.start_date || education.end_date) && <p>{[education.start_date, education.end_date].filter(Boolean).join(' – ')}</p>}
+                    {(education.start_date || education.end_date) && <p>{formatYearRange(education.start_date, education.end_date)}</p>}
                     {education.description && <p>{education.description}</p>}
                   </div>
                 </motion.article>

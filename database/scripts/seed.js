@@ -92,7 +92,7 @@ try {
     SELECT *
     FROM (VALUES
       ('University of Gondar, Ethiopia'::varchar, 'B.Sc. in Computer Science'::varchar, 'Computer Science'::varchar, 'Gondar, Ethiopia'::varchar,
-       NULL::text, NULL::date, '2026-06-30'::date, false, true, 10)
+       NULL::text, '2022-01-01'::date, '2026-06-30'::date, false, true, 10)
     ) AS seed(institution, qualification, field_of_study, location, description, start_date, end_date, is_current, is_published, sort_order)
     WHERE NOT EXISTS (
       SELECT 1 FROM education existing
