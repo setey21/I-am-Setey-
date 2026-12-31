@@ -20,6 +20,7 @@ export const navItems = [
   ['Skills', 'skills'],
   ['Experience', 'experience'],
   ['Projects', 'projects'],
+  ['Video', 'videos'],
   ['Education', 'education'],
   ['Certifications', 'certifications'],
   ['Contact', 'contact'],

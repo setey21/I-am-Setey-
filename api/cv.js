@@ -1,8 +1,8 @@
 import { list } from '@vercel/blob'
-import { sendJson } from '../server/adminAuth.js'
+import { sendJson } from '../server/http.js'
 
 const CV_PREFIX = 'portfolio-cv/'
-const DEFAULT_CV = '/Setey-Brhaney-Haftie-CV.pdf'
+const DEFAULT_CV = '/images/seteysetey22%20(1).pdf'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

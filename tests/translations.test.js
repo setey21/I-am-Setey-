@@ -5,11 +5,12 @@ import {
 } from '../src/data/content.js'
 import { translations } from '../src/data/translations.js'
 
-const locales = ['en', 'am', 'ti']
+const locales = ['en', 'am', 'ti', 'om']
 const expectedLanguages = {
   en: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
   am: ['እንግሊዝኛ', 'አማርኛ — የእናት ቋንቋ', 'ትግርኛ — የእናት ቋንቋ'],
   ti: ['እንግሊዝኛ', 'ኣማርኛ — ናይ ኣደ ቋንቋ', 'ትግርኛ — ናይ ኣደ ቋንቋ'],
+  om: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
 }
 
 function getShape(value) {

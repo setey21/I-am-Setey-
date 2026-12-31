@@ -7,6 +7,7 @@ export const translations = {
       english: 'English',
       amharic: 'Amharic',
       tigrinya: 'Tigrinya',
+      oromo: 'Oromo',
     },
     accessibility: {
       skipToContent: 'Skip to content',
@@ -30,6 +31,7 @@ export const translations = {
       skills: 'Skills',
       experience: 'Experience',
       projects: 'Projects',
+      videos: 'Video',
       education: 'Education',
       certifications: 'Certifications',
       contact: 'Contact',
@@ -170,6 +172,11 @@ export const translations = {
         { title: 'English Language Proficiency', organization: 'Office of the Registrar, University of Gondar', year: '2026' },
       ],
     },
+    videos: {
+      eyebrow: 'Portfolio video',
+      title: 'Watch my work.',
+      description: 'A selected video from my portfolio, served directly from the media library.',
+    },
     contact: {
       eyebrow: 'Contact',
       title: "Let's Build Something Meaningful.",
@@ -209,7 +216,7 @@ export const translations = {
     footer: {
       quickNavigation: 'Quick navigation',
       profiles: 'Profiles',
-      copyright: '© {year} Designed and developed by Setey Brhaney Haftie.',
+      copyright: '© {year} Setey Brhaney Haftie. All rights reserved.',
     },
   },
   am: {
@@ -220,6 +227,7 @@ export const translations = {
       english: 'English',
       amharic: 'አማርኛ',
       tigrinya: 'ትግርኛ',
+      oromo: 'ኦሮሚፋ',
     },
     accessibility: {
       skipToContent: 'ወደ ዋናው ይዘት ዝለል',
@@ -243,6 +251,7 @@ export const translations = {
       skills: 'ክህሎቶች',
       experience: 'ልምድ',
       projects: 'ፕሮጀክቶች',
+      videos: 'ቪዲዮ',
       education: 'ትምህርት',
       certifications: 'ሰርተፊኬቶች',
       contact: 'አግኙኝ',
@@ -383,6 +392,11 @@ export const translations = {
         { title: 'የእንግሊዝኛ ቋንቋ ብቃት', organization: 'የጎንደር ዩኒቨርሲቲ ሬጅስትራር ጽሕፈት ቤት', year: '2026' },
       ],
     },
+    videos: {
+      eyebrow: 'የፖርትፎሊዮ ቪዲዮ',
+      title: 'ስራዬን ይመልከቱ።',
+      description: 'ከፖርትፎሊዮ ሚዲያ ላይብረሪ በቀጥታ የሚቀርብ የተመረጠ ቪዲዮ።',
+    },
     contact: {
       eyebrow: 'አግኙኝ',
       title: 'ትርጉም ያለው ነገር አብረን እንገንባ።',
@@ -433,6 +447,7 @@ export const translations = {
       english: 'English',
       amharic: 'ኣማርኛ',
       tigrinya: 'ትግርኛ',
+      oromo: 'ኦሮሞ',
     },
     accessibility: {
       skipToContent: 'ናብ ቀንዲ ትሕዝቶ ዝለል',
@@ -456,6 +471,7 @@ export const translations = {
       skills: 'ክእለታት',
       experience: 'ተሞክሮ',
       projects: 'ፕሮጀክትታት',
+      videos: 'ቪድዮ',
       education: 'ትምህርቲ',
       certifications: 'ምስክር ወረቓቕቲ',
       contact: 'ርኸቡኒ',
@@ -596,6 +612,11 @@ export const translations = {
         { title: 'ብቕዓት ቋንቋ እንግሊዝ', organization: 'ቤት ጽሕፈት ሬጅስትራር፣ ዩኒቨርሲቲ ጎንደር', year: '2026' },
       ],
     },
+    videos: {
+      eyebrow: 'ቪድዮ ፖርትፎሊዮ',
+      title: 'ስራሐይ ርአ።',
+      description: 'ካብ ሚድያ ላይብረሪ ፖርትፎሊዮ ብቐጥታ ዝቐርብ ዝተመርጸ ቪድዮ።',
+    },
     contact: {
       eyebrow: 'ርኸቡኒ',
       title: 'ትርጉም ዘለዎ ነገር ብሓባር ንህነጽ።',
@@ -639,3 +660,33 @@ export const translations = {
     },
   },
 }
+
+translations.om = JSON.parse(JSON.stringify(translations.en))
+Object.assign(translations.om.language, {
+  label: 'Afaan filadhu',
+  english: 'English',
+  amharic: 'Afaan Amaaraa',
+  tigrinya: 'Afaan Tigiree',
+  oromo: 'Afaan Oromo',
+})
+Object.assign(translations.om.accessibility, {
+  skipToContent: 'Qabiyyee ijoo irraa darbi',
+  primaryNavigation: 'Navigeeshinii ijoo',
+  goHome: 'Gara fuula jalqabaa deemi',
+  openMenu: 'Menuu banu',
+  closeMenu: 'Menuu cufi',
+  backToTop: 'Gara olaanuutti deebi',
+  filterProjects: 'Pirojektoota qindeessi',
+  leaveFieldEmpty: 'Dirree kana duwwaa dhiisi',
+  selectLanguage: 'Afaan filadhu',
+})
+Object.assign(translations.om.navigation, {
+  home: 'Mana',
+  about: 'Waa’ee koo',
+  skills: 'Dandeettii',
+  experience: 'Muuxannoo',
+  projects: 'Pirojektoota',
+  education: 'Barnoota',
+  certifications: 'Mirkaneessitoota',
+  contact: 'Quunnamtii',
+})

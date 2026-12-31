@@ -1,0 +1,3025 @@
+[{
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 2,
+  "column_name": "admin_user_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 3,
+  "column_name": "action",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 120
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 4,
+  "column_name": "entity_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 100
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 5,
+  "column_name": "entity_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 6,
+  "column_name": "details",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 7,
+  "column_name": "ip_address",
+  "data_type": "inet",
+  "udt_name": "inet",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_audit_logs",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_permissions",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_permissions",
+  "ordinal_position": 2,
+  "column_name": "permission_key",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 120
+}, {
+  "table_name": "admin_permissions",
+  "ordinal_position": 3,
+  "column_name": "description",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_role_permissions",
+  "ordinal_position": 1,
+  "column_name": "role_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_role_permissions",
+  "ordinal_position": 2,
+  "column_name": "permission_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_roles",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_roles",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 80
+}, {
+  "table_name": "admin_roles",
+  "ordinal_position": 3,
+  "column_name": "description",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_roles",
+  "ordinal_position": 4,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 2,
+  "column_name": "admin_user_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 3,
+  "column_name": "token_hash",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 4,
+  "column_name": "expires_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 5,
+  "column_name": "revoked_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_sessions",
+  "ordinal_position": 6,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_user_roles",
+  "ordinal_position": 1,
+  "column_name": "admin_user_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_user_roles",
+  "ordinal_position": 2,
+  "column_name": "role_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_user_roles",
+  "ordinal_position": 3,
+  "column_name": "assigned_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 2,
+  "column_name": "full_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 3,
+  "column_name": "email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 4,
+  "column_name": "password_hash",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 5,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'active'::character varying",
+  "character_maximum_length": 20
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 6,
+  "column_name": "last_login_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 7,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "admin_users",
+  "ordinal_position": 8,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 3,
+  "column_name": "animation_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 80
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 4,
+  "column_name": "target_section",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 100
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 5,
+  "column_name": "configuration",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 6,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 7,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "animation_presets",
+  "ordinal_position": 9,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_categories",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_categories",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_categories",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "blog_categories",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_categories",
+  "ordinal_position": 5,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 2,
+  "column_name": "title",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 180
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 4,
+  "column_name": "excerpt",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 5,
+  "column_name": "body",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 6,
+  "column_name": "cover_image_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 7,
+  "column_name": "category_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 8,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'draft'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 9,
+  "column_name": "published_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 10,
+  "column_name": "seo_metadata",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 11,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "blog_posts",
+  "ordinal_position": 12,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 3,
+  "column_name": "issuing_organization",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 4,
+  "column_name": "credential_id",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 5,
+  "column_name": "credential_url",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 6,
+  "column_name": "issue_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 7,
+  "column_name": "expiry_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 8,
+  "column_name": "media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 9,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 11,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "certifications",
+  "ordinal_position": 12,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 2,
+  "column_name": "sender_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 3,
+  "column_name": "sender_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 4,
+  "column_name": "subject",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 250
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 5,
+  "column_name": "message",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 6,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'new'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 7,
+  "column_name": "ip_hash",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 8,
+  "column_name": "replied_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "contact_messages",
+  "ordinal_position": 9,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 2,
+  "column_name": "conversation_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 3,
+  "column_name": "sender_admin_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 4,
+  "column_name": "sender_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 5,
+  "column_name": "message_body",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 6,
+  "column_name": "message_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'text'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "conversation_messages",
+  "ordinal_position": 7,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 2,
+  "column_name": "conversation_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 3,
+  "column_name": "admin_user_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 4,
+  "column_name": "visitor_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 5,
+  "column_name": "joined_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversation_participants",
+  "ordinal_position": 6,
+  "column_name": "last_read_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 2,
+  "column_name": "conversation_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 30
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 3,
+  "column_name": "subject",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 250
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 4,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'open'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 5,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "conversations",
+  "ordinal_position": 6,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 2,
+  "column_name": "institution",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "education",
+  "ordinal_position": 3,
+  "column_name": "qualification",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 4,
+  "column_name": "field_of_study",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 5,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 6,
+  "column_name": "start_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 7,
+  "column_name": "end_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 8,
+  "column_name": "grade",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 80
+}, {
+  "table_name": "education",
+  "ordinal_position": 9,
+  "column_name": "certificate_media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 11,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 12,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "education",
+  "ordinal_position": 13,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 2,
+  "column_name": "provider",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'gmail'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 3,
+  "column_name": "email_address",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 4,
+  "column_name": "google_account_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 5,
+  "column_name": "access_token_encrypted",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 6,
+  "column_name": "refresh_token_encrypted",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 7,
+  "column_name": "token_expires_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 8,
+  "column_name": "granted_scopes",
+  "data_type": "ARRAY",
+  "udt_name": "_text",
+  "is_nullable": "NO",
+  "column_default": "ARRAY[]::text[]",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 9,
+  "column_name": "connection_status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'pending'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 10,
+  "column_name": "connected_by",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 11,
+  "column_name": "last_sync_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 12,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_accounts",
+  "ordinal_position": 13,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 2,
+  "column_name": "email_message_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 3,
+  "column_name": "media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 4,
+  "column_name": "provider_attachment_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 5,
+  "column_name": "file_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 6,
+  "column_name": "mime_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 7,
+  "column_name": "file_size",
+  "data_type": "bigint",
+  "udt_name": "int8",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_attachments",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 2,
+  "column_name": "provider",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 40
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 3,
+  "column_name": "provider_message_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 4,
+  "column_name": "recipient_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 5,
+  "column_name": "email_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 80
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 6,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'queued'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 7,
+  "column_name": "error_message",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 8,
+  "column_name": "sent_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_delivery_logs",
+  "ordinal_position": 9,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 2,
+  "column_name": "thread_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 3,
+  "column_name": "provider_message_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 4,
+  "column_name": "direction",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 20
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 5,
+  "column_name": "sender_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 6,
+  "column_name": "sender_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 7,
+  "column_name": "recipients",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'[]'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 8,
+  "column_name": "cc",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'[]'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 9,
+  "column_name": "bcc",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'[]'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 10,
+  "column_name": "subject",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 11,
+  "column_name": "body_text",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 12,
+  "column_name": "body_html",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 13,
+  "column_name": "message_status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'received'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 14,
+  "column_name": "sent_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_messages",
+  "ordinal_position": 15,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 2,
+  "column_name": "email_account_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 3,
+  "column_name": "history_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 4,
+  "column_name": "page_token",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 5,
+  "column_name": "last_successful_sync_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 6,
+  "column_name": "last_error",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_sync_state",
+  "ordinal_position": 7,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 2,
+  "column_name": "email_account_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 3,
+  "column_name": "provider_thread_id",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 4,
+  "column_name": "subject",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 5,
+  "column_name": "snippet",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 6,
+  "column_name": "participants",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'[]'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 7,
+  "column_name": "last_message_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 8,
+  "column_name": "is_read",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 9,
+  "column_name": "is_starred",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 10,
+  "column_name": "is_archived",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "email_threads",
+  "ordinal_position": 11,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 2,
+  "column_name": "organization",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "experience",
+  "ordinal_position": 3,
+  "column_name": "position",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 4,
+  "column_name": "employment_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 60
+}, {
+  "table_name": "experience",
+  "ordinal_position": 5,
+  "column_name": "location",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "experience",
+  "ordinal_position": 6,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 7,
+  "column_name": "start_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 8,
+  "column_name": "end_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 9,
+  "column_name": "is_current",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 11,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 12,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "experience",
+  "ordinal_position": 13,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 2,
+  "column_name": "file_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 3,
+  "column_name": "original_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 4,
+  "column_name": "public_url",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 5,
+  "column_name": "storage_provider",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'cloudinary'::character varying",
+  "character_maximum_length": 40
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 6,
+  "column_name": "storage_key",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 7,
+  "column_name": "resource_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 30
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 8,
+  "column_name": "mime_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 9,
+  "column_name": "file_size",
+  "data_type": "bigint",
+  "udt_name": "int8",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 10,
+  "column_name": "width",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 11,
+  "column_name": "height",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 12,
+  "column_name": "alt_text",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 13,
+  "column_name": "uploaded_by",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "media_assets",
+  "ordinal_position": 14,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "message_attachments",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "message_attachments",
+  "ordinal_position": 2,
+  "column_name": "message_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "message_attachments",
+  "ordinal_position": 3,
+  "column_name": "media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "message_attachments",
+  "ordinal_position": 4,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 2,
+  "column_name": "label",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 3,
+  "column_name": "route",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 4,
+  "column_name": "parent_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 5,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "navigation_items",
+  "ordinal_position": 6,
+  "column_name": "is_visible",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 2,
+  "column_name": "admin_user_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 3,
+  "column_name": "title",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 4,
+  "column_name": "body",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 5,
+  "column_name": "notification_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 60
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 6,
+  "column_name": "entity_type",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 100
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 7,
+  "column_name": "entity_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 8,
+  "column_name": "is_read",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "notifications",
+  "ordinal_position": 9,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 2,
+  "column_name": "section_key",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 100
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 3,
+  "column_name": "title",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 5,
+  "column_name": "content",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 6,
+  "column_name": "is_visible",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 7,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "page_sections",
+  "ordinal_position": 8,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 2,
+  "column_name": "full_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 3,
+  "column_name": "headline",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 4,
+  "column_name": "biography",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 5,
+  "column_name": "location",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 6,
+  "column_name": "contact_email",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 255
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 7,
+  "column_name": "contact_phone",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 50
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 8,
+  "column_name": "profile_image_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 9,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 10,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "profiles",
+  "ordinal_position": 11,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 5,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_categories",
+  "ordinal_position": 6,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_category_links",
+  "ordinal_position": 1,
+  "column_name": "project_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_category_links",
+  "ordinal_position": 2,
+  "column_name": "category_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_media",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_media",
+  "ordinal_position": 2,
+  "column_name": "project_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_media",
+  "ordinal_position": 3,
+  "column_name": "media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_media",
+  "ordinal_position": 4,
+  "column_name": "caption",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_media",
+  "ordinal_position": 5,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_technologies",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "project_technologies",
+  "ordinal_position": 2,
+  "column_name": "project_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_technologies",
+  "ordinal_position": 3,
+  "column_name": "skill_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "project_technologies",
+  "ordinal_position": 4,
+  "column_name": "technology_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "projects",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 2,
+  "column_name": "title",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 180
+}, {
+  "table_name": "projects",
+  "ordinal_position": 4,
+  "column_name": "short_description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 5,
+  "column_name": "full_description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 6,
+  "column_name": "challenge",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 7,
+  "column_name": "solution",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 8,
+  "column_name": "results",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 9,
+  "column_name": "cover_image_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 10,
+  "column_name": "live_url",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 11,
+  "column_name": "source_code_url",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 12,
+  "column_name": "status",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'completed'::character varying",
+  "character_maximum_length": 30
+}, {
+  "table_name": "projects",
+  "ordinal_position": 13,
+  "column_name": "start_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 14,
+  "column_name": "end_date",
+  "data_type": "date",
+  "udt_name": "date",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 15,
+  "column_name": "is_featured",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 16,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 17,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 18,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "projects",
+  "ordinal_position": 19,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 2,
+  "column_name": "title",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 3,
+  "column_name": "media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 4,
+  "column_name": "language_code",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": "'en'::character varying",
+  "character_maximum_length": 15
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 5,
+  "column_name": "version",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 40
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 6,
+  "column_name": "is_primary",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 7,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "resumes",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "services",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "services",
+  "ordinal_position": 2,
+  "column_name": "title",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "services",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "services",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "services",
+  "ordinal_position": 5,
+  "column_name": "icon",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 120
+}, {
+  "table_name": "services",
+  "ordinal_position": 6,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "services",
+  "ordinal_position": 7,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 2,
+  "column_name": "setting_key",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 3,
+  "column_name": "setting_value",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 5,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 3,
+  "column_name": "slug",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 5,
+  "column_name": "icon",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 120
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 6,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 7,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skill_categories",
+  "ordinal_position": 9,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 2,
+  "column_name": "category_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 3,
+  "column_name": "name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "skills",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 5,
+  "column_name": "icon",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 150
+}, {
+  "table_name": "skills",
+  "ordinal_position": 6,
+  "column_name": "proficiency_level",
+  "data_type": "smallint",
+  "udt_name": "int2",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 7,
+  "column_name": "years_experience",
+  "data_type": "numeric",
+  "udt_name": "numeric",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 8,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 9,
+  "column_name": "is_featured",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 11,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "skills",
+  "ordinal_position": 12,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 2,
+  "column_name": "platform",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 80
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 3,
+  "column_name": "label",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 120
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 4,
+  "column_name": "url",
+  "data_type": "text",
+  "udt_name": "text",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 5,
+  "column_name": "icon",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 100
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 6,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 7,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "true",
+  "character_maximum_length": null
+}, {
+  "table_name": "social_links",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "NO",
+  "column_default": "gen_random_uuid()",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 2,
+  "column_name": "person_name",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "NO",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 3,
+  "column_name": "person_position",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 4,
+  "column_name": "organization",
+  "data_type": "character varying",
+  "udt_name": "varchar",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": 200
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 5,
+  "column_name": "message",
+  "data_type": "jsonb",
+  "udt_name": "jsonb",
+  "is_nullable": "NO",
+  "column_default": "'{}'::jsonb",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 6,
+  "column_name": "photo_media_id",
+  "data_type": "uuid",
+  "udt_name": "uuid",
+  "is_nullable": "YES",
+  "column_default": null,
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 7,
+  "column_name": "is_approved",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 8,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "udt_name": "bool",
+  "is_nullable": "NO",
+  "column_default": "false",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 9,
+  "column_name": "display_order",
+  "data_type": "integer",
+  "udt_name": "int4",
+  "is_nullable": "NO",
+  "column_default": "0",
+  "character_maximum_length": null
+}, {
+  "table_name": "testimonials",
+  "ordinal_position": 10,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "udt_name": "timestamptz",
+  "is_nullable": "NO",
+  "column_default": "now()",
+  "character_maximum_length": null
+}]

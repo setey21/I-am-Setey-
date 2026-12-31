@@ -1,5 +1,5 @@
 import { personalInfo } from '../src/data/content.js'
-import { isSameOriginRequest, sendJson } from '../server/adminAuth.js'
+import { isSameOriginRequest, sendJson } from '../server/http.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const FIELD_LIMITS = { name: 100, email: 254, subject: 160, message: 5000 }
