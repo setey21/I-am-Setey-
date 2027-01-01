@@ -105,7 +105,7 @@ function SectionTitle({ eyebrow, title, description, variants }) {
     <motion.header className="section-heading" variants={variants}>
       <p className="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
-      {description && <p className="section-description">{description}</p>}
+      {description && <p className="section-description prose-copy">{description}</p>}
     </motion.header>
   )
 }
@@ -327,7 +327,7 @@ function Portfolio() {
       title: project.title,
       category: typeof category === 'string'
         ? category
-        : category?.[language] || category?.en || Object.values(category || {})[0] || 'Project',
+        : category?.[language] || category?.en || Object.values(category || {})[0] || t.projects.genericCategory,
       description: project.short_description || project.full_description || '',
       coverImage: project.cover_url || '',
       stack: (project.technologies || []).map((technology) => typeof technology === 'string' ? technology : technology.name).filter(Boolean),
@@ -496,7 +496,7 @@ function Portfolio() {
             <motion.p className="eyebrow" variants={revealVariants}>{t.hero.hello}</motion.p>
             <motion.h1 variants={reducedMotion ? reducedRevealVariants : heroNameVariants}>{loadedPublicContent.profile ? liveProfile?.full_name || '' : t.identity.name}</motion.h1>
             <motion.p className="hero-role" variants={revealVariants}>{loadedPublicContent.profile ? liveProfile?.headline || '' : t.identity.title}</motion.p>
-            <motion.p className="hero-lead" variants={revealVariants}>{t.hero.lead}</motion.p>
+            <motion.p className="hero-lead prose-copy" variants={revealVariants}>{t.hero.lead}</motion.p>
             <motion.div className="hero-meta" variants={listStaggerVariants}>
               {(loadedPublicContent.profile ? liveProfile?.location : t.identity.location) && <motion.span variants={revealVariants}><MapPin /> {loadedPublicContent.profile ? liveProfile.location : t.identity.location}</motion.span>}
               {(educationItems[0]?.qualification || !loadedPublicContent.education) && <motion.span variants={revealVariants}><BriefcaseBusiness /> {educationItems[0]?.qualification || t.education.degree}</motion.span>}
@@ -537,11 +537,11 @@ function Portfolio() {
           <motion.div className="about-grid" variants={listStaggerVariants}>
             <motion.div className="about-copy" variants={listStaggerVariants}>
               {biography.map((paragraph, index) => (
-                <motion.p key={index} variants={revealVariants}>
+                <motion.p className="prose-copy" key={index} variants={revealVariants}>
                   {paragraph}
                 </motion.p>
               ))}
-              {loadedPublicContent.profile && biography.length === 0 && <p className="public-empty-state">Profile biography has not been published.</p>}
+              {loadedPublicContent.profile && biography.length === 0 && <p className="public-empty-state">{t.about.biographyUnavailable}</p>}
             </motion.div>
             <motion.div className="about-highlights" variants={listStaggerVariants}>
               <motion.div className="stats-grid" variants={listStaggerVariants}>
@@ -565,19 +565,19 @@ function Portfolio() {
         <AnimatedSection id="skills" reducedMotion={reducedMotion}>
           <SectionTitle eyebrow={t.skills.eyebrow} title={t.skills.title} variants={revealVariants} />
           <label className="content-search">
-            <span>Search skills</span>
-            <input type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder="React, PostgreSQL, Linux..." />
+            <span>{t.skills.searchLabel}</span>
+            <input type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder={t.skills.searchPlaceholder} />
           </label>
           <motion.div className="card-grid skills-grid" variants={listStaggerVariants}>
             {displayedSkillGroups.map((skill) => (
               <motion.article className="card skill-card" key={skill.category} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
-                <motion.div className="card-icon" variants={reducedMotion ? reducedRevealVariants : iconVariants}><Code2 /></motion.div><h3>{t.skills.categories[skill.category] || skill.category}</h3><p>{t.skills.descriptions[skill.category] || skill.description}</p>
+                <motion.div className="card-icon" variants={reducedMotion ? reducedRevealVariants : iconVariants}><Code2 /></motion.div><h3>{t.skills.categories[skill.category] || skill.category}</h3><p className="prose-copy-sm">{t.skills.descriptions[skill.category] || skill.description}</p>
                 <div className="tag-list">{skill.items.map((item) => (
                   <span key={typeof item === 'string' ? item : item.id}>{typeof item === 'string' ? item : item.name}</span>
                 ))}</div>
               </motion.article>
             ))}
-            {displayedSkillGroups.length === 0 && <p className="public-empty-state">{skillSearch.trim() ? 'No skills match your search.' : 'No published skills yet.'}</p>}
+            {displayedSkillGroups.length === 0 && <p className="public-empty-state">{skillSearch.trim() ? t.skills.noResults : t.skills.empty}</p>}
           </motion.div>
         </AnimatedSection>
 
@@ -587,7 +587,7 @@ function Portfolio() {
             <motion.div className="timeline-line" aria-hidden="true" variants={reducedMotion ? reducedRevealVariants : timelineLineVariants} />
             {experienceItems.map((item, index) => {
               const localizedExperience = loadedPublicContent.experience ? {
-                type: item.employment_type || 'Experience',
+                type: item.employment_type || t.experience.eyebrow,
                 role: item.position,
                 organization: item.organization,
                 date: formatYearRange(item.start_date, item.end_date),
@@ -600,25 +600,25 @@ function Portfolio() {
                 <motion.div className="card experience-card" whileHover={reducedMotion ? undefined : { y: -3 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
                   <p className="experience-type">{localizedExperience.type}</p><h3>{localizedExperience.role}</h3>
                   <p className="experience-org">{localizedExperience.organization}</p><p className="experience-date">{localizedExperience.date}</p>
-                  <p>{localizedExperience.description}</p>
+                  <p className="prose-copy-sm">{localizedExperience.description}</p>
                   <ul>{localizedExperience.points.map((point) => <li key={point}><Check /> <span>{point}</span></li>)}</ul>
                 </motion.div>
               </motion.article>
               )
             })}
-            {loadedPublicContent.experience && experienceItems.length === 0 && <p className="public-empty-state">No published experience yet.</p>}
+            {loadedPublicContent.experience && experienceItems.length === 0 && <p className="public-empty-state">{t.experience.empty}</p>}
           </motion.div>
         </AnimatedSection>
 
         <AnimatedSection id="projects" reducedMotion={reducedMotion}>
           <SectionTitle eyebrow={t.projects.eyebrow} title={t.projects.title} description={t.projects.description} variants={revealVariants} />
           <label className="content-search">
-            <span>Search projects</span>
-            <input type="search" value={projectSearch} onChange={(event) => setProjectSearch(event.target.value)} placeholder="Project, technology, or category..." />
+            <span>{t.projects.searchLabel}</span>
+            <input type="search" value={projectSearch} onChange={(event) => setProjectSearch(event.target.value)} placeholder={t.projects.searchPlaceholder} />
           </label>
           <motion.div className="filter-list" aria-label={t.accessibility.filterProjects} variants={revealVariants}>
             {projectCategories.map((filter) => (
-              <motion.button type="button" key={filter} aria-pressed={projectFilter === filter} className={projectFilter === filter ? 'active' : ''} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.97 }} transition={{ duration: 0.25, ease: 'easeOut' }} onClick={() => setProjectFilter(filter)}>{filter === 'All' ? t.projects.all : filter}</motion.button>
+              <motion.button type="button" key={filter} aria-pressed={projectFilter === filter} className={projectFilter === filter ? 'active' : ''} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.97 }} transition={{ duration: 0.25, ease: 'easeOut' }} onClick={() => setProjectFilter(filter)}>{filter === 'All' ? t.projects.all : t.projects.categories[filter] || filter}</motion.button>
             ))}
           </motion.div>
           <motion.div className="card-grid project-grid" variants={listStaggerVariants}>
@@ -641,14 +641,14 @@ function Portfolio() {
                     <ProjectMediaImage
                       className="project-card-image"
                       src={project.coverImage || projectIllustrations[project.category] || projectIllustrations['Web Development']}
-                      alt={`${project.title} project preview`}
-                      fallbackLabel="Project preview unavailable"
+                      alt={`${project.title}: ${project.category}`}
+                      fallbackLabel={t.projects.imageUnavailable}
                     />
-                    {project.featured && <span className="featured-label">Flagship project</span>}
-                    <span>{project.category}</span>
+                    {project.featured && <span className="featured-label">{t.projects.flagship}</span>}
+                    <span>{t.projects.categories[project.category] || project.category}</span>
                   </div>
                   <div className="project-body">
-                    <p className="project-category">{project.category}</p><h3>{project.title}</h3><p>{project.description}</p>
+                    <p className="project-category">{t.projects.categories[project.category] || project.category}</p><h3>{project.title}</h3><p className="prose-copy-sm">{project.description}</p>
                     <p className="project-stack-label">{t.projects.relatedSkills}</p>
                     <div className="tag-list" aria-label={`${t.projects.relatedSkills}: ${project.title}`}>{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
                     <div className="project-actions">
@@ -658,11 +658,11 @@ function Portfolio() {
                         aria-haspopup="dialog"
                         onClick={() => setProjectPreview(project)}
                       >
-                        Quick preview <Eye aria-hidden="true" />
+                        {t.projects.quickPreview} <Eye aria-hidden="true" />
                       </button>
-                      {project.details && <a className="project-action primary" href={project.details}>View Project Details <ArrowRight /></a>}
-                      {project.live && <a className="project-action" href={project.live} target="_blank" rel="noreferrer">Live Demo <ExternalLink /></a>}
-                      {project.github && <a className="project-action" href={project.github} target="_blank" rel="noreferrer"><ExternalLink /> GitHub</a>}
+                      {project.details && <a className="project-action primary" href={project.details}>{t.projects.viewDetails} <ArrowRight /></a>}
+                      {project.live && <a className="project-action" href={project.live} target="_blank" rel="noreferrer">{t.projects.liveDemo} <ExternalLink /></a>}
+                      {project.github && <a className="project-action" href={project.github} target="_blank" rel="noreferrer"><ExternalLink /> {t.contact.labels.github}</a>}
                     </div>
                   </div>
                 </motion.article>
@@ -670,7 +670,7 @@ function Portfolio() {
               })}
             </AnimatePresence>
           </motion.div>
-          {loadedPublicContent.projects && filteredProjects.length === 0 && <p className="public-empty-state">No published projects found.</p>}
+          {loadedPublicContent.projects && filteredProjects.length === 0 && <p className="public-empty-state">{t.projects.noResults}</p>}
         </AnimatedSection>
 
         {loadedPublicContent.videos && liveVideos.length > 0 && <AnimatedSection id="videos" reducedMotion={reducedMotion}>
@@ -692,11 +692,11 @@ function Portfolio() {
                 >
                   {video.webm_url && <source src={video.webm_url} type="video/webm" />}
                   <source src={video.public_url} type={video.mime_type || 'video/mp4'} />
-                  Your browser does not support this video format.
+                  {t.videos.unsupported}
                 </video>
                 <div className="portfolio-video-details">
                   <h3>{video.title || (video.original_name || t.videos.title).replace(/\.[^.]+$/, '')}</h3>
-                  {video.description && <p>{video.description}</p>}
+                  {video.description && <p className="prose-copy-sm">{video.description}</p>}
                   {video.created_at && <time dateTime={video.created_at}>{new Intl.DateTimeFormat(language, {
                     dateStyle: 'long',
                   }).format(new Date(video.created_at))}</time>}
@@ -719,7 +719,7 @@ function Portfolio() {
                     <p>{education.institution}</p>
                     {education.field_of_study && <p>{education.field_of_study}</p>}
                     {(education.start_date || education.end_date) && <p>{formatYearRange(education.start_date, education.end_date)}</p>}
-                    {education.description && <p>{education.description}</p>}
+                    {education.description && <p className="prose-copy-sm">{education.description}</p>}
                   </div>
                 </motion.article>
               ))
@@ -734,12 +734,12 @@ function Portfolio() {
                   </dl>
                 </div>
               </motion.article>}
-            {loadedPublicContent.education && educationItems.length === 0 && <p className="public-empty-state">No published education yet.</p>}
+            {loadedPublicContent.education && educationItems.length === 0 && <p className="public-empty-state">{t.education.empty}</p>}
             {cvDownloadUrl && <motion.div className="cv-actions" variants={revealVariants}>
               <div>
                 <p className="cv-label">{t.education.cvHeading}</p>
                 <strong>{liveResume?.title || t.education.cvTitle}</strong>
-                <p className="cv-note">{t.education.cvDescription}</p>
+                <p className="cv-note prose-copy-sm">{t.education.cvDescription}</p>
               </div>
               <motion.a className="button" href={cvDownloadUrl} download whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.98 }} transition={{ duration: 0.25, ease: 'easeOut' }}><Download /> {t.education.download}</motion.a>
             </motion.div>}
@@ -770,24 +770,24 @@ function Portfolio() {
                 <p>{localizedCertificate.organization}</p>
                 {localizedCertificate.category && <p className="certificate-year">{localizedCertificate.category}</p>}
                 {loadedPublicContent.certifications && certificate.slug
-                  && <a className="project-action primary" href={`/certifications/${encodeURIComponent(certificate.slug)}`}>View Certificate <ArrowRight /></a>}
+                  && <a className="project-action primary" href={`/certifications/${encodeURIComponent(certificate.slug)}`}>{t.certifications.view} <ArrowRight /></a>}
                 {loadedPublicContent.certifications && certificate.credential_url
-                  && <a className="project-action" href={certificate.credential_url} target="_blank" rel="noopener noreferrer">Verify credential <ExternalLink /></a>}
+                  && <a className="project-action" href={certificate.credential_url} target="_blank" rel="noopener noreferrer">{t.certifications.verify} <ExternalLink /></a>}
               </motion.article>
               )
             })}
-            {loadedPublicContent.certifications && certificationItems.length === 0 && <p className="public-empty-state">No published certifications yet.</p>}
+            {loadedPublicContent.certifications && certificationItems.length === 0 && <p className="public-empty-state">{t.certifications.empty}</p>}
           </motion.div>
         </AnimatedSection>
 
         {loadedPublicContent.testimonials && liveTestimonials.length > 0 && <AnimatedSection id="testimonials" reducedMotion={reducedMotion}>
-          <SectionTitle eyebrow="Testimonials" title="What people say" variants={revealVariants} />
+          <SectionTitle eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} variants={revealVariants} />
           <motion.div className="card-grid testimonial-grid" variants={listStaggerVariants}>
             {liveTestimonials.map((testimonial) => (
               <motion.article className="card testimonial-card" key={testimonial.id} variants={revealVariants}>
                 <Quote aria-hidden="true" />
-                <p>{testimonial.message}</p>
-                {testimonial.photo_url && <img className="testimonial-avatar" src={testimonial.photo_url} alt={testimonial.author_name || 'Testimonial author'} loading="lazy" />}
+                <p className="prose-copy">{testimonial.message}</p>
+                {testimonial.photo_url && <img className="testimonial-avatar" src={testimonial.photo_url} alt={testimonial.author_name || t.testimonials.authorPhotoAlt} loading="lazy" />}
                 <h3>{testimonial.author_name}</h3>
                 {(testimonial.author_title || testimonial.organization) && <span>{[testimonial.author_title, testimonial.organization].filter(Boolean).join(' · ')}</span>}
               </motion.article>
@@ -797,7 +797,7 @@ function Portfolio() {
 
         <AnimatedSection id="contact" className="contact-section" reducedMotion={reducedMotion}>
           <SectionTitle eyebrow={t.contact.eyebrow} title={t.contact.title} variants={revealVariants} />
-          <motion.p className="contact-intro" variants={revealVariants}>{t.contact.intro}</motion.p>
+          <motion.p className="contact-intro prose-copy" variants={revealVariants}>{t.contact.intro}</motion.p>
           <motion.div className="contact-grid" variants={listStaggerVariants}>
             <motion.div className="contact-details" variants={listStaggerVariants}>
             {contactEmail && <motion.a href={`mailto:${contactEmail}`} variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><Mail /></motion.span><div><small>{t.contact.labels.email}</small><strong>{contactEmail}</strong></div></motion.a>}
@@ -855,9 +855,10 @@ function Portfolio() {
 
 function AppRoutes() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const { t } = useLanguage()
   if (path === '/admin' || path === '/admin/login') {
     return (
-      <Suspense fallback={<main className="admin-shell"><section className="admin-panel"><p className="admin-status">Loading administration…</p></section></main>}>
+      <Suspense fallback={<main className="admin-shell"><section className="admin-panel"><p className="admin-status">{t.admin.checkingSession}</p></section></main>}>
         <AdminDashboard />
       </Suspense>
     )
@@ -867,7 +868,7 @@ function AppRoutes() {
     || path === '/admin/reset-password'
     || path === '/admin/reset-success') {
     return (
-      <Suspense fallback={<main className="admin-shell"><section className="admin-panel"><p className="admin-status">Loading secure recovery…</p></section></main>}>
+      <Suspense fallback={<main className="admin-shell"><section className="admin-panel"><p className="admin-status">{t.pages.recovery.checking}</p></section></main>}>
         <AdminPasswordRecovery
           mode={{
             '/admin/forgot-password': 'forgot',

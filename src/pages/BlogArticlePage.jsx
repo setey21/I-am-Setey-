@@ -31,7 +31,7 @@ export default function BlogArticlePage({ slug }) {
       {status === 'ready' && article?.body && (
         <article className="policy-card card">
           {(article.cover_url || article.coverImageUrl) && <img className="article-cover" src={article.cover_url || article.coverImageUrl} alt={article.title || ''} />}
-          <div className="article-body">{typeof article.body === 'string' ? <p>{article.body}</p> : null}</div>
+          <div className="article-body">{typeof article.body === 'string' ? <p className="prose-document">{article.body}</p> : null}</div>
         </article>
       )}
     </PublicPageShell>

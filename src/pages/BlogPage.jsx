@@ -46,7 +46,7 @@ export default function BlogPage() {
               {(article.cover_url || article.coverImageUrl) && <img src={article.cover_url || article.coverImageUrl} alt={article.title || ''} loading="lazy" />}
               <p className="project-category">{article.category_name || article.category || copy.article}{(article.published_at || article.publishedAt) ? ` · ${new Date(article.published_at || article.publishedAt).toLocaleDateString(language)}` : ''}</p>
               <h2>{article.title}</h2>
-              <p>{article.excerpt}</p>
+              <p className="prose-copy-sm">{article.excerpt}</p>
               {article.slug && <a className="project-action primary" href={`/blog/${encodeURIComponent(article.slug)}`}>{copy.read}</a>}
             </article>
           ))}

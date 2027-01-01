@@ -213,7 +213,7 @@ export default function CertificationDetail({ slug }) {
             <div>
               <p className="eyebrow">{copy.shareable}</p>
               <h2>{copy.scan}</h2>
-              <p>{copy.qrDescription}</p>
+              <p className="prose-copy-sm">{copy.qrDescription}</p>
             </div>
             <QRCodeSVG
               value={canonicalUrl}
@@ -234,7 +234,7 @@ export default function CertificationDetail({ slug }) {
             <p className="eyebrow">{copy.about}</p>
             <h2>{copy.description}</h2>
           </div>
-          <p className="certification-description-copy">{certification.description}</p>
+          <p className="certification-description-copy prose-copy">{certification.description}</p>
         </section>
       )}
       {certification.learning_outcomes?.length > 0 && (
@@ -268,7 +268,7 @@ export default function CertificationDetail({ slug }) {
                   ? <img className="certificate-preview-image" src={item.image_url} alt="" />
                   : <div className="certificate-icon"><FileText /></div>}
                 <h3>{typeof item.name === 'string' ? item.name : item.name?.en}</h3>
-                <p>{item.issuing_organization}</p>
+                <p className="prose-copy-sm">{item.issuing_organization}</p>
               </a>
             ))}
           </div>

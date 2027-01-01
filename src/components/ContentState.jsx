@@ -6,7 +6,7 @@ export function EmptyState({ title = 'Nothing published yet.', description = 'Th
   return (
     <div className="content-state empty-state">
       <strong>{title}</strong>
-      <p>{description}</p>
+      <p className="prose-copy-sm">{description}</p>
     </div>
   )
 }
@@ -15,7 +15,7 @@ export function ErrorState({ title = 'Content unavailable', description, retry }
   return (
     <div className="content-state error-state" role="alert">
       <strong>{title}</strong>
-      {description && <p>{description}</p>}
+      {description && <p className="prose-copy-sm">{description}</p>}
       {retry && <button className="button button-secondary" type="button" onClick={retry}>Try again</button>}
     </div>
   )

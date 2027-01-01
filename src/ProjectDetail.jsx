@@ -34,7 +34,7 @@ export default function ProjectDetail() {
         <div className="detail-hero-copy">
           <p className="eyebrow">Flagship enterprise project</p>
           <h1>NEXORA Smart Business &amp; Inventory Management System</h1>
-          <p>
+          <p className="prose-copy">
             An enterprise-oriented platform designed to organize company administration,
             inventory, sales, financial workflows, users, and reporting.
           </p>
@@ -79,12 +79,12 @@ export default function ProjectDetail() {
               <div className="gallery-login-form"><span>Super Administrator Login</span><i /><i /><button type="button">Sign in</button></div>
             </div>
             <h3>Super Admin access</h3>
-            <p>Designed for secure platform-level administration.</p>
+            <p className="prose-copy-sm">Designed for secure platform-level administration.</p>
           </article>
           <article className="gallery-card gallery-dashboard">
             <div className="mini-dashboard"><aside /><div><b /><span /><span /><span /><span /></div></div>
             <h3>Administrative workspace</h3>
-            <p>Platform overview and operational management views.</p>
+            <p className="prose-copy-sm">Platform overview and operational management views.</p>
           </article>
         </div>
       </section>
@@ -95,12 +95,12 @@ export default function ProjectDetail() {
           <h2>Built to organize complex business operations</h2>
         </div>
         <div className="detail-two-column">
-          <p>
+          <p className="prose-copy">
             NEXORA provides an enterprise-style structure for managing multiple companies,
             business users, operational records, inventory, sales, and reports. The platform
             separates platform administration from company-level business workflows.
           </p>
-          <p>
+          <p className="prose-copy">
             The implementation is based on a React frontend, JavaScript backend services,
             REST APIs, and PostgreSQL with Neon Database. Public portfolio documentation is
             limited to the verified features; private records and administrative credentials
@@ -115,9 +115,9 @@ export default function ProjectDetail() {
           <h2>Business complexity, organized</h2>
         </div>
         <div className="problem-grid">
-          <article><span>01</span><h3>Business operations</h3><p>Organizes company, branch, department, inventory, sales, and reporting workflows in one system.</p></article>
-          <article><span>02</span><h3>Platform governance</h3><p>Separates super-administrator platform control from normal company management responsibilities.</p></article>
-          <article><span>03</span><h3>Controlled access</h3><p>Uses role and permission structures to determine which platform and business actions users can perform.</p></article>
+          <article><span>01</span><h3>Business operations</h3><p className="prose-copy-sm">Organizes company, branch, department, inventory, sales, and reporting workflows in one system.</p></article>
+          <article><span>02</span><h3>Platform governance</h3><p className="prose-copy-sm">Separates super-administrator platform control from normal company management responsibilities.</p></article>
+          <article><span>03</span><h3>Controlled access</h3><p className="prose-copy-sm">Uses role and permission structures to determine which platform and business actions users can perform.</p></article>
         </div>
       </section>
 
@@ -128,7 +128,7 @@ export default function ProjectDetail() {
         </div>
         <div className="module-grid">
           {modules.map(([title, description]) => (
-            <article key={title}><Boxes /><h3>{title}</h3><p>{description}</p></article>
+            <article key={title}><Boxes /><h3>{title}</h3><p className="prose-copy-sm">{description}</p></article>
           ))}
         </div>
       </section>
@@ -153,9 +153,9 @@ export default function ProjectDetail() {
           <h2>Authentication and authorization</h2>
         </div>
         <div className="security-grid">
-          <article><LockKeyhole /><h3>Authentication</h3><p>Backend authentication governs access to protected platform and company services.</p></article>
-          <article><ShieldCheck /><h3>Roles &amp; permissions</h3><p>Role and permission structures support Super Admin and company-level responsibilities.</p></article>
-          <article><Layers3 /><h3>Data organization</h3><p>Company-oriented resources are structured so business records belong to their respective organizations.</p></article>
+          <article><LockKeyhole /><h3>Authentication</h3><p className="prose-copy-sm">Backend authentication governs access to protected platform and company services.</p></article>
+          <article><ShieldCheck /><h3>Roles &amp; permissions</h3><p className="prose-copy-sm">Role and permission structures support Super Admin and company-level responsibilities.</p></article>
+          <article><Layers3 /><h3>Data organization</h3><p className="prose-copy-sm">Company-oriented resources are structured so business records belong to their respective organizations.</p></article>
         </div>
       </section>
 
@@ -167,15 +167,15 @@ export default function ProjectDetail() {
         <div className="database-grid">
           <div>
             <h3>Relational structure</h3>
-            <p>PostgreSQL tables organize platform and business entities with foreign keys and constraints for record integrity.</p>
+            <p className="prose-copy-sm">PostgreSQL tables organize platform and business entities with foreign keys and constraints for record integrity.</p>
           </div>
           <div>
             <h3>Backend integration</h3>
-            <p>Node.js and Express services expose REST endpoints and integrate relational data with the React interface.</p>
+            <p className="prose-copy-sm">Node.js and Express services expose REST endpoints and integrate relational data with the React interface.</p>
           </div>
           <div>
             <h3>Neon Database</h3>
-            <p>The project uses a managed PostgreSQL deployment for database hosting and application integration.</p>
+            <p className="prose-copy-sm">The project uses a managed PostgreSQL deployment for database hosting and application integration.</p>
           </div>
         </div>
       </section>
@@ -200,10 +200,10 @@ export default function ProjectDetail() {
           <h2>How the implementation progressed</h2>
         </div>
         <div className="process-list">
-          <article><span>01</span><div><h3>Repository and requirements</h3><p>Separated platform administration, company operations, and business data.</p></div></article>
-          <article><span>02</span><div><h3>Interface and API integration</h3><p>Connected React workflows to REST service and PostgreSQL-backed data.</p></div></article>
-          <article><span>03</span><div><h3>Security and organization</h3><p>Implemented role-aware navigation and protected application functionality.</p></div></article>
-          <article><span>04</span><div><h3>Deployment and iteration</h3><p>Used Vercel and GitHub workflows to deploy and improve the application.</p></div></article>
+          <article><span>01</span><div><h3>Repository and requirements</h3><p className="prose-copy-sm">Separated platform administration, company operations, and business data.</p></div></article>
+          <article><span>02</span><div><h3>Interface and API integration</h3><p className="prose-copy-sm">Connected React workflows to REST service and PostgreSQL-backed data.</p></div></article>
+          <article><span>03</span><div><h3>Security and organization</h3><p className="prose-copy-sm">Implemented role-aware navigation and protected application functionality.</p></div></article>
+          <article><span>04</span><div><h3>Deployment and iteration</h3><p className="prose-copy-sm">Used Vercel and GitHub workflows to deploy and improve the application.</p></div></article>
         </div>
       </section>
 
@@ -211,7 +211,7 @@ export default function ProjectDetail() {
         <div>
           <p className="eyebrow">Repository</p>
           <h2>Explore the implementation</h2>
-          <p>The public source repositories provide code and implementation history.</p>
+          <p className="prose-copy-sm">The public source repositories provide code and implementation history.</p>
         </div>
         <div className="detail-link-actions">
           <a className="button" href={nexora.github} target="_blank" rel="noreferrer"><ArrowUpRight /> View primary repository</a>

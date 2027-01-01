@@ -210,11 +210,11 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
               <p className="project-preview-status" role="status">{copy.detailsUnavailable}</p>
             )}
             <ProjectSection label={copy.overview} title={copy.overviewTitle}>
-              <p>{description}</p>
+              <p className="prose-copy-sm">{description}</p>
             </ProjectSection>
-            {problem && <ProjectSection label={copy.challenge} title={copy.problemTitle}><p>{problem}</p></ProjectSection>}
+            {problem && <ProjectSection label={copy.challenge} title={copy.problemTitle}><p className="prose-copy-sm">{problem}</p></ProjectSection>}
             {textValue(details?.solution, language) && (
-              <ProjectSection label={copy.approach} title={copy.solution}><p>{textValue(details.solution, language)}</p></ProjectSection>
+              <ProjectSection label={copy.approach} title={copy.solution}><p className="prose-copy-sm">{textValue(details.solution, language)}</p></ProjectSection>
             )}
             {features.length > 0 && (
               <ProjectSection label={copy.capabilities} title={copy.features}>
@@ -224,13 +224,13 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
             {architecture.length > 0 && (
               <ProjectSection label={copy.implementation} title={copy.architecture}>
                 <div className="project-preview-architecture">
-                  {architecture.map(([label, value]) => <article key={label}><h4>{label}</h4><p>{value}</p></article>)}
+                  {architecture.map(([label, value]) => <article key={label}><h4>{label}</h4><p className="prose-copy-sm">{value}</p></article>)}
                 </div>
               </ProjectSection>
             )}
             {textValue(details?.role_contributions, language) && (
               <ProjectSection label={copy.contribution} title={copy.role}>
-                <p>{textValue(details.role_contributions, language)}</p>
+                <p className="prose-copy-sm">{textValue(details.role_contributions, language)}</p>
               </ProjectSection>
             )}
             {stack.length > 0 && (

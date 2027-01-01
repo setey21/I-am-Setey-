@@ -17,7 +17,7 @@ export default function PublicPageShell({ eyebrow, title, description, className
       <header className="public-page-header">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
-        {description && <p>{description}</p>}
+        {description && <p className="prose-copy">{description}</p>}
       </header>
       <div className="public-page-content">{children}</div>
       <footer className="detail-footer">

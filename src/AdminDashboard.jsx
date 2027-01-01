@@ -2676,7 +2676,7 @@ export default function AdminDashboard() {
           <div className="admin-heading-icon"><ShieldCheck /></div>
           <p className="eyebrow">{t.admin.privateAdministration}</p>
           <h1 id="admin-title">{t.admin.administratorTitle}</h1>
-          <p className="admin-intro">{t.admin.loginDescription}</p>
+          <p className="admin-intro prose-copy">{t.admin.loginDescription}</p>
           <form className="admin-form" onSubmit={signIn}>
             <label htmlFor="admin-email">{t.admin.email}</label>
             <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
@@ -2690,7 +2690,7 @@ export default function AdminDashboard() {
             <button className="button" type="submit" disabled={busy}>{busy ? t.admin.signingIn : t.admin.signIn}</button>
           </form>
           <a className="admin-forgot-link" href="/admin/forgot-password">{t.admin.forgotPassword}</a>
-          <p className="admin-privacy-note">{t.admin.authorizedOnly}</p>
+          <p className="admin-privacy-note prose-copy-sm">{t.admin.authorizedOnly}</p>
           {error && <p className="admin-error" role="alert">{error}</p>}
         </section>
       </main>
@@ -2830,7 +2830,15 @@ export default function AdminDashboard() {
         <div className="admin-user"><strong>{admin?.name}</strong><small>{admin?.email}</small></div>
         <nav aria-label={t.admin.sectionsLabel}>
           {tabs.map(([id, label, icon]) => (
-            <button type="button" className={tab === id ? 'active' : ''} key={id} onClick={() => selectTab(id)}>
+            <button
+              type="button"
+              className={tab === id ? 'active' : ''}
+              key={id}
+              aria-label={label}
+              aria-current={tab === id ? 'page' : undefined}
+              title={label}
+              onClick={() => selectTab(id)}
+            >
               {icon}<span>{label}</span>
             </button>
           ))}
@@ -2838,7 +2846,7 @@ export default function AdminDashboard() {
             <ExternalLink /><span>{t.admin.viewPortfolio}</span>
           </a>
         </nav>
-        <button className="admin-logout" type="button" onClick={signOut} disabled={busy}><LogOut /> {t.admin.signOut}</button>
+        <button className="admin-logout" type="button" aria-label={t.admin.signOut} title={t.admin.signOut} onClick={signOut} disabled={busy}><LogOut /> {t.admin.signOut}</button>
       </aside>
 
       <section className="admin-workspace">
@@ -2869,7 +2877,7 @@ export default function AdminDashboard() {
                   <p className="admin-breadcrumb">{adminCopy.workspace} <span>/</span> {t.admin.tabs.overview}</p>
                   <p className="eyebrow">{greeting}, {admin?.name?.split(' ')[0] || 'administrator'}</p>
                   <h2>{adminCopy.portfolioOverview}</h2>
-                  <p>{adminCopy.welcomeDescription}</p>
+                  <p className="prose-copy">{adminCopy.welcomeDescription}</p>
                 </div>
                 <time dateTime={DASHBOARD_RENDERED_AT.toISOString()}>
                   {DASHBOARD_DATE_FORMATTER.format(DASHBOARD_RENDERED_AT)}
@@ -4883,7 +4891,7 @@ export default function AdminDashboard() {
                       <div className="admin-cv-details">
                         <strong>{resume.title}</strong>
                         <span>{resume.position || 'Position not set'} · {resume.department || 'Department not set'}</span>
-                        {resume.description && <p>{resume.description}</p>}
+                        {resume.description && <p className="prose-copy-sm">{resume.description}</p>}
                         <small>{resume.original_name || 'PDF'} · {resume.download_count || 0} downloads · order {resume.display_order ?? 0}</small>
                         {!mediaHasVerifiedPdfDelivery(resume) && (
                           <p className="admin-media-warning">Delivery is unavailable. Use Replace to re-upload the original PDF; the existing CV record will be retained.</p>
@@ -4944,7 +4952,7 @@ export default function AdminDashboard() {
               <p className="eyebrow">{contentPreview.type === 'blog' ? 'Article preview' : contentPreview.type === 'service' ? 'Service preview' : 'Testimonial preview'}</p>
               {contentPreview.image && <img className="admin-content-preview-image" src={contentPreview.image} alt="" />}
               <h2 id="admin-content-preview-title">{contentPreview.title || 'Untitled'}</h2>
-              {contentPreview.description && <p>{contentPreview.description}</p>}
+              {contentPreview.description && <p className="prose-copy">{contentPreview.description}</p>}
               {contentPreview.type === 'testimonial' && <blockquote>{contentPreview.body}</blockquote>}
               {contentPreview.type === 'blog' && contentPreview.body && <div className="admin-content-preview-body">{contentPreview.body}</div>}
               {contentPreview.type === 'service' && contentPreview.icon && <small>Icon: {contentPreview.icon}</small>}
@@ -4965,7 +4973,7 @@ export default function AdminDashboard() {
                 <div>
                   <h2 id="admin-image-lightbox-title">{skillText(previewScreenshot.media.title) || 'Project screenshot'}</h2>
                   <p>{previewScreenshot.projectTitle} · {previewScreenshot.media.screenshot_type || 'Other'} · {previewScreenshot.index + 1} of {previewScreenshot.items.length}</p>
-                  {skillText(previewScreenshot.media.description) && <p>{skillText(previewScreenshot.media.description)}</p>}
+                  {skillText(previewScreenshot.media.description) && <p className="prose-copy-sm">{skillText(previewScreenshot.media.description)}</p>}
                 </div>
               </header>
               <div className="admin-image-lightbox-stage">

@@ -60,6 +60,21 @@ describe('portfolio translations', () => {
     }
   })
 
+  it('localizes portfolio search, project actions, and public empty states', () => {
+    for (const locale of locales.slice(1)) {
+      const translation = translations[locale]
+      assert.notEqual(translation.about.biographyUnavailable, translations.en.about.biographyUnavailable)
+      assert.notEqual(translation.skills.searchLabel, translations.en.skills.searchLabel)
+      assert.notEqual(translation.projects.searchLabel, translations.en.projects.searchLabel)
+      assert.notEqual(translation.projects.genericCategory, translations.en.projects.genericCategory)
+      assert.notEqual(translation.projects.quickPreview, translations.en.projects.quickPreview)
+      assert.notEqual(translation.projects.viewDetails, translations.en.projects.viewDetails)
+      assert.notEqual(translation.projects.noResults, translations.en.projects.noResults)
+      assert.notEqual(translation.certifications.empty, translations.en.certifications.empty)
+      assert.notEqual(translation.testimonials.title, translations.en.testimonials.title)
+    }
+  })
+
   it('provides complete localized copy for standalone pages and password recovery', () => {
     const englishShape = getShape(pageTranslations.en)
     for (const locale of locales) {

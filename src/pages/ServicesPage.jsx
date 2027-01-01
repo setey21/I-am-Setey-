@@ -50,7 +50,7 @@ export default function ServicesPage() {
               {service.imageUrl && <img src={service.imageUrl} alt={service.title || ''} loading="lazy" />}
               <p className="project-category">{service.category || copy.category}</p>
               <h2>{service.title}</h2>
-              <p>{service.description}</p>
+              <p className="prose-copy-sm">{service.description}</p>
               <a className="project-action primary" href="/#contact">{copy.request} <ArrowRight /></a>
             </article>
           ))}

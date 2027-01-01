@@ -35,7 +35,7 @@ function ToastItem({ toast, onDismiss }) {
       }}
     >
       <Icon aria-hidden="true" />
-      <p>{toast.message}</p>
+      <p className="prose-copy-sm">{toast.message}</p>
       <button type="button" className="toast-dismiss" onClick={() => onDismiss(toast.id)} aria-label="Dismiss notification">
         <X aria-hidden="true" />
       </button>

@@ -152,7 +152,7 @@ export default function DynamicProjectPage({ slug }) {
         <div className="detail-hero-copy">
           <p className="eyebrow">{project.is_featured ? copy.featured : category}</p>
           <h1>{title}</h1>
-          <p>{description}</p>
+          <p className="prose-copy">{description}</p>
           {(project.start_date || project.end_date) && (
             <p className="detail-timeline">{formatDateOnly(project.start_date)}{project.start_date && project.end_date ? ' – ' : ''}{formatDateOnly(project.end_date)}</p>
           )}
@@ -172,23 +172,23 @@ export default function DynamicProjectPage({ slug }) {
         </div>
       </section>
 
-      {(overview || fullDescription) && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.overview}</p><h2>{copy.overviewTitle}</h2></div><p className="detail-copy">{overview || fullDescription}</p></section>}
-      {problem && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.problem}</p><h2>{copy.problemTitle}</h2></div><p className="detail-copy">{problem}</p></section>}
-      {solution && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.solution}</p><h2>{copy.solutionTitle}</h2></div><p className="detail-copy">{solution}</p></section>}
+      {(overview || fullDescription) && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.overview}</p><h2>{copy.overviewTitle}</h2></div><p className="detail-copy prose-copy">{overview || fullDescription}</p></section>}
+      {problem && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.problem}</p><h2>{copy.problemTitle}</h2></div><p className="detail-copy prose-copy">{problem}</p></section>}
+      {solution && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.solution}</p><h2>{copy.solutionTitle}</h2></div><p className="detail-copy prose-copy">{solution}</p></section>}
       {project.main_features?.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.features}</p><h2>{copy.featuresTitle}</h2></div><ul className="detail-feature-list">{project.main_features.map((item) => <li key={item}>{typeof item === 'string' ? item : textValue(item, language)}</li>)}</ul></section>}
       {technologies.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.technology}</p><h2>{copy.technologyTitle}</h2></div><div className="tag-list">{technologies.map((item) => <span key={item}>{item}</span>)}</div></section>}
       {(frontendArchitecture || backendArchitecture || databaseInformation) && (
         <section className="detail-section">
           <div className="detail-section-heading"><p className="eyebrow">{copy.architecture}</p><h2>{copy.implementation}</h2></div>
           <div className="detail-architecture-grid">
-            {frontendArchitecture && <article className="card"><h3>{copy.frontend}</h3><p>{frontendArchitecture}</p></article>}
-            {backendArchitecture && <article className="card"><h3>{copy.backend}</h3><p>{backendArchitecture}</p></article>}
-            {databaseInformation && <article className="card"><h3>{copy.database}</h3><p>{databaseInformation}</p></article>}
+            {frontendArchitecture && <article className="card"><h3>{copy.frontend}</h3><p className="prose-copy-sm">{frontendArchitecture}</p></article>}
+            {backendArchitecture && <article className="card"><h3>{copy.backend}</h3><p className="prose-copy-sm">{backendArchitecture}</p></article>}
+            {databaseInformation && <article className="card"><h3>{copy.database}</h3><p className="prose-copy-sm">{databaseInformation}</p></article>}
           </div>
         </section>
       )}
-      {role && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.contribution}</p><h2>{copy.role}</h2></div><p className="detail-copy">{role}</p></section>}
-      {challenges && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.challenges}</p><h2>{copy.challengesTitle}</h2></div><p className="detail-copy">{challenges}</p></section>}
+      {role && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.contribution}</p><h2>{copy.role}</h2></div><p className="detail-copy prose-copy">{role}</p></section>}
+      {challenges && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.challenges}</p><h2>{copy.challengesTitle}</h2></div><p className="detail-copy prose-copy">{challenges}</p></section>}
       {gallery.length > 0 && (
         <section className="detail-section">
           <div className="detail-section-heading"><p className="eyebrow">{copy.gallery}</p><h2>{copy.screenshots}</h2></div>

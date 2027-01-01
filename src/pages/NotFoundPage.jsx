@@ -8,7 +8,7 @@ export default function NotFoundPage() {
     <main className="not-found-page" id="main">
       <p className="eyebrow">{copy.eyebrow}</p>
       <h1>{copy.title}</h1>
-      <p>{copy.description}</p>
+      <p className="prose-copy">{copy.description}</p>
       <a className="button" href="/"><ArrowLeft /> {copy.back}</a>
     </main>
   )

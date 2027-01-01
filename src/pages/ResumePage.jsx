@@ -37,8 +37,8 @@ export default function ResumePage() {
               <FileText />
               <div>
                 <strong>{resume.title}</strong>
-                <p>{[resume.position, resume.department].filter(Boolean).join(' · ') || copy.professional}</p>
-                {resume.description && <p className="resume-description">{resume.description}</p>}
+                <p className="prose-copy-sm">{[resume.position, resume.department].filter(Boolean).join(' · ') || copy.professional}</p>
+                {resume.description && <p className="resume-description prose-copy-sm">{resume.description}</p>}
                 {resume.version && <p>{copy.version} {resume.version}</p>}
               </div>
               <div className="resume-actions">

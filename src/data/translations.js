@@ -53,6 +53,7 @@ export const translations = {
     about: {
       eyebrow: 'About Me',
       title: 'A strong foundation across software and systems.',
+      biographyUnavailable: 'Profile biography has not been published.',
       paragraphs: [
         'I graduated from the University of Gondar with a B.Sc. in Computer Science in {graduation}.',
         'My background includes full-stack web and mobile development training with Erkab Skills Training Organization and an IT, Network & Database Administration internship at the University of Gondar Data Center.',
@@ -70,6 +71,10 @@ export const translations = {
     skills: {
       eyebrow: 'Technical Skills',
       title: 'Tools and technologies I work with.',
+      searchLabel: 'Search skills',
+      searchPlaceholder: 'React, PostgreSQL, Linux...',
+      noResults: 'No skills match your search.',
+      empty: 'No published skills yet.',
       categories: {
         Frontend: 'Frontend',
         Backend: 'Backend',
@@ -90,6 +95,7 @@ export const translations = {
     experience: {
       eyebrow: 'Experience',
       title: 'Practical learning and professional exposure.',
+      empty: 'No published experience yet.',
       entries: [
         {
           type: 'Internship',
@@ -124,6 +130,15 @@ export const translations = {
       title: 'Selected project areas.',
       description: 'Project details are presented transparently until screenshots and verified repository information are available.',
       all: 'All',
+      genericCategory: 'Project',
+      searchLabel: 'Search projects',
+      searchPlaceholder: 'Project, technology, or category...',
+      imageUnavailable: 'Project preview unavailable',
+      flagship: 'Flagship project',
+      quickPreview: 'Quick preview',
+      viewDetails: 'View project details',
+      liveDemo: 'Live demo',
+      noResults: 'No published projects found.',
       categories: {
         'Web Development': 'Web Development',
         'Mobile Development': 'Mobile Development',
@@ -157,6 +172,7 @@ export const translations = {
       university: 'University of Gondar, Ethiopia',
       graduationLabel: 'Study period',
       graduation: '2022-2026',
+      empty: 'No published education yet.',
       cvHeading: 'Curriculum Vitae',
       cvTitle: 'Download my CV',
       cvDescription: 'View my education, experience, and technical background.',
@@ -166,6 +182,9 @@ export const translations = {
     certifications: {
       eyebrow: 'Certifications',
       title: 'Additional learning and credentials.',
+      empty: 'No published certifications yet.',
+      view: 'View certificate',
+      verify: 'Verify credential',
       items: [
         { title: 'Full-Stack Web & Mobile App Development', organization: 'Erkab Skills Training Organization', year: '2026' },
         { title: 'Employability & Entrepreneurship Skills', organization: 'CEED, University of Gondar', year: 'June 2026' },
@@ -176,6 +195,12 @@ export const translations = {
       eyebrow: 'Portfolio video',
       title: 'Watch my work.',
       description: 'A selected video from my portfolio, served directly from the media library.',
+      unsupported: 'Your browser does not support this video format.',
+    },
+    testimonials: {
+      eyebrow: 'Testimonials',
+      title: 'What people say',
+      authorPhotoAlt: 'Testimonial author',
     },
     contact: {
       eyebrow: 'Contact',
@@ -309,6 +334,7 @@ export const translations = {
     about: {
       eyebrow: 'ስለ እኔ',
       title: 'በሶፍትዌር እና በሲስተሞች ጠንካራ መሠረት።',
+      biographyUnavailable: 'የመገለጫ ታሪክ ገና አልታተመም።',
       paragraphs: [
         'በ{graduation} ከጎንደር ዩኒቨርሲቲ በኮምፒውተር ሳይንስ የመጀመሪያ ዲግሪዬን አጠናቅቄያለሁ።',
         'በኤርካብ ክህሎት ማሰልጠኛ ድርጅት የድርና የሞባይል ሙሉ-ስታክ ልማት ሥልጠና ወስጃለሁ። በተጨማሪም በጎንደር ዩኒቨርሲቲ የዳታ ማዕከል የአይቲ፣ የኔትወርክ እና የዳታቤዝ አስተዳደር ልምምድ አድርጌያለሁ።',
@@ -326,6 +352,10 @@ export const translations = {
     skills: {
       eyebrow: 'ቴክኒካዊ ክህሎቶች',
       title: 'የምጠቀምባቸው መሣሪያዎች እና ቴክኖሎጂዎች።',
+      searchLabel: 'ክህሎቶችን ይፈልጉ',
+      searchPlaceholder: 'React፣ PostgreSQL፣ Linux...',
+      noResults: 'ከፍለጋዎ ጋር የሚዛመዱ ክህሎቶች አልተገኙም።',
+      empty: 'ገና የታተሙ ክህሎቶች የሉም።',
       categories: {
         Frontend: 'የፊት ገጽታ ልማት',
         Backend: 'የኋላ ገጽታ ልማት',
@@ -346,6 +376,7 @@ export const translations = {
     experience: {
       eyebrow: 'ልምድ',
       title: 'ተግባራዊ ትምህርት እና የሙያ ተሞክሮ።',
+      empty: 'ገና የታተመ የሥራ ልምድ የለም።',
       entries: [
         {
           type: 'የሥራ ልምምድ',
@@ -380,6 +411,15 @@ export const translations = {
       title: 'የተመረጡ የፕሮጀክት መስኮች።',
       description: 'የፕሮጀክቶቹ ስክሪንሾቶች እና የተረጋገጠ የሪፖዚቶሪ መረጃ እስኪገኙ ድረስ ያለው መረጃ በግልጽነት ቀርቧል።',
       all: 'ሁሉም',
+      genericCategory: 'ፕሮጀክት',
+      searchLabel: 'ፕሮጀክቶችን ይፈልጉ',
+      searchPlaceholder: 'ፕሮጀክት፣ ቴክኖሎጂ ወይም ምድብ...',
+      imageUnavailable: 'የፕሮጀክቱ ቅድመ እይታ አይገኝም',
+      flagship: 'ዋና ፕሮጀክት',
+      quickPreview: 'ፈጣን ቅድመ እይታ',
+      viewDetails: 'ዝርዝሩን ይመልከቱ',
+      liveDemo: 'ቀጥታ ማሳያ',
+      noResults: 'የታተሙ ፕሮጀክቶች አልተገኙም።',
       categories: {
         'Web Development': 'የድር ልማት',
         'Mobile Development': 'የሞባይል ልማት',
@@ -413,6 +453,7 @@ export const translations = {
       university: 'ጎንደር ዩኒቨርሲቲ፣ ኢትዮጵያ',
       graduationLabel: 'የትምህርት ጊዜ',
       graduation: '2022-2026',
+      empty: 'ገና የታተመ የትምህርት መረጃ የለም።',
       cvHeading: 'የሙያ መግለጫ',
       cvTitle: 'ሲቪዬን ያውርዱ',
       cvDescription: 'ስለ ትምህርቴ፣ ልምዴ እና ቴክኒካዊ ዳራዬ ይመልከቱ።',
@@ -422,6 +463,9 @@ export const translations = {
     certifications: {
       eyebrow: 'ሰርተፊኬቶች',
       title: 'ተጨማሪ ትምህርት እና ማረጋገጫዎች።',
+      empty: 'ገና የታተሙ ሰርተፊኬቶች የሉም።',
+      view: 'ሰርተፊኬቱን ይመልከቱ',
+      verify: 'ማረጋገጫውን ያረጋግጡ',
       items: [
         { title: 'የሙሉ-ስታክ ድርና የሞባይል መተግበሪያ ልማት', organization: 'ኤርካብ ክህሎት ማሰልጠኛ ድርጅት', year: '2026' },
         { title: 'የቅጥር ብቃት እና ሥራ ፈጠራ ክህሎቶች', organization: 'CEED፣ ጎንደር ዩኒቨርሲቲ', year: 'ሰኔ 2026' },
@@ -432,6 +476,12 @@ export const translations = {
       eyebrow: 'የፖርትፎሊዮ ቪዲዮ',
       title: 'ስራዬን ይመልከቱ።',
       description: 'ከፖርትፎሊዮ ሚዲያ ላይብረሪ በቀጥታ የሚቀርብ የተመረጠ ቪዲዮ።',
+      unsupported: 'አሳሽዎ ይህን የቪዲዮ ቅርጸት አይደግፍም።',
+    },
+    testimonials: {
+      eyebrow: 'ምስክርነቶች',
+      title: 'ሰዎች ስለ ሥራዬ የሚሉት',
+      authorPhotoAlt: 'የምስክርነት ደራሲ',
     },
     contact: {
       eyebrow: 'አግኙኝ',
@@ -566,6 +616,7 @@ export const translations = {
     about: {
       eyebrow: 'ብዛዕባይ',
       title: 'ኣብ ሶፍትዌርን ስርዓታትን ጽኑዕ መሰረት።',
+      biographyUnavailable: 'ታሪኽ መግለጺ መንነት ገና ኣይተሓተመን።',
       paragraphs: [
         'ብ{graduation} ካብ ዩኒቨርሲቲ ጎንደር ብኮምፒዩተር ሳይንስ ቀዳማይ ዲግሪ ተመሪቐ።',
         'ኣብ ኤርካብ ማሕበር ስልጠና ክእለት ናይ ሙሉእ-ስታክ ወብን ሞባይልን ልምዓት ስልጠና ወሲደ። ብተወሳኺ፣ ኣብ ማእከል ዳታ ዩኒቨርሲቲ ጎንደር ኣብ ኣይቲ፣ ኔትወርክን ምምሕዳር ዳታቤዝን ልምምድ ገይረ።',
@@ -583,6 +634,10 @@ export const translations = {
     skills: {
       eyebrow: 'ቴክኒካዊ ክእለታት',
       title: 'ዝጥቀመሎም መሳርሒታትን ቴክኖሎጂታትን።',
+      searchLabel: 'ክእለታት ድለ',
+      searchPlaceholder: 'React፣ PostgreSQL፣ Linux...',
+      noResults: 'ምስ ፍለጋኻ ዝሰማምዑ ክእለታት ኣይተረኽቡን።',
+      empty: 'ገና ዝተሓተሙ ክእለታት የለዉን።',
       categories: {
         Frontend: 'ምዕባለ ገጽታ ተጠቃሚ',
         Backend: 'ምዕባለ ጀርባ ስርዓት',
@@ -603,6 +658,7 @@ export const translations = {
     experience: {
       eyebrow: 'ተሞክሮ',
       title: 'ተግባራዊ ትምህርትን ሞያዊ ተሳትፎን።',
+      empty: 'ገና ዝተሓተመ ተሞክሮ ስራሕ የለን።',
       entries: [
         {
           type: 'ልምምድ',
@@ -637,6 +693,15 @@ export const translations = {
       title: 'ዝተመርጹ መስኮታት ፕሮጀክት።',
       description: 'ስክሪንሾታትን ዝተረጋገጸ ሓበሬታ ሪፖዚቶሪን ክሳብ ዝርከብ፣ ዝርዝራት ፕሮጀክት ብግልጺ ቀሪቦም ኣለዉ።',
       all: 'ኩሉ',
+      genericCategory: 'ፕሮጀክት',
+      searchLabel: 'ፕሮጀክትታት ድለ',
+      searchPlaceholder: 'ፕሮጀክት፣ ቴክኖሎጂ ወይ ምድብ...',
+      imageUnavailable: 'ቅድመ ርኢቶ ፕሮጀክት ኣይርከብን',
+      flagship: 'ቀንዲ ፕሮጀክት',
+      quickPreview: 'ቅልጡፍ ቅድመ ርኢቶ',
+      viewDetails: 'ዝርዝር ርአ',
+      liveDemo: 'ቀጥታ ማሳያ',
+      noResults: 'ዝተሓተሙ ፕሮጀክትታት ኣይተረኽቡን።',
       categories: {
         'Web Development': 'ምዕባለ ወብ',
         'Mobile Development': 'ምዕባለ ሞባይል',
@@ -670,6 +735,7 @@ export const translations = {
       university: 'ዩኒቨርሲቲ ጎንደር፣ ኢትዮጵያ',
       graduationLabel: 'እዋን ትምህርቲ',
       graduation: '2022-2026',
+      empty: 'ገና ዝተሓተመ ሓበሬታ ትምህርቲ የለን።',
       cvHeading: 'CV',
       cvTitle: 'CVይ ኣውርድ',
       cvDescription: 'ትምህርተይ፣ ተሞክሮይን ቴክኒካዊ ዳራይን ርአ።',
@@ -679,6 +745,9 @@ export const translations = {
     certifications: {
       eyebrow: 'ምስክር ወረቓቕቲ',
       title: 'ተወሳኺ ትምህርትን ምስክር ወረቓቕትን።',
+      empty: 'ገና ዝተሓተሙ ምስክር ወረቓቕቲ የለዉን።',
+      view: 'ምስክር ወረቐት ርአ',
+      verify: 'ምስክርነት ኣረጋግጽ',
       items: [
         { title: 'ምዕባለ ሙሉእ-ስታክ ወብን ሞባይልን መተግበሪ', organization: 'ኤርካብ ማሕበር ስልጠና ክእለት', year: '2026' },
         { title: 'ክእለታት ተቖጻርነትን ምፍጣር ስራሕን', organization: 'CEED፣ ዩኒቨርሲቲ ጎንደር', year: 'ሰነ 2026' },
@@ -689,6 +758,12 @@ export const translations = {
       eyebrow: 'ቪድዮ ፖርትፎሊዮ',
       title: 'ስራሐይ ርአ።',
       description: 'ካብ ሚድያ ላይብረሪ ፖርትፎሊዮ ብቐጥታ ዝቐርብ ዝተመርጸ ቪድዮ።',
+      unsupported: 'ኣሳሽካ ነዚ ቅርጺ ቪድዮ ኣይድግፎን።',
+    },
+    testimonials: {
+      eyebrow: 'ምስክርነታት',
+      title: 'ሰባት ብዛዕባ ስራሐይ ዝብልዎ',
+      authorPhotoAlt: 'ምስክርነት ዝሃበ ሰብ',
     },
     contact: {
       eyebrow: 'ርኸቡኒ',
@@ -825,6 +900,7 @@ const oromoOverrides = {
   about: {
     eyebrow: 'Waa’ee koo',
     title: 'Bu’uura cimaa sooftiweerii fi sirnoota irratti.',
+    biographyUnavailable: 'Seenaa profaayilii maxxanfame hin jiru.',
     paragraphs: [
       'Yuunivarsiitii Gondar irraa digrii B.Sc. Saayinsii Kompiitaraa bara {graduation} keessatti argadhe.',
       'Muuxannoon koo leenjii guddisa Weebii fi Mobaayilii Full-Stack dhaabbata Erkab Skills Training Organization irraa, akkasumas shaakala bulchiinsa IT, Neetworkii fi Kuusdeetaa giddugala deetaa Yuunivarsiitii Gondar keessatti argadhe of keessatti qaba.',
@@ -842,6 +918,10 @@ const oromoOverrides = {
   skills: {
     eyebrow: 'Dandeettii teeknikaa',
     title: 'Meeshaalee fi teeknooloojii ani ittiin hojjedhu.',
+    searchLabel: 'Dandeettiiwwan barbaadi',
+    searchPlaceholder: 'React, PostgreSQL, Linux...',
+    noResults: 'Dandeettiiwwan barbaacha kee wajjin wal-siman hin argamne.',
+    empty: 'Dandeettiiwwan maxxanfaman amma hin jiran.',
     categories: {
       Frontend: 'Frontend',
       Backend: 'Backend',
@@ -862,6 +942,7 @@ const oromoOverrides = {
   experience: {
     eyebrow: 'Muuxannoo',
     title: 'Barumsa hojii irra ooluu fi muuxannoo ogummaa.',
+    empty: 'Muuxannoon hojii maxxanfame amma hin jiru.',
     entries: [
       {
         type: 'Shaakala hojii',
@@ -896,6 +977,15 @@ const oromoOverrides = {
     title: 'Pirojektoota filataman.',
     description: 'Suuraaleen iskiriinii fi odeeffannoon kuusdeetaa mirkanaa’e hanga argamutti, bal’inni pirojektootaa ifatti ibsameera.',
     all: 'Hunda',
+    genericCategory: 'Pirojektii',
+    searchLabel: 'Pirojektoota barbaadi',
+    searchPlaceholder: 'Pirojektii, teeknooloojii, ykn gosa...',
+    imageUnavailable: 'Durargiin pirojektii hin jiru.',
+    flagship: 'Pirojektii ijoo',
+    quickPreview: 'Durargii saffisaa',
+    viewDetails: 'Bal’ina pirojektii ilaali',
+    liveDemo: 'Agarsiisa kallattii',
+    noResults: 'Pirojektoonni maxxanfaman hin argamne.',
     categories: {
       'Web Development': 'Guddisa Weebii',
       'Mobile Development': 'Guddisa Mobaayilii',
@@ -929,6 +1019,7 @@ const oromoOverrides = {
     university: 'Yuunivarsiitii Gondar, Itoophiyaa',
     graduationLabel: 'Yeroo barnootaa',
     graduation: '2022–2026',
+    empty: 'Odeeffannoon barnootaa maxxanfame amma hin jiru.',
     cvHeading: 'Seenaa hojii (CV)',
     cvTitle: 'CV koo buufadhu',
     cvDescription: 'Barnoota, muuxannoo, fi bu’uura teeknikaa koo ilaali.',
@@ -938,6 +1029,9 @@ const oromoOverrides = {
   certifications: {
     eyebrow: 'Ragaa ogummaa',
     title: 'Barumsa dabalataa fi ragaa ogummaa.',
+    empty: 'Ragaan ogummaa maxxanfame amma hin jiru.',
+    view: 'Ragaa ogummaa ilaali',
+    verify: 'Ragaa mirkaneessi',
     items: [
       { title: 'Guddisa Appilikeeshinii Weebii fi Mobaayilii Full-Stack', organization: 'Erkab Skills Training Organization', year: '2026' },
       { title: 'Dandeettii hojii argachuu fi daldala uumuu', organization: 'CEED, Yuunivarsiitii Gondar', year: 'Waxabajjii 2026' },
@@ -948,6 +1042,12 @@ const oromoOverrides = {
     eyebrow: 'Viidiyoo portfolio',
     title: 'Hojii koo daawwadhu.',
     description: 'Viidiyoo hojii portfolio koo keessaa filatame, kallattiin mana kuusaa miidiyaa irraa tamsa’u.',
+    unsupported: 'Biraawzari kee bifa viidiyoo kana hin deeggaru.',
+  },
+  testimonials: {
+    eyebrow: 'Ragaa namootaa',
+    title: 'Namoonni maal jedhu',
+    authorPhotoAlt: 'Suuraa nama ragaa kenne',
   },
   contact: {
     eyebrow: 'Quunnamtii',
