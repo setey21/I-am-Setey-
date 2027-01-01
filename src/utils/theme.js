@@ -30,6 +30,6 @@ export function applyTheme(theme, root = globalThis.document?.documentElement) {
   root.dataset.theme = selectedTheme
   root.classList.toggle('dark', selectedTheme === 'dark')
   root.ownerDocument?.querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', selectedTheme === 'dark' ? '#0A0A0A' : '#FFFFFF')
+    ?.setAttribute('content', selectedTheme === 'dark' ? '#1F2022' : '#FFFFFF')
   return selectedTheme
 }

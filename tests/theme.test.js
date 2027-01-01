@@ -49,7 +49,7 @@ test('persists and applies one normalized theme preference', () => {
   assert.equal(applyTheme('dark', root), 'dark')
   assert.equal(root.dataset.theme, 'dark')
   assert.equal(classes.has('dark'), true)
-  assert.equal(meta.value, '#0A0A0A')
+  assert.equal(meta.value, '#1F2022')
   assert.equal(applyTheme('light', root), 'light')
   assert.equal(root.dataset.theme, 'light')
   assert.equal(classes.has('dark'), false)
@@ -61,4 +61,13 @@ test('runs the saved-theme initializer before the Vite application and never che
   assert.match(html, /<html lang="en" data-theme="light">/)
   assert.ok(html.indexOf("localStorage.getItem('theme')") < html.indexOf('<script type="module"'))
   assert.doesNotMatch(html, /matchMedia|prefers-color-scheme/)
+})
+
+test('uses a soft charcoal dark palette and matching browser theme color', async () => {
+  const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8')
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+  assert.match(css, /--bg:\s*#1f2022/i)
+  assert.match(css, /--bg-secondary:\s*#28292c/i)
+  assert.match(css, /--card:\s*#2e2f32/i)
+  assert.match(html, /theme === 'dark' \? '#1F2022'/)
 })
