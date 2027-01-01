@@ -96,6 +96,10 @@ export const translations = {
       eyebrow: 'Experience',
       title: 'Practical learning and professional exposure.',
       empty: 'No published experience yet.',
+      types: {
+        Internship: 'Internship',
+        'Professional training': 'Professional training',
+      },
       entries: [
         {
           type: 'Internship',
@@ -146,6 +150,38 @@ export const translations = {
       },
       relatedSkills: 'Related skills',
       verifiedNote: 'Details and links are shared only when verified.',
+      fallbackProjects: {
+        nexora: {
+          title: 'NEXORA Smart Business & Inventory Management System',
+          category: 'Enterprise Applications',
+          description: 'A multi-company ERP platform for business administration, inventory, sales, accounting, reporting, and role-based operations.',
+        },
+        'smart-student': {
+          title: 'Smart Student Management System',
+          category: 'Enterprise Applications',
+          description: 'A frontend education management demonstration with role-aware portals, institution records, attendance, timetables, assignments, and reports.',
+        },
+        markatoflow: {
+          title: 'MarkatoFlow',
+          category: 'Web Development',
+          description: 'A web-based market management system for organizing market activities, products, and business workflows.',
+        },
+        chat: {
+          title: 'Chat Application',
+          category: 'Web Development',
+          description: 'A training project that explores a chat application interface and web application fundamentals.',
+        },
+        library: {
+          title: 'Library Management System',
+          category: 'Database Systems',
+          description: 'A library management project repository for organizing and working with library records.',
+        },
+        weather: {
+          title: 'Weather Forecast',
+          category: 'Web Development',
+          description: 'A small web interface project focused on presenting weather information.',
+        },
+      },
       items: [
         {
           title: 'Smart Digital Job & Skill Matching Portal',
@@ -377,6 +413,10 @@ export const translations = {
       eyebrow: 'ልምድ',
       title: 'ተግባራዊ ትምህርት እና የሙያ ተሞክሮ።',
       empty: 'ገና የታተመ የሥራ ልምድ የለም።',
+      types: {
+        Internship: 'የሥራ ልምምድ',
+        'Professional training': 'የሙያ ሥልጠና',
+      },
       entries: [
         {
           type: 'የሥራ ልምምድ',
@@ -427,6 +467,38 @@ export const translations = {
       },
       relatedSkills: 'ተዛማጅ ክህሎቶች',
       verifiedNote: 'ዝርዝሮችና አገናኞች ከተረጋገጡ በኋላ ብቻ ይቀርባሉ።',
+      fallbackProjects: {
+        nexora: {
+          title: 'NEXORA — ብልህ የንግድ እና የእቃ አስተዳደር ስርዓት',
+          category: 'የድርጅት መተግበሪያዎች',
+          description: 'የንግድ አስተዳደርን፣ የእቃ ክምችትን፣ ሽያጭን፣ ሂሳብን፣ ሪፖርትን እና በተጠቃሚ ሚና ላይ የተመሰረቱ ሥራዎችን የሚያቀናጅ ብዙ ድርጅቶችን የሚደግፍ ERP መድረክ።',
+        },
+        'smart-student': {
+          title: 'ብልህ የተማሪ አስተዳደር ስርዓት',
+          category: 'የድርጅት መተግበሪያዎች',
+          description: 'በተጠቃሚ ሚና የተደራጁ ፖርታሎችን፣ የተቋም መዝገቦችን፣ የመገኘት መዝገብን፣ የጊዜ ሰሌዳዎችን፣ የቤት ሥራዎችን እና ሪፖርቶችን የሚያሳይ የትምህርት አስተዳደር የፊት ገጽታ ማሳያ።',
+        },
+        markatoflow: {
+          title: 'MarkatoFlow',
+          category: 'የድር ልማት',
+          description: 'የገበያ እንቅስቃሴዎችን፣ ምርቶችን እና የንግድ ሥራ ሂደቶችን ለማደራጀት የተዘጋጀ በድር ላይ የሚሰራ የገበያ አስተዳደር ስርዓት።',
+        },
+        chat: {
+          title: 'የውይይት መተግበሪያ',
+          category: 'የድር ልማት',
+          description: 'የውይይት መተግበሪያ በይነገጽን እና የድር መተግበሪያ መሠረቶችን የሚያሳይ የሥልጠና ፕሮጀክት።',
+        },
+        library: {
+          title: 'የቤተ-መጻሕፍት አስተዳደር ስርዓት',
+          category: 'የዳታቤዝ ስርዓቶች',
+          description: 'የቤተ-መጻሕፍት መዝገቦችን ለማደራጀትና ለመጠቀም የሚያግዝ የቤተ-መጻሕፍት አስተዳደር ፕሮጀክት ማከማቻ።',
+        },
+        weather: {
+          title: 'የአየር ሁኔታ ትንበያ',
+          category: 'የድር ልማት',
+          description: 'የአየር ሁኔታ መረጃን በግልጽ ለማቅረብ ያተኮረ ቀላል የድር በይነገጽ ፕሮጀክት።',
+        },
+      },
       items: [
         {
           title: 'ብልህ ዲጂታል የሥራና የክህሎት ማዛመጃ ፖርታል',
@@ -659,6 +731,10 @@ export const translations = {
       eyebrow: 'ተሞክሮ',
       title: 'ተግባራዊ ትምህርትን ሞያዊ ተሳትፎን።',
       empty: 'ገና ዝተሓተመ ተሞክሮ ስራሕ የለን።',
+      types: {
+        Internship: 'ልምምድ',
+        'Professional training': 'ሞያዊ ስልጠና',
+      },
       entries: [
         {
           type: 'ልምምድ',
@@ -709,6 +785,38 @@ export const translations = {
       },
       relatedSkills: 'ተዛመድቲ ክእለታት',
       verifiedNote: 'ዝርዝራትን መራኸቢታትን ድሕሪ ምርግጋጾም ጥራይ ይቐርቡ።',
+      fallbackProjects: {
+        nexora: {
+          title: 'NEXORA — ብልሒ ናይ ንግዲን ምምሕዳር ኣቑሑትን ስርዓት',
+          category: 'ናይ ትካላት መተግበሪታት',
+          description: 'ምምሕዳር ንግዲ፣ ክምችት ኣቑሑት፣ መሸጣ፣ ሕሳብ፣ ጸብጻባትን ብተራ ተጠቃሚ ዝተመርኮሰ ስራሕን ዘዋሃህድ ንብዙሓት ትካላት ዝድግፍ ናይ ERP መድረኽ።',
+        },
+        'smart-student': {
+          title: 'ብልሒ ናይ ምምሕዳር ተማሃሮ ስርዓት',
+          category: 'ናይ ትካላት መተግበሪታት',
+          description: 'ናይ ትምህርቲ ምምሕዳር ቅድመ ርኢቶ፤ ብተራ ዝተፈላለዩ ፖርታላት፣ መዝገባት ትካል፣ ምምዝጋብ ምህላው፣ መደብ ግዜ፣ ዕማማትን ጸብጻባትን ዘጠቓልል።',
+        },
+        markatoflow: {
+          title: 'MarkatoFlow',
+          category: 'ምዕባለ ወብ',
+          description: 'ንንጥፈታት ዕዳጋ፣ ፍርያትን ናይ ንግዲ ሂደታትን ንምውዳብ ዝሕግዝ ኣብ ወብ ዝተመርኮሰ ስርዓት ምምሕዳር ዕዳጋ።',
+        },
+        chat: {
+          title: 'መተግበሪ ዕላል',
+          category: 'ምዕባለ ወብ',
+          description: 'ኣቀራርባ መተግበሪ ዕላልን መሰረታት መተግበሪታት ወብን ዝምርምር ናይ ስልጠና ፕሮጀክት።',
+        },
+        library: {
+          title: 'ስርዓት ምምሕዳር ቤት መጻሕፍቲ',
+          category: 'ስርዓታት ዳታቤዝ',
+          description: 'መዝገባት ቤት መጻሕፍቲ ንምውዳብን ንምስራሕን ዝሕግዝ ማእከል ኮድ ፕሮጀክት ምምሕዳር ቤት መጻሕፍቲ።',
+        },
+        weather: {
+          title: 'ትንበያ ኩነታት ኣየር',
+          category: 'ምዕባለ ወብ',
+          description: 'ሓበሬታ ኩነታት ኣየር ንምቕራብ ዝተኮረ ቀሊል ፕሮጀክት መርኣዪ ወብ።',
+        },
+      },
       items: [
         {
           title: 'ብልሒ ዲጂታላዊ ፖርታል ምዝማድ ስራሕን ክእለትን',
@@ -943,6 +1051,10 @@ const oromoOverrides = {
     eyebrow: 'Muuxannoo',
     title: 'Barumsa hojii irra ooluu fi muuxannoo ogummaa.',
     empty: 'Muuxannoon hojii maxxanfame amma hin jiru.',
+    types: {
+      Internship: 'Shaakala hojii',
+      'Professional training': 'Leenjii ogummaa',
+    },
     entries: [
       {
         type: 'Shaakala hojii',
@@ -993,6 +1105,38 @@ const oromoOverrides = {
     },
     relatedSkills: 'Dandeettiiwwan walqabatan',
     verifiedNote: 'Bal’inni fi hidhamtoonni kan qoodaman erga mirkanaa’anii booda qofa.',
+    fallbackProjects: {
+      nexora: {
+        title: 'NEXORA — Sirna Bulchiinsa Daldalaa fi Kuusdeetaa',
+        category: 'Appilikeeshinoota Dhaabbilee',
+        description: 'Waltajjii ERP dhaabbilee hedduu deeggaru kan bulchiinsa daldalaa, kuusdeetaa, gurgurtaa, herrega, gabaasota, fi hojiiwwan gahee irratti hundaa’an walitti fidu.',
+      },
+      'smart-student': {
+        title: 'Sirna Bulchiinsa Barataa Smart',
+        category: 'Appilikeeshinoota Dhaabbilee',
+        description: 'Agarsiisa fuulduraa bulchiinsa barnootaa kan poortaalii gahee irratti hundaa’an, galmeewwan dhaabbataa, argama, sagantaalee, hojiiwwan, fi gabaasota agarsiisu.',
+      },
+      markatoflow: {
+        title: 'MarkatoFlow',
+        category: 'Guddisa Weebii',
+        description: 'Sirna bulchiinsa gabaa weeb irratti hundaa’e kan sochii gabaa, oomishaalee, fi adeemsa hojii daldalaa qindeessuuf gargaaru.',
+      },
+      chat: {
+        title: 'Appilikeeshinii Chat',
+        category: 'Guddisa Weebii',
+        description: 'Pirojektii leenjii kan fuula appilikeeshinii chat fi bu’uuraalee appilikeeshinii weebii qoratu.',
+      },
+      library: {
+        title: 'Sirna Bulchiinsa Mana Kitaabaa',
+        category: 'Sirnoota Kuusdeetaa',
+        description: 'Kuusdeetaa pirojektii bulchiinsa mana kitaabaa galmeewwan mana kitaabaa qindeessuu fi itti hojjechuuf gargaaru.',
+      },
+      weather: {
+        title: 'Tilmaama Haala Qilleensaa',
+        category: 'Guddisa Weebii',
+        description: 'Pirojektii fuula weebii salphaa odeeffannoo haala qilleensaa ifatti dhiheessuu irratti xiyyeeffatu.',
+      },
+    },
     items: [
       {
         title: 'Smart Digital Job & Skill Matching Portal',

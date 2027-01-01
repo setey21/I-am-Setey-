@@ -42,7 +42,7 @@ export const publicApi = {
     const query = new URLSearchParams(params).toString()
     return request(`/public/projects${query ? `?${query}` : ''}`, { cache: 'no-store' })
   },
-  videos: () => request('/public/videos', { cache: 'no-store' }),
+  videos: (language = 'en') => request(`/public/videos?language=${encodeURIComponent(language)}`, { cache: 'no-store' }),
   project: (slug, language = 'en') => request(`/public/projects/${encodeURIComponent(slug)}?language=${encodeURIComponent(language)}`, { cache: 'no-store' }),
   education: (language = 'en') => request(`/public/education?language=${encodeURIComponent(language)}`),
   experience: (language = 'en') => request(`/public/experience?language=${encodeURIComponent(language)}`),

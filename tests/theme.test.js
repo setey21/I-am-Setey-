@@ -102,6 +102,12 @@ test('uses semantic dark-mode text colors with the existing charcoal palette', a
   assert.match(html, /theme === 'dark' \? '#292A2D'/)
 })
 
+test('keeps project detail and preview titles at balanced responsive sizes', async () => {
+  const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8')
+  assert.match(css, /:root \.project-detail-hero \.detail-hero-copy h1\s*\{[^}]*font-size:\s*clamp\(1\.875rem,\s*3vw,\s*3rem\)/s)
+  assert.match(css, /:root \.project-detail-hero \.project-cover-fallback-copy h2\s*\{[^}]*font-size:\s*clamp\(1\.125rem,\s*1\.55vw,\s*1\.625rem\)/s)
+})
+
 test('keeps normal semantic text colors at WCAG AA contrast on theme surfaces', async () => {
   const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8')
   const lightTheme = css.match(/:root\s*\{([\s\S]*?)\n\}/)[1]

@@ -4873,3 +4873,19 @@ body,
     width: auto;
   }
 }
+
+:root .project-detail-hero .detail-hero-copy h1 {
+  font-size: clamp(1.875rem, 3vw, 3rem);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+:root .project-detail-hero .project-cover-fallback-copy h2 {
+  font-size: clamp(1.125rem, 1.55vw, 1.625rem);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}

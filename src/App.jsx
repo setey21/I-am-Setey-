@@ -208,14 +208,17 @@ function Portfolio() {
   const [liveTestimonials, setLiveTestimonials] = useState([])
   const [liveSocialLinks, setLiveSocialLinks] = useState([])
   const [liveResume, setLiveResume] = useState(null)
-  const [loadedPublicContent, setLoadedPublicContent] = useState({})
+  const [loadedPublicContent, setLoadedPublicContent] = useState({ language: null, resources: {} })
   const [showTop, setShowTop] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [formError, setFormError] = useState('')
   const [formStatus, setFormStatus] = useState('')
   const [contactTrap, setContactTrap] = useState('')
   const [sendingContact, setSendingContact] = useState(false)
-  const cvDownloadUrl = loadedPublicContent.resume
+  const publicContentLoaded = loadedPublicContent.language === language
+    ? loadedPublicContent.resources
+    : {}
+  const cvDownloadUrl = publicContentLoaded.resume
     ? liveResume?.public_url || ''
     : fallbackCvDownloadUrl
 
@@ -246,9 +249,9 @@ function Portfolio() {
     let cancelled = false
     const resources = [
       { key: 'profile', load: () => publicApi.profile(language), apply: (value) => setLiveProfile(value.item) },
-      { key: 'skills', load: () => publicApi.skills(), apply: (value) => setLiveSkills(value.items || []) },
-      { key: 'projects', load: () => publicApi.projects(), apply: (value) => setLiveProjects(value.items || []) },
-      { key: 'videos', load: () => publicApi.videos(), apply: (value) => setLiveVideos(value.items || []) },
+      { key: 'skills', load: () => publicApi.skills({ language }), apply: (value) => setLiveSkills(value.items || []) },
+      { key: 'projects', load: () => publicApi.projects({ language }), apply: (value) => setLiveProjects(value.items || []) },
+      { key: 'videos', load: () => publicApi.videos(language), apply: (value) => setLiveVideos(value.items || []) },
       { key: 'education', load: () => publicApi.education(language), apply: (value) => setLiveEducation(value.items || []) },
       { key: 'experience', load: () => publicApi.experience(language), apply: (value) => setLiveExperience(value.items || []) },
       { key: 'certifications', load: () => publicApi.certifications(language), apply: (value) => setLiveCertifications(value.items || []) },
@@ -258,14 +261,13 @@ function Portfolio() {
     ]
     Promise.allSettled(resources.map(({ load }) => load())).then((results) => {
       if (cancelled) return
+      const loadedResources = {}
       results.forEach((result, index) => {
         if (result.status !== 'fulfilled') return
         resources[index].apply(result.value)
-        setLoadedPublicContent((current) => ({
-          ...current,
-          [resources[index].key]: true,
-        }))
+        loadedResources[resources[index].key] = true
       })
+      setLoadedPublicContent({ language, resources: loadedResources })
     })
     return () => { cancelled = true }
   }, [language])
@@ -338,10 +340,14 @@ function Portfolio() {
       record: project,
     }
   })
+  const localizedFallbackProjects = realProjects.map((project) => ({
+    ...project,
+    ...t.projects.fallbackProjects[project.id],
+  }))
   const projectSource = publishedContentOrFallback(
-    loadedPublicContent.projects,
+    publicContentLoaded.projects,
     liveProjectSource,
-    realProjects,
+    localizedFallbackProjects,
   )
   const filteredProjects = projectSource.filter((project) => {
     const categoryMatches = projectFilter === 'All' || project.category === projectFilter
@@ -366,39 +372,39 @@ function Portfolio() {
   })
 
   const skillGroups = publishedContentOrFallback(
-    loadedPublicContent.skills,
+    publicContentLoaded.skills,
     groupPublishedSkills(liveSkills),
     filteredSkills,
   )
   const displayedSkillGroups = filterSkillGroups(skillGroups, skillSearch)
   const experienceItems = publishedContentOrFallback(
-    loadedPublicContent.experience,
+    publicContentLoaded.experience,
     liveExperience,
     experience,
   )
   const certificationItems = publishedContentOrFallback(
-    loadedPublicContent.certifications,
+    publicContentLoaded.certifications,
     liveCertifications,
     certifications,
   )
   const educationItems = publishedContentOrFallback(
-    loadedPublicContent.education,
+    publicContentLoaded.education,
     liveEducation,
     [],
   )
   const socialLinks = publishedContentOrFallback(
-    loadedPublicContent.socialLinks,
+    publicContentLoaded.socialLinks,
     liveSocialLinks,
     personalInfo.github.map((url) => ({ url, label: 'GitHub' })),
   ).filter((link) => link.url)
   const profileLinks = withPortfolioFallback(socialLinks, personalInfo.portfolio, t.contact.labels.portfolio)
-  const contactEmail = loadedPublicContent.profile
+  const contactEmail = publicContentLoaded.profile
     ? liveProfile?.contact_email || ''
     : personalInfo.email
-  const contactPhones = loadedPublicContent.profile
+  const contactPhones = publicContentLoaded.profile
     ? liveProfile?.contact_phone ? [liveProfile.contact_phone] : []
     : personalInfo.phones
-  const biography = loadedPublicContent.profile
+  const biography = publicContentLoaded.profile
     ? liveProfile?.biography ? [liveProfile.biography] : []
     : t.about.paragraphs.map((paragraph) => paragraph.replace('{graduation}', t.education.graduation))
 
@@ -494,12 +500,12 @@ function Portfolio() {
         <AnimatedSection id="home" className="hero" reducedMotion={reducedMotion}>
           <motion.div className="hero-copy" variants={listStaggerVariants}>
             <motion.p className="eyebrow" variants={revealVariants}>{t.hero.hello}</motion.p>
-            <motion.h1 variants={reducedMotion ? reducedRevealVariants : heroNameVariants}>{loadedPublicContent.profile ? liveProfile?.full_name || '' : t.identity.name}</motion.h1>
-            <motion.p className="hero-role" variants={revealVariants}>{loadedPublicContent.profile ? liveProfile?.headline || '' : t.identity.title}</motion.p>
+            <motion.h1 variants={reducedMotion ? reducedRevealVariants : heroNameVariants}>{publicContentLoaded.profile ? liveProfile?.full_name || '' : t.identity.name}</motion.h1>
+            <motion.p className="hero-role" variants={revealVariants}>{publicContentLoaded.profile ? liveProfile?.headline || '' : t.identity.title}</motion.p>
             <motion.p className="hero-lead prose-copy" variants={revealVariants}>{t.hero.lead}</motion.p>
             <motion.div className="hero-meta" variants={listStaggerVariants}>
-              {(loadedPublicContent.profile ? liveProfile?.location : t.identity.location) && <motion.span variants={revealVariants}><MapPin /> {loadedPublicContent.profile ? liveProfile.location : t.identity.location}</motion.span>}
-              {(educationItems[0]?.qualification || !loadedPublicContent.education) && <motion.span variants={revealVariants}><BriefcaseBusiness /> {educationItems[0]?.qualification || t.education.degree}</motion.span>}
+              {(publicContentLoaded.profile ? liveProfile?.location : t.identity.location) && <motion.span variants={revealVariants}><MapPin /> {publicContentLoaded.profile ? liveProfile.location : t.identity.location}</motion.span>}
+              {(educationItems[0]?.qualification || !publicContentLoaded.education) && <motion.span variants={revealVariants}><BriefcaseBusiness /> {educationItems[0]?.qualification || t.education.degree}</motion.span>}
             </motion.div>
             <motion.div className="button-row" variants={listStaggerVariants}>
               <motion.button className="button" type="button" variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -3, scale: 1.02 }} whileTap={reducedMotion ? undefined : { scale: 0.97 }} transition={{ duration: 0.25, ease: 'easeOut' }} onClick={() => scrollTo('projects')}>{t.hero.projects} <ArrowRight /></motion.button>
@@ -519,7 +525,7 @@ function Portfolio() {
               <motion.div className="code-chip chip-top" animate={reducedMotion ? undefined : { y: [0, -5, 0] }} transition={reducedMotion ? undefined : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}>{t.hero.developerBadge}</motion.div>
               <motion.img
                 className="profile-photo"
-                src={liveProfile?.profile_image_url || '/images/setey.jpg'}
+                src={(publicContentLoaded.profile ? liveProfile?.profile_image_url : '') || '/images/setey.jpg'}
                 alt={t.accessibility.portraitAlt}
                 width="720"
                 height="1080"
@@ -541,7 +547,7 @@ function Portfolio() {
                   {paragraph}
                 </motion.p>
               ))}
-              {loadedPublicContent.profile && biography.length === 0 && <p className="public-empty-state">{t.about.biographyUnavailable}</p>}
+              {publicContentLoaded.profile && biography.length === 0 && <p className="public-empty-state">{t.about.biographyUnavailable}</p>}
             </motion.div>
             <motion.div className="about-highlights" variants={listStaggerVariants}>
               <motion.div className="stats-grid" variants={listStaggerVariants}>
@@ -586,8 +592,8 @@ function Portfolio() {
           <motion.div className="timeline" variants={listStaggerVariants}>
             <motion.div className="timeline-line" aria-hidden="true" variants={reducedMotion ? reducedRevealVariants : timelineLineVariants} />
             {experienceItems.map((item, index) => {
-              const localizedExperience = loadedPublicContent.experience ? {
-                type: item.employment_type || t.experience.eyebrow,
+              const localizedExperience = publicContentLoaded.experience ? {
+                type: t.experience.types[item.employment_type] || item.employment_type || t.experience.eyebrow,
                 role: item.position,
                 organization: item.organization,
                 date: formatYearRange(item.start_date, item.end_date),
@@ -606,7 +612,7 @@ function Portfolio() {
               </motion.article>
               )
             })}
-            {loadedPublicContent.experience && experienceItems.length === 0 && <p className="public-empty-state">{t.experience.empty}</p>}
+            {publicContentLoaded.experience && experienceItems.length === 0 && <p className="public-empty-state">{t.experience.empty}</p>}
           </motion.div>
         </AnimatedSection>
 
@@ -670,10 +676,10 @@ function Portfolio() {
               })}
             </AnimatePresence>
           </motion.div>
-          {loadedPublicContent.projects && filteredProjects.length === 0 && <p className="public-empty-state">{t.projects.noResults}</p>}
+          {publicContentLoaded.projects && filteredProjects.length === 0 && <p className="public-empty-state">{t.projects.noResults}</p>}
         </AnimatedSection>
 
-        {loadedPublicContent.videos && liveVideos.length > 0 && <AnimatedSection id="videos" reducedMotion={reducedMotion}>
+        {publicContentLoaded.videos && liveVideos.length > 0 && <AnimatedSection id="videos" reducedMotion={reducedMotion}>
           <SectionTitle
             eyebrow={t.videos.eyebrow}
             title={t.videos.title}
@@ -709,7 +715,7 @@ function Portfolio() {
         <AnimatedSection id="education" reducedMotion={reducedMotion}>
           <SectionTitle eyebrow={t.education.eyebrow} title={t.education.title} variants={revealVariants} />
           <motion.div className="education-grid" variants={listStaggerVariants}>
-            {loadedPublicContent.education
+            {publicContentLoaded.education
               ? educationItems.map((education) => (
                 <motion.article className="card education-card" key={education.id} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -3 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
                   <motion.div className="education-icon" variants={reducedMotion ? reducedRevealVariants : iconVariants}><GraduationCap /></motion.div>
@@ -734,7 +740,7 @@ function Portfolio() {
                   </dl>
                 </div>
               </motion.article>}
-            {loadedPublicContent.education && educationItems.length === 0 && <p className="public-empty-state">{t.education.empty}</p>}
+            {publicContentLoaded.education && educationItems.length === 0 && <p className="public-empty-state">{t.education.empty}</p>}
             {cvDownloadUrl && <motion.div className="cv-actions" variants={revealVariants}>
               <div>
                 <p className="cv-label">{t.education.cvHeading}</p>
@@ -750,7 +756,7 @@ function Portfolio() {
           <SectionTitle eyebrow={t.certifications.eyebrow} title={t.certifications.title} variants={revealVariants} />
           <motion.div className="card-grid certification-grid" variants={listStaggerVariants}>
             {certificationItems.map((certificate, index) => {
-              const localizedCertificate = loadedPublicContent.certifications ? {
+              const localizedCertificate = publicContentLoaded.certifications ? {
                 title: certificate.name,
                 organization: certificate.issuing_organization,
                 category: certificate.category,
@@ -762,25 +768,25 @@ function Portfolio() {
               } : t.certifications.items[index]
               return (
               <motion.article className="card certificate-card" key={certificate.slug || certificate.title || certificate.name} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
-                {loadedPublicContent.certifications && certificate.image_url
+                {publicContentLoaded.certifications && certificate.image_url
                   ? <CertificateImage className="certificate-preview-image" src={certificate.image_url} alt={localizedCertificate.imageAltText || `${localizedCertificate.title} certificate`} />
                   : <motion.div className="certificate-icon" variants={reducedMotion ? reducedRevealVariants : iconVariants}><Award /></motion.div>}
                 <p className="certificate-year">{localizedCertificate.year}</p>
                 <h3>{localizedCertificate.title}</h3>
                 <p>{localizedCertificate.organization}</p>
                 {localizedCertificate.category && <p className="certificate-year">{localizedCertificate.category}</p>}
-                {loadedPublicContent.certifications && certificate.slug
+                {publicContentLoaded.certifications && certificate.slug
                   && <a className="project-action primary" href={`/certifications/${encodeURIComponent(certificate.slug)}`}>{t.certifications.view} <ArrowRight /></a>}
-                {loadedPublicContent.certifications && certificate.credential_url
+                {publicContentLoaded.certifications && certificate.credential_url
                   && <a className="project-action" href={certificate.credential_url} target="_blank" rel="noopener noreferrer">{t.certifications.verify} <ExternalLink /></a>}
               </motion.article>
               )
             })}
-            {loadedPublicContent.certifications && certificationItems.length === 0 && <p className="public-empty-state">{t.certifications.empty}</p>}
+            {publicContentLoaded.certifications && certificationItems.length === 0 && <p className="public-empty-state">{t.certifications.empty}</p>}
           </motion.div>
         </AnimatedSection>
 
-        {loadedPublicContent.testimonials && liveTestimonials.length > 0 && <AnimatedSection id="testimonials" reducedMotion={reducedMotion}>
+        {publicContentLoaded.testimonials && liveTestimonials.length > 0 && <AnimatedSection id="testimonials" reducedMotion={reducedMotion}>
           <SectionTitle eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} variants={revealVariants} />
           <motion.div className="card-grid testimonial-grid" variants={listStaggerVariants}>
             {liveTestimonials.map((testimonial) => (

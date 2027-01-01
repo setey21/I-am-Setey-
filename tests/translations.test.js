@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   certifications, experience, navItems, projects, skills,
 } from '../src/data/content.js'
+import { projects as fallbackProjects } from '../src/data/projects.js'
 import { translations } from '../src/data/translations.js'
 import { pageTranslations } from '../src/data/pageTranslations.js'
 
@@ -57,6 +58,22 @@ describe('portfolio translations', () => {
       assert.equal(translation.projects.items.length, projects.length)
       assert.deepEqual(Object.keys(translation.projects.categories).sort(), [...new Set(projects.map(({ category }) => category))].sort())
       assert.equal(translation.certifications.items.length, certifications.length)
+    }
+  })
+
+  it('provides localized copy for every bundled fallback project and experience type', () => {
+    const projectIds = fallbackProjects.map(({ id }) => id).sort()
+
+    for (const locale of locales) {
+      const translation = translations[locale]
+      assert.deepEqual(Object.keys(translation.projects.fallbackProjects).sort(), projectIds)
+      assert.deepEqual(Object.keys(translation.experience.types).sort(), ['Internship', 'Professional training'])
+      for (const project of fallbackProjects) {
+        const localizedProject = translation.projects.fallbackProjects[project.id]
+        assert.ok(localizedProject.title.trim())
+        assert.ok(localizedProject.category.trim())
+        assert.ok(localizedProject.description.trim())
+      }
     }
   })
 
