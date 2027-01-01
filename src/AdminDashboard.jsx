@@ -3924,9 +3924,9 @@ export default function AdminDashboard() {
                                 {media.filter(mediaHasVerifiedPdfDelivery).map((item) => <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>)}
                               </select>
                             </label>
-                            {(certificatePdfPreviewUrl || media.find((item) => item.id === certificatePdfMediaId)?.public_url) && (
+                            {(certificatePdfPreviewUrl || certificatePdfMediaId) && (
                               <div className="admin-certification-preview">
-                                <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || media.find((item) => item.id === certificatePdfMediaId)?.public_url} />
+                                <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || adminApi.certificationPdfPreviewUrl(certificatePdfMediaId)} />
                               </div>
                             )}
                             {certUploadProgress && <div className="admin-cert-upload-progress" role="status"><span>Uploading {certUploadProgress.type} · {certUploadProgress.percent}%</span><progress max="100" value={certUploadProgress.percent} /></div>}
@@ -4056,9 +4056,9 @@ export default function AdminDashboard() {
                                   }} />
                                 </label>
                                 {certificatePdfFile && <p className="admin-form-hint">Selected: {certificatePdfFile.name} · {certificatePdfFile.type || 'Unknown type'} · {formatFileSize(certificatePdfFile.size)}</p>}
-                                {(certificatePdfPreviewUrl || media.find((item) => item.id === certificationDraft.pdf_media_id)?.public_url || certificationDraft.pdf_url) && !certificationDraft.clear_certificate_pdf && (
+                                {(certificatePdfPreviewUrl || certificationDraft.pdf_media_id || certificationDraft.media_id || certificationDraft.pdf_url) && !certificationDraft.clear_certificate_pdf && (
                                   <div className="admin-certification-preview">
-                                    <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || media.find((item) => item.id === certificationDraft.pdf_media_id)?.public_url || certificationDraft.pdf_url} />
+                                    <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || adminApi.certificationPdfPreviewUrl(certificationDraft.pdf_media_id || certificationDraft.media_id) || certificationDraft.pdf_url} />
                                   </div>
                                 )}
                                 {certificationDraft.clear_certificate_pdf && <p className="admin-project-section-help">The certificate PDF reference will be removed when saved.</p>}

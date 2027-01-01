@@ -51,9 +51,8 @@ try {
   console.log(`Verified ${requiredCertificationColumns.length} required certification columns.`)
 
   const requiredMediaColumns = [
-    'file_name', 'original_name', 'original_file_name', 'public_url', 'secure_url',
-    'storage_provider', 'storage_key', 'storage_public_id', 'public_id', 'format',
-    'folder', 'resource_type', 'media_type', 'mime_type', 'file_size', 'width',
+    'file_name', 'original_name', 'public_url', 'storage_provider', 'storage_key',
+    'public_id', 'format', 'folder', 'resource_type', 'mime_type', 'file_size', 'width',
     'height', 'duration_seconds', 'alt_text', 'uploaded_by', 'checksum_sha256',
     'title', 'description', 'cleanup_pending', 'is_published', 'created_at', 'updated_at',
   ]

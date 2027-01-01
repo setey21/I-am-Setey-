@@ -2,9 +2,9 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 
 const copyrightYear = new Date().getFullYear()
 
-export default function PublicPageShell({ eyebrow, title, description, children }) {
+export default function PublicPageShell({ eyebrow, title, description, className = '', children }) {
   return (
-    <main className="public-page" id="main">
+    <main className={`public-page ${className}`.trim()} id="main">
       <nav className="detail-nav" aria-label="Public page navigation">
         <a className="detail-back" href="/"><ArrowLeft /> Back to portfolio</a>
         <a className="detail-back" href="/contact" onClick={(event) => {

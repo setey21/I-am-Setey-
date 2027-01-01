@@ -212,6 +212,11 @@ export const adminApi = {
     body: JSON.stringify({ status }),
   }),
   certifications: () => request('/admin/certifications'),
+  certificationPdfPreviewUrl: (mediaId) => (
+    API_BASE && mediaId
+      ? `${API_BASE}/admin/certifications/media/${encodeURIComponent(mediaId)}/preview`
+      : null
+  ),
   createCertification: (body) => request('/admin/certifications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

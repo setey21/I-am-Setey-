@@ -697,6 +697,513 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
   color: var(--muted);
 }
 
+.certification-public-page .public-page-header {
+  padding-top: 40px;
+  padding-bottom: 10px;
+}
+
+.certification-public-page .public-page-header h1 {
+  max-width: 900px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.14;
+}
+
+.certification-public-page .public-page-header > p:not(.eyebrow) {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.certification-public-page .public-page-content {
+  min-height: 0;
+  padding-top: 14px;
+}
+
+.certification-detail-nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+
+.certification-header-badges {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.certification-header-badges span,
+.certification-credential-chip {
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.certification-header-badges .is-published {
+  border-color: rgba(198, 244, 50, 0.4);
+  background: rgba(198, 244, 50, 0.13);
+  color: #638200;
+}
+
+:root[data-theme='dark'] .certification-header-badges .is-published {
+  color: #C6F432;
+}
+
+.certification-header-badges .is-unpublished {
+  border-color: rgba(220, 80, 80, 0.35);
+  color: #a83737;
+}
+
+.certification-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1184px;
+  margin: 0;
+  padding: 0;
+}
+
+.certification-document-card,
+.certification-info-card,
+.certification-qr-card {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 24px);
+}
+
+.certification-document-card {
+  grid-column: span 8;
+}
+
+.certification-detail-sidebar {
+  display: grid;
+  min-width: 0;
+  grid-column: span 4;
+  align-content: start;
+  gap: 18px;
+}
+
+.certification-card-heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.certification-card-heading .eyebrow,
+.certification-qr-card .eyebrow {
+  margin-bottom: 5px;
+}
+
+.certification-card-heading h2,
+.certification-qr-card h2,
+.certification-section-heading h2 {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.certification-credential-chip {
+  flex: 0 1 auto;
+  background: var(--bg-secondary);
+}
+
+.certification-pdf-viewer {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(198, 244, 50, 0.22);
+  border-radius: 12px;
+  background: #081226;
+  color: #f5f7fa;
+}
+
+.certification-pdf-viewer:fullscreen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 12px;
+  background: #081226;
+}
+
+.certification-pdf-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px;
+  border-bottom: 1px solid rgba(198, 244, 50, 0.2);
+  background: #0F1E36;
+}
+
+.certification-pdf-page-controls,
+.certification-pdf-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.certification-pdf-page-controls span,
+.certification-pdf-actions span {
+  min-width: 40px;
+  color: #d3dded;
+  font-size: 11px;
+  text-align: center;
+}
+
+.certification-pdf-toolbar button,
+.certification-pdf-toolbar a {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(198, 244, 50, 0.18);
+  border-radius: 8px;
+  background: transparent;
+  color: #C6F432;
+  cursor: pointer;
+}
+
+.certification-pdf-toolbar button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.certification-pdf-toolbar button:focus-visible,
+.certification-pdf-toolbar a:focus-visible,
+.certification-share-actions button:focus-visible,
+.certification-share-actions a:focus-visible {
+  outline: 3px solid #C6F432;
+  outline-offset: 2px;
+}
+
+.certification-pdf-toolbar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.certification-pdf-canvas-wrap {
+  min-width: 0;
+  max-height: min(68vh, 760px);
+  overflow: auto;
+  padding: clamp(10px, 2vw, 22px);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(198, 244, 50, 0.08), transparent 35%),
+    #081226;
+}
+
+.certification-pdf-page {
+  display: grid;
+  min-height: 250px;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+}
+
+.certification-pdf-page canvas {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
+}
+
+.certification-pdf-page-loading,
+.certification-viewer-status {
+  color: #d3dded;
+  font-size: 12px;
+}
+
+.certification-pdf-canvas-wrap .certificate-document-placeholder {
+  min-height: 300px;
+  padding: 22px;
+  background: #0F1E36;
+  color: #d3dded;
+  text-align: center;
+}
+
+.certification-pdf-canvas-wrap .certificate-document-placeholder .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.certification-viewer-status {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(198, 244, 50, 0.2);
+}
+
+.certification-image-preview {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #081226;
+}
+
+.certification-image-preview img {
+  display: block;
+  width: 100%;
+  max-height: 640px;
+  object-fit: contain;
+}
+
+.certification-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.certification-share-actions .button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 13px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.certification-share-actions svg,
+.certification-credential-link svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.certification-feedback {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.certification-metadata-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.certification-metadata-item {
+  display: grid;
+  grid-template-columns: minmax(94px, 0.72fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.certification-metadata-item dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.certification-metadata-item dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+
+.certification-credential-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.certification-qr-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.certification-qr-card > div {
+  min-width: 0;
+}
+
+.certification-qr-card p:not(.eyebrow) {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.certification-qr-card svg {
+  width: min(132px, 38%);
+  height: auto;
+  flex: 0 0 auto;
+  padding: 8px;
+  border-radius: 9px;
+}
+
+.certification-support-section {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.certification-section-heading {
+  margin-bottom: 13px;
+}
+
+.certification-description-copy {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.certification-outcome-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.certification-outcome-list li {
+  position: relative;
+  padding: 13px 15px 13px 35px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.certification-outcome-list li::before {
+  position: absolute;
+  top: 20px;
+  left: 15px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C6F432;
+  content: '';
+}
+
+.certification-skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.certification-skill-list span {
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid rgba(198, 244, 50, 0.35);
+  border-radius: 999px;
+  background: rgba(198, 244, 50, 0.1);
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .certification-document-card,
+  .certification-detail-sidebar {
+    grid-column: 1 / -1;
+  }
+
+  .certification-detail-sidebar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .certification-public-page .public-page-header {
+    padding: 48px 20px 10px;
+  }
+
+  .certification-public-page .public-page-header h1 {
+    font-size: clamp(26px, 8vw, 36px);
+  }
+
+  .certification-public-page .public-page-content {
+    padding: 12px 20px 48px;
+  }
+
+  .certification-detail-nav {
+    align-items: flex-start;
+  }
+
+  .certification-header-badges {
+    max-width: 48%;
+  }
+
+  .certification-detail-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .certification-pdf-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .certification-pdf-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .certification-pdf-canvas-wrap {
+    max-height: 58vh;
+    padding: 8px;
+  }
+
+  .certification-pdf-page {
+    min-height: 210px;
+  }
+
+  .certification-share-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .certification-share-actions .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .certification-public-page *,
+  .certification-public-page *::before,
+  .certification-public-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 .admin-projects-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
