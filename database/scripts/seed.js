@@ -143,16 +143,6 @@ try {
         'https://github.com/setey21/Nexora-setey',
         'https://nexora-setey.vercel.app',
         'published', true, 10, now()
-      ),
-      (
-        'TaskFlow Project & Task Management',
-        'taskflow',
-        'A project and task platform with JWT authentication and PostgreSQL-backed REST APIs.',
-        'A project management implementation with backend authorization and project membership workflows.',
-        'Full-Stack Application',
-        'https://github.com/setey21/taskflow-backend',
-        'https://workflow-frontend-weld.vercel.app',
-        'published', false, 20, now()
       )
     ON CONFLICT (slug) DO UPDATE
     SET title = EXCLUDED.title,
@@ -173,7 +163,6 @@ try {
     FROM projects p
     JOIN project_categories c ON
       (p.slug = 'nexora' AND c.slug = 'enterprise-applications')
-      OR (p.slug = 'taskflow' AND c.slug = 'full-stack-development')
     ON CONFLICT DO NOTHING
   `)
 

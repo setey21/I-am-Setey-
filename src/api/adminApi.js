@@ -145,7 +145,7 @@ export const adminApi = {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }),
-  deleteProject: (id) => request(`/admin/projects/${id}`, { method: 'DELETE' }),
+  deleteProject: (id) => request(`/admin/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   addProjectMedia: (id, body) => request(`/admin/projects/${encodeURIComponent(id)}/media`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -47,10 +47,10 @@ export const publicApi = {
   skillCategories: () => request('/public/skill-categories'),
   projects: (params = {}) => {
     const query = new URLSearchParams(params).toString()
-    return request(`/public/projects${query ? `?${query}` : ''}`)
+    return request(`/public/projects${query ? `?${query}` : ''}`, { cache: 'no-store' })
   },
   videos: () => request('/public/videos', { cache: 'no-store' }),
-  project: (slug) => request(`/public/projects/${encodeURIComponent(slug)}`),
+  project: (slug) => request(`/public/projects/${encodeURIComponent(slug)}`, { cache: 'no-store' }),
   education: (language = 'en') => request(`/public/education?language=${encodeURIComponent(language)}`),
   experience: (language = 'en') => request(`/public/experience?language=${encodeURIComponent(language)}`),
   certifications: (language = 'en') => request(`/public/certifications?language=${encodeURIComponent(language)}`),

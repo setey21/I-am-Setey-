@@ -13,17 +13,6 @@ export const projects = [
     featured: true,
   },
   {
-    id: 'taskflow',
-    title: 'TaskFlow Project & Task Management',
-    category: 'Full-Stack Development',
-    description:
-      'A project and task platform with JWT authentication, role controls, PostgreSQL data access, project membership, and a React frontend.',
-    stack: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express.js', 'PostgreSQL', 'JWT'],
-    github: 'https://github.com/setey21/taskflow-backend',
-    secondaryGithub: 'https://github.com/setey21/workflow-frontend',
-    live: 'https://workflow-frontend-weld.vercel.app',
-  },
-  {
     id: 'smart-student',
     title: 'Smart Student Management System',
     category: 'Enterprise Applications',

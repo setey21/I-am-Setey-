@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ExternalLink, X } from 'lucide-react'
 import { publicApi } from '../api/publicApi'
 import { ErrorState, LoadingState } from '../components/ContentState'
+import ProjectCoverImage from '../components/ProjectCoverImage'
 import ProjectMediaImage from '../components/ProjectMediaImage'
 import {
   cloudinaryResponsiveUrl,
@@ -160,11 +161,12 @@ export default function DynamicProjectPage({ slug }) {
           </div>
         </div>
         <div className="project-cover-frame">
-          <ProjectMediaImage
-            className="project-cover-image"
+          <ProjectCoverImage
             src={cloudinaryResponsiveUrl(project.cover_url || featuredScreenshot?.public_url, 1600)}
             alt={`${title} cover`}
-            fallbackLabel="Project cover image unavailable"
+            title={title}
+            category={category}
+            technologies={technologies}
           />
         </div>
       </section>

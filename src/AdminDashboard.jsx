@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { adminApi } from './api/adminApi'
 import CertificateImage from './components/CertificateImage'
+import ProjectCoverImage from './components/ProjectCoverImage'
 import { useToast } from './components/useToast'
 import { canViewAdminTab, firstAllowedAdminTab, hasAdminPermission } from './utils/adminPermissions'
 import { submitAdminForm } from './utils/adminFormSubmission'
@@ -266,10 +267,13 @@ export default function AdminDashboard() {
   const [projectCategories, setProjectCategories] = useState([])
   const [projectQuery, setProjectQuery] = useState('')
   const [editingProjectId, setEditingProjectId] = useState(null)
+  const [projectDeleteCandidate, setProjectDeleteCandidate] = useState(null)
+  const [projectDeleteBusy, setProjectDeleteBusy] = useState(false)
   const [projectDraft, setProjectDraft] = useState({})
   const [editingProjectOriginal, setEditingProjectOriginal] = useState(null)
   const [projectFormVisible, setProjectFormVisible] = useState(true)
   const [projectCoverFile, setProjectCoverFile] = useState(null)
+  const [projectCoverPreview, setProjectCoverPreviewFile] = useLocalFilePreview()
   const [projectEditCoverFile, setProjectEditCoverFile] = useState(null)
   const [projectEditCoverUploadProgress, setProjectEditCoverUploadProgress] = useState(null)
   const [projectEditCropPosition, setProjectEditCropPosition] = useState('none')
@@ -357,6 +361,10 @@ export default function AdminDashboard() {
   const projectFormRef = useRef(null)
   const projectEditorRef = useRef(null)
   const projectListRef = useRef(null)
+  const projectDeleteTriggerRef = useRef(null)
+  const projectDeleteDialogRef = useRef(null)
+  const projectDeleteCancelRef = useRef(null)
+  const projectDeleteBusyRef = useRef(false)
   const [galleryPreviews, syncGalleryPreviews] = useLocalFilePreviews()
   const [projectEditCoverPreview, setProjectEditCoverPreviewFile] = useLocalFilePreview()
   const [screenshotReplacePreview, setScreenshotReplacePreviewFile] = useLocalFilePreview()
@@ -369,6 +377,35 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (authStatus === 'authenticated' && error) showToast(error, 'error')
   }, [authStatus, error, showToast])
+
+  useEffect(() => {
+    if (!projectDeleteCandidate) return undefined
+
+    projectDeleteCancelRef.current?.focus()
+    const handleDialogKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (!projectDeleteBusyRef.current) closeProjectDeleteDialog()
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const buttons = projectDeleteDialogRef.current?.querySelectorAll('button:not(:disabled)')
+      if (!buttons?.length) return
+      const firstButton = buttons[0]
+      const lastButton = buttons[buttons.length - 1]
+      if (event.shiftKey && document.activeElement === firstButton) {
+        event.preventDefault()
+        lastButton.focus()
+      } else if (!event.shiftKey && document.activeElement === lastButton) {
+        event.preventDefault()
+        firstButton.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => document.removeEventListener('keydown', handleDialogKeyDown)
+  }, [projectDeleteCandidate])
 
   useEffect(() => {
     document.title = 'SBH Admin Dashboard'
@@ -1254,6 +1291,7 @@ export default function AdminDashboard() {
       setProjects((await adminApi.projects()).items || [])
       formElement.reset()
       setProjectCoverFile(null)
+      setProjectCoverPreviewFile(null)
       setProjectScreenshotFiles([])
       setSuccess('Project created successfully!')
       setError(screenshotErrors.length
@@ -1269,6 +1307,7 @@ export default function AdminDashboard() {
         ])
         formElement.reset()
         setProjectCoverFile(null)
+        setProjectCoverPreviewFile(null)
         setProjectScreenshotFiles([])
         setProjectFormVisible(false)
         setSuccess('Project created successfully!')
@@ -1291,18 +1330,53 @@ export default function AdminDashboard() {
     setSuccess('')
   }
 
-  const deleteProject = async (id) => {
-    if (!window.confirm('Delete this project?')) return
-    setBusy(true)
+  const closeProjectDeleteDialog = () => {
+    if (projectDeleteBusyRef.current) return
+    const trigger = projectDeleteTriggerRef.current
+    setProjectDeleteCandidate(null)
+    requestAnimationFrame(() => trigger?.focus())
+  }
+
+  const requestProjectDeletion = (project, event) => {
+    if (busy || projectDeleteBusyRef.current) return
+    projectDeleteTriggerRef.current = event.currentTarget
+    setProjectDeleteCandidate(project)
     setError('')
+    setSuccess('')
+  }
+
+  const deleteProject = async () => {
+    if (!projectDeleteCandidate || projectDeleteBusyRef.current) return
+    const project = projectDeleteCandidate
+    projectDeleteBusyRef.current = true
+    setProjectDeleteBusy(true)
+    setError('')
+    setSuccess('')
     try {
-      await adminApi.deleteProject(id)
-      setProjects((items) => items.filter((item) => item.id !== id))
-      setSuccess('Project deleted.')
+      const result = await adminApi.deleteProject(project.id)
+      setProjects((items) => items.filter((item) => item.id !== project.id))
+      if (editingProjectId === project.id) {
+        setEditingProjectId(null)
+        setEditingProjectOriginal(null)
+      }
+      setProjectDeleteCandidate(null)
+      const cleanup = result.mediaCleanup || {}
+      const cleanupNotes = [
+        cleanup.retained ? `${cleanup.retained} shared media asset${cleanup.retained === 1 ? ' was' : 's were'} kept.` : '',
+        cleanup.pending ? `${cleanup.pending} media cleanup${cleanup.pending === 1 ? ' is' : 's are'} pending; retry from the Media Manager.` : '',
+        cleanup.unavailable ? `${cleanup.unavailable} media asset${cleanup.unavailable === 1 ? ' remains' : 's remain'} in the Media Manager because cleanup is unavailable.` : '',
+      ].filter(Boolean)
+      setSuccess(`Project deleted.${cleanupNotes.length ? ` ${cleanupNotes.join(' ')}` : ''}`)
+      requestAnimationFrame(() => {
+        const trigger = projectDeleteTriggerRef.current
+        if (trigger?.isConnected) trigger.focus()
+        else projectListRef.current?.focus()
+      })
     } catch (requestError) {
       setError(requestError.message)
     } finally {
-      setBusy(false)
+      projectDeleteBusyRef.current = false
+      setProjectDeleteBusy(false)
     }
   }
 
@@ -3442,7 +3516,7 @@ export default function AdminDashboard() {
               <h2>Add project</h2>
               <div className="admin-editor-grid">
                 <label>Title<input name="title" required maxLength="255" /></label>
-                <label>Unique slug<input name="slug" required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." placeholder="taskflow-project" /></label>
+                <label>Unique slug<input name="slug" required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." placeholder="new-project" /></label>
                 <label>Short description<textarea name="short_description" /></label>
                 <label>Full description<textarea name="full_description" /></label>
                 <label>Problem statement<textarea name="problem_statement" /></label>
@@ -3473,14 +3547,29 @@ export default function AdminDashboard() {
                   ))}
                 </select>
               </label>
-              <label>Or upload a new cover image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProjectCoverFile(event.target.files?.[0] || null)} /></label>
+              <label>Or upload a new cover image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+                const file = event.target.files?.[0] || null
+                setProjectCoverFile(file)
+                setProjectCoverPreviewFile(file)
+              }} /></label>
+              {projectCoverPreview && projectCoverFile && (
+                <div className="admin-project-cover-frame">
+                  <ProjectCoverImage
+                    className="admin-project-cover-media"
+                    src={projectCoverPreview}
+                    title={projectCoverFile.name}
+                    category="Selected cover image"
+                    alt={`Preview of ${projectCoverFile.name}`}
+                  />
+                </div>
+              )}
               <label>Project screenshots<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setProjectScreenshotFiles(Array.from(event.target.files || []))} /></label>
               <label className="admin-checkbox"><input name="is_featured" type="checkbox" /> Featured project</label>
               <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked /> Publish project</label>
               <button className="button" type="submit" disabled={busy}>{busy ? 'Saving project…' : 'Save project'}</button>
             </form>}
 
-            <div className="admin-table-card" ref={projectListRef}>
+            <div className="admin-table-card" ref={projectListRef} tabIndex={-1}>
               <div className="admin-skill-table-heading">
                 <div><h2>Projects</h2><p>Manage project details, publishing, cover images, screenshots and display order.</p></div>
                 {!projectFormVisible && <button className="button" type="button" onClick={() => {
@@ -3580,12 +3669,16 @@ export default function AdminDashboard() {
                       <p className="admin-project-section-help">The current image remains active unless its replacement upload and project save both succeed.</p>
                       {!projectDraft.remove_cover_image && (projectEditCoverPreview || editingProject?.cover_url) && (
                         <div className="admin-project-cover-frame">
-                          <img
-                            className={projectEditCropPosition === 'none' ? 'is-contained' : 'is-cropped'}
+                          <ProjectCoverImage
+                            className="admin-project-cover-media"
                             src={projectEditCoverPreview
                               || media.find((item) => item.id === projectDraft.cover_image_id)?.public_url
                               || editingProject.cover_url}
-                            alt={projectEditCoverPreview ? 'Selected cover image preview' : 'Current project cover'}
+                            alt={`${skillText(editingProject?.title) || 'Project'} cover preview`}
+                            title={skillText(projectDraft.title) || skillText(editingProject?.title)}
+                            category={skillText(projectCategories.find((category) => (projectDraft.category_ids || []).includes(category.id))?.name)}
+                            technologies={String(projectDraft.technologies || '').split(',').map((item) => item.trim()).filter(Boolean)}
+                            fit={projectEditCropPosition === 'none' ? 'contain' : 'cover'}
                             style={{
                               objectPosition: ({
                                 center: 'center center',
@@ -3678,7 +3771,7 @@ export default function AdminDashboard() {
                     <div className="admin-cv-actions">
                       <button type="button" className="icon-button" aria-label={`Edit ${project.title?.en || project.title}`} onClick={() => startProjectEdit(project)}><Pencil /></button>
                       <button type="button" className="icon-button" aria-label={`${project.is_published ? 'Unpublish' : 'Publish'} ${project.title?.en || project.title}`} onClick={() => toggleProjectPublication(project)}>{project.is_published ? <EyeOff /> : <Eye />}</button>
-                      <button type="button" className="icon-button" aria-label={`Delete ${project.title?.en || project.title}`} onClick={() => deleteProject(project.id)}><Trash2 /></button>
+                      <button type="button" className="icon-button" aria-label={`Delete ${project.title?.en || project.title}`} onClick={(event) => requestProjectDeletion(project, event)} disabled={busy || projectDeleteBusy}><Trash2 /></button>
                     </div>
                     {editingProjectId === project.id && (
                       <div className="admin-gallery-manager admin-project-gallery-panel">
@@ -3850,6 +3943,50 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 ))}
+              {projectDeleteCandidate && (
+                <div
+                  className="admin-project-delete-backdrop"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) closeProjectDeleteDialog()
+                  }}
+                >
+                  <section
+                    ref={projectDeleteDialogRef}
+                    className="admin-project-delete-dialog"
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby="admin-project-delete-title"
+                    aria-describedby="admin-project-delete-description"
+                    aria-busy={projectDeleteBusy}
+                  >
+                    <p className="eyebrow">Delete project</p>
+                    <h2 id="admin-project-delete-title">Remove {skillText(projectDeleteCandidate.title) || 'this project'}?</h2>
+                    <p id="admin-project-delete-description">
+                      This removes the project from the portfolio. Linked media is deleted only when it is an owned asset with no other references; shared or unverified assets are kept.
+                    </p>
+                    {projectDeleteBusy && <p role="status">Deleting project…</p>}
+                    <div className="admin-project-delete-actions">
+                      <button
+                        ref={projectDeleteCancelRef}
+                        type="button"
+                        className="button button-secondary"
+                        onClick={closeProjectDeleteDialog}
+                        disabled={projectDeleteBusy}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="button admin-project-delete-confirm"
+                        onClick={deleteProject}
+                        disabled={projectDeleteBusy}
+                      >
+                        {projectDeleteBusy ? 'Deleting…' : 'Delete project'}
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              )}
             </div>
             </div>
 
