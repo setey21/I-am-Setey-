@@ -1,9 +1,18 @@
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL
-  || (import.meta.env.DEV ? 'http://localhost:4000/api/v1' : '')
-).replace(/\/+$/, '')
+const API_BASE = '/api/v1'
 
 const contentMutationPath = /^\/admin\/(profile|settings|skill|project|education|experience|certification|service|testimonial|blog|social|resume)|^\/media\/[^/]+/
+const sessionErrors = new Set(['Authentication required.', 'Session is invalid or expired.'])
+
+function redirectForExpiredSession(path, status, payload) {
+  if (path === '/auth/session'
+    || status !== 401
+    || !sessionErrors.has(payload?.error)
+    || typeof window === 'undefined') return
+  const locationPath = window.location.pathname
+  if (locationPath.startsWith('/admin') && locationPath !== '/admin/login') {
+    window.location.replace('/admin/login')
+  }
+}
 
 function announceContentChange() {
   if (typeof BroadcastChannel === 'undefined') return
@@ -13,10 +22,6 @@ function announceContentChange() {
 }
 
 async function request(path, options = {}) {
-  if (!API_BASE) {
-    throw new Error('Admin API is not configured. Set VITE_API_BASE_URL to the deployed backend API URL.')
-  }
-
   let response
   try {
     response = await fetch(`${API_BASE}${path}`, {
@@ -26,7 +31,7 @@ async function request(path, options = {}) {
     })
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(`Could not reach the admin API at ${API_BASE}. Check that the backend is deployed and allows this site in its CORS configuration.`)
+      throw new Error('Could not reach the admin API. Check that the frontend proxy and backend are available.')
     }
     throw error
   }
@@ -34,6 +39,7 @@ async function request(path, options = {}) {
   const contentType = response.headers.get('content-type') || ''
   const payload = contentType.includes('application/json') ? await response.json() : {}
   if (!response.ok) {
+    redirectForExpiredSession(path, response.status, payload)
     const error = new Error(payload.error || 'The backend request failed.')
     error.status = response.status
     error.payload = payload
@@ -45,10 +51,6 @@ async function request(path, options = {}) {
 }
 
 function uploadRequest(path, form, onProgress) {
-  if (!API_BASE) {
-    return Promise.reject(new Error('Admin API is not configured. Set VITE_API_BASE_URL to the deployed backend API URL.'))
-  }
-
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${API_BASE}${path}`)
@@ -71,6 +73,7 @@ function uploadRequest(path, form, onProgress) {
         return
       }
       if (xhr.status < 200 || xhr.status >= 300) {
+        redirectForExpiredSession(path, xhr.status, payload)
         const error = new Error(payload.error || 'The media upload could not be completed.')
         error.status = xhr.status
         error.payload = payload
@@ -213,7 +216,7 @@ export const adminApi = {
   }),
   certifications: () => request('/admin/certifications'),
   certificationPdfPreviewUrl: (mediaId) => (
-    API_BASE && mediaId
+    mediaId
       ? `${API_BASE}/admin/certifications/media/${encodeURIComponent(mediaId)}/preview`
       : null
   ),

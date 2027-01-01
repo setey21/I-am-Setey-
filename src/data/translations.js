@@ -216,6 +216,8 @@ export const translations = {
     admin: {
       languageLabel: 'Dashboard language',
       checkingSession: 'Checking live session…',
+      sessionUnavailable: 'The administrator session could not be verified right now.',
+      retry: 'Retry',
       privateAdministration: 'Private administration',
       administratorTitle: 'SBH administrator',
       loginDescription: 'Sign in with the database-backed administrator account.',
@@ -470,6 +472,8 @@ export const translations = {
     admin: {
       languageLabel: 'የዳሽቦርድ ቋንቋ',
       checkingSession: 'የቀጥታ ክፍለ ጊዜ በማረጋገጥ ላይ…',
+      sessionUnavailable: 'የአስተዳዳሪ ክፍለ ጊዜውን አሁን ማረጋገጥ አልተቻለም።',
+      retry: 'እንደገና ይሞክሩ',
       privateAdministration: 'የግል አስተዳደር',
       administratorTitle: 'የSBH አስተዳዳሪ',
       loginDescription: 'በዳታቤዝ ላይ በተመሰረተ የአስተዳዳሪ መለያ ይግቡ።',
@@ -725,6 +729,8 @@ export const translations = {
     admin: {
       languageLabel: 'ቋንቋ ዳሽቦርድ',
       checkingSession: 'ናይ ሕጂ ክፍለ ግዜ ይምርመር ኣሎ…',
+      sessionUnavailable: 'ክፍለ ግዜ ኣማሓዳሪ ሕጂ ምርግጋጽ ኣይተኻእለን።',
+      retry: 'እንደገና ፈትን',
       privateAdministration: 'ናይ ብሕቲ ምምሕዳር',
       administratorTitle: 'SBH ኣማሓዳሪ',
       loginDescription: 'ናይ ዳታቤዝ መሰረት ዘለዎ ናይ ኣማሓዳሪ መለያ ተጠቒምካ እቶ።',
@@ -982,6 +988,8 @@ const oromoOverrides = {
   admin: {
     languageLabel: 'Afaan daashboordii',
     checkingSession: 'Seensa yeroo ammaa mirkaneessaa jira…',
+    sessionUnavailable: 'Seensa bulchaa amma mirkaneessuun hin danda’amne.',
+    retry: 'Irra deebi’i',
     privateAdministration: 'Bulchiinsa dhuunfaa',
     administratorTitle: 'Bulchaa SBH',
     loginDescription: 'Maaloo herrega bulchiinsaa kuusdeetaa irratti hundaa’e fayyadamuun seeni.',

@@ -1,15 +1,8 @@
 import { certificationDeliveryPath } from '../utils/certificationManagement.js'
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL
-  || (import.meta.env.DEV ? 'http://localhost:4000/api/v1' : '')
-).replace(/\/+$/, '')
+const API_BASE = '/api/v1'
 
 async function request(path, options = {}) {
-  if (!API_BASE) {
-    throw new Error('Public API is not configured. Set VITE_API_BASE_URL to the deployed backend API URL.')
-  }
-
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     headers: { Accept: 'application/json', ...options.headers },
@@ -56,7 +49,6 @@ export const publicApi = {
   certifications: (language = 'en') => request(`/public/certifications?language=${encodeURIComponent(language)}`),
   certification: (slug, language = 'en') => request(`/public/certifications/${encodeURIComponent(slug)}?language=${encodeURIComponent(language)}`),
   certificationDeliveryUrl: (slug, action) => {
-    if (!API_BASE) throw new Error('Public API is not configured.')
     return `${API_BASE}${certificationDeliveryPath(slug, action)}`
   },
   services: (params = {}) => {
@@ -72,9 +64,6 @@ export const publicApi = {
   resume: (language = 'en') => request(`/public/resume?language=${encodeURIComponent(language)}`),
   resumes: () => request('/public/resumes'),
   resumeDownloadUrl: (id, preview = false) => {
-    if (!API_BASE) {
-      throw new Error('Public API is not configured. Set VITE_API_BASE_URL to the deployed backend API URL.')
-    }
     const action = preview ? 'preview' : 'download'
     return `${API_BASE}/public/resumes/${encodeURIComponent(id)}/${action}`
   },

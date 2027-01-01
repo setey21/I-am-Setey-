@@ -433,13 +433,18 @@ export default function AdminDashboard() {
         setTab(firstAllowedAdminTab(payload.admin))
         setAuthStatus('authenticated')
       })
-      .catch(() => {
+      .catch((requestError) => {
         if (cancelled) return
-        if (window.location.pathname === '/admin') {
-          window.location.replace('/admin/login')
+        if (requestError.status === 401) {
+          if (window.location.pathname === '/admin') {
+            window.location.replace('/admin/login')
+            return
+          }
+          setAuthStatus('signed-out')
           return
         }
-        setAuthStatus('signed-out')
+        setError(requestError.message)
+        setAuthStatus(window.location.pathname === '/admin/login' ? 'signed-out' : 'unavailable')
       })
     return () => { cancelled = true }
   }, [])
@@ -2635,6 +2640,20 @@ export default function AdminDashboard() {
 
   if (authStatus === 'checking') {
     return <main className="admin-shell"><section className="admin-panel"><p className="admin-status">{t.admin.checkingSession}</p></section></main>
+  }
+
+  if (authStatus === 'unavailable') {
+    return (
+      <main className="admin-shell">
+        <section className="admin-panel" role="alert">
+          <p className="admin-error">{error || t.admin.sessionUnavailable}</p>
+          <div className="admin-skill-form-actions">
+            <button className="button" type="button" onClick={() => window.location.reload()}>{t.admin.retry}</button>
+            <a className="button button-secondary" href="/admin/login">{t.admin.signIn}</a>
+          </div>
+        </section>
+      </main>
+    )
   }
 
   if (authStatus === 'signed-out') {
