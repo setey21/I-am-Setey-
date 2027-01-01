@@ -1,10 +1,10 @@
 export const MOTION_DURATION = Object.freeze({
   instant: 0.12,
-  fast: 0.16,
-  standard: 0.22,
-  enter: 0.24,
+  fast: 0.18,
+  standard: 0.24,
+  enter: 0.28,
   exit: 0.18,
-  ambient: 0.7,
+  ambient: 0.3,
 })
 
 export const MOTION_EASING = Object.freeze({

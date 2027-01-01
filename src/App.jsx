@@ -32,8 +32,8 @@ const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const AdminPasswordRecovery = lazy(() => import('./AdminPasswordRecovery'))
 const copyrightYear = new Date().getFullYear()
 const fadeUpVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: motionTransition(false, 'enter', 'enter') },
 }
 const reducedRevealVariants = {
   hidden: { opacity: 1, y: 0, scale: 1 },
@@ -41,18 +41,18 @@ const reducedRevealVariants = {
 }
 const staggerVariants = {
   hidden: { opacity: 1 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.04 } },
+  visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.02 } },
 }
 const reducedStaggerVariants = {
   hidden: { opacity: 1 },
   visible: { opacity: 1, transition: { staggerChildren: 0 } },
 }
 const sectionVariants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.75, ease: 'easeOut', staggerChildren: 0.08 },
+    transition: { ...motionTransition(false, 'enter', 'enter'), staggerChildren: 0.05 },
   },
 }
 const reducedSectionVariants = {
@@ -60,35 +60,35 @@ const reducedSectionVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0, staggerChildren: 0 } },
 }
 const navEntranceVariants = {
-  hidden: { opacity: 0, y: -14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: -10 },
+  visible: { opacity: 1, y: 0, transition: motionTransition(false, 'enter', 'enter') },
 }
 const navLinkVariants = {
   hidden: { opacity: 0, y: -8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: motionTransition(false, 'standard', 'enter') },
 }
 const heroNameVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: motionTransition(false, 'enter', 'enter') },
 }
 const profileVariants = {
-  hidden: { opacity: 0, scale: 0.85 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 1.2, ease: 'easeOut' } },
+  hidden: { opacity: 0, scale: 0.96 },
+  visible: { opacity: 1, scale: 1, transition: motionTransition(false, 'ambient', 'enter') },
 }
 const iconVariants = {
-  hidden: { opacity: 0, scale: 0.78 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.45, ease: 'easeOut' } },
+  hidden: { opacity: 0, scale: 0.92 },
+  visible: { opacity: 1, scale: 1, transition: motionTransition(false, 'standard', 'enter') },
 }
 const timelineLineVariants = {
   hidden: { scaleY: 0 },
-  visible: { scaleY: 1, transition: { duration: 0.85, ease: 'easeOut' } },
+  visible: { scaleY: 1, transition: motionTransition(false, 'enter', 'enter') },
 }
 const projectCardVariants = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 12 },
   visible: (index) => ({
     opacity: 1,
     y: 0,
-    transition: { ...motionTransition(false, 'ambient'), delay: index * 0.12 },
+    transition: { ...motionTransition(false, 'ambient', 'enter'), delay: Math.min(index, 4) * 0.045 },
   }),
   exit: { opacity: 0, y: 8, transition: motionTransition(false, 'exit', 'exit') },
 }
@@ -533,7 +533,7 @@ function Portfolio() {
               transition={reducedMotion ? undefined : { duration: 20, repeat: Infinity, ease: 'linear' }}
             />
             <div className="orbit orbit-two" aria-hidden="true"></div>
-            <motion.div className="profile-card" variants={reducedMotion ? reducedRevealVariants : profileVariants} whileHover={reducedMotion ? undefined : { scale: 1.02 }} transition={{ duration: 0.4, ease: 'easeOut' }}>
+            <motion.div className="profile-card" variants={reducedMotion ? reducedRevealVariants : profileVariants} whileHover={reducedMotion ? undefined : { scale: 1.02 }} transition={motionTransition(reducedMotion, 'standard')}>
               <motion.div className="code-chip chip-top" animate={reducedMotion ? undefined : { y: [0, -5, 0] }} transition={reducedMotion ? undefined : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}>{t.hero.developerBadge}</motion.div>
               <motion.img
                 className="profile-photo"
@@ -543,7 +543,7 @@ function Portfolio() {
                 height="1080"
                 fetchPriority="high"
                 whileHover={reducedMotion ? undefined : { scale: 1.035 }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
+                transition={motionTransition(reducedMotion, 'standard')}
               />
               <motion.div className="code-chip chip-bottom" animate={reducedMotion ? undefined : { y: [0, 5, 0] }} transition={reducedMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}>React.js + SQL</motion.div>
             </motion.div>

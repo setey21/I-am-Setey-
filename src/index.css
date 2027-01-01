@@ -3,9 +3,9 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #f7f9fd;
-  --bg-secondary: #eef2f8;
-  --card: rgba(255, 255, 255, 0.92);
+  --bg: #ffffff;
+  --bg-secondary: #f7f8fa;
+  --card: #ffffff;
   --text: #101e30;
   --muted: #596777;
   --accent: #7c8cff;
@@ -16,9 +16,9 @@
   --nav: rgba(255, 255, 255, 0.94);
   --shadow: 0 20px 55px rgba(16, 30, 48, 0.09);
   --motion-instant: 120ms;
-  --motion-fast: 160ms;
-  --motion-standard: 220ms;
-  --motion-enter: 240ms;
+  --motion-fast: 180ms;
+  --motion-standard: 240ms;
+  --motion-enter: 280ms;
   --motion-exit: 180ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   color: var(--text);
@@ -140,7 +140,7 @@ main { overflow: hidden; }
 .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: 0 8px 24px rgba(16, 30, 48, 0.035); }
 .skill-card { min-height: 250px; padding: 22px; transition: transform var(--motion-standard) var(--motion-ease-standard), border-color var(--motion-standard) var(--motion-ease-standard), box-shadow var(--motion-standard) var(--motion-ease-standard); }
-.skill-card:hover, .project-card:hover { transform: translateY(-4px); border-color: #9abb56; box-shadow: var(--shadow); }
+.skill-card:hover, .project-card:hover { border-color: #9abb56; box-shadow: var(--shadow); }
 .card-icon, .education-icon, .certificate-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(111, 149, 40, 0.18); border-radius: 11px; background: rgba(183, 245, 42, 0.19); color: #557a0f; }
 :root[data-theme='dark'] .card-icon, :root[data-theme='dark'] .education-icon, :root[data-theme='dark'] .certificate-icon { color: var(--accent); }
 .skill-card h3, .experience-card h3, .project-card h3, .education-card h3, .certificate-card h3 { margin: 17px 0 7px; font-size: 18px; line-height: 1.35; letter-spacing: -0.02em; }
@@ -409,7 +409,17 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .button:hover,
+  .skill-card:hover,
+  .project-card:hover,
+  .project-visual img.project-card-image:hover,
+  .admin-dashboard button:not(:disabled):active { transform: none !important; }
 }
 
 .project-featured { border-color: rgba(183, 245, 42, 0.42); }
@@ -2617,6 +2627,12 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 .admin-media-card {
   transition: border-color var(--motion-standard) var(--motion-ease-standard), box-shadow var(--motion-standard) var(--motion-ease-standard);
 }
+.admin-stat:hover,
+.admin-welcome-card:hover,
+.admin-overview-card:hover,
+.admin-editor:hover,
+.admin-table-card:hover,
+.admin-media-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
 .admin-certification-row { transition: background-color var(--motion-fast) var(--motion-ease-standard), border-color var(--motion-fast) var(--motion-ease-standard); }
 .admin-certification-row:hover { border-color: var(--accent); background: var(--bg-secondary); }
 .admin-dashboard button:not(:disabled) { transition: transform var(--motion-fast) var(--motion-ease-standard), border-color var(--motion-fast) var(--motion-ease-standard), background-color var(--motion-fast) var(--motion-ease-standard); }
