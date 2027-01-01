@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, BarChart3, Bell, BriefcaseBusiness, ExternalLink, Eye, EyeOff, FileText,
-  FolderKanban, GraduationCap, LogOut, Mail, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, Upload, Users, X,
-  ZoomIn, ZoomOut,
+  FolderKanban, GraduationCap, LogOut, Mail, Moon, Pencil, Plus, Search, Settings, ShieldCheck,
+  Sun, Trash2, Upload, Users, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { adminApi } from './api/adminApi'
 import CertificateImage from './components/CertificateImage'
@@ -23,6 +23,9 @@ import {
   filterCertifications,
   hasCertificateDelivery,
 } from './utils/certificationManagement'
+import { applyTheme, getInitialTheme, persistTheme } from './utils/theme'
+import { LanguageSelector } from './i18n/LanguageContext'
+import { useLanguage } from './i18n/language'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
 const MAX_SCREENSHOT_BYTES = 10 * 1024 * 1024
@@ -202,6 +205,15 @@ function useLocalFilePreviews() {
 
 export default function AdminDashboard() {
   const { showToast } = useToast()
+  const { language, setLanguage, t } = useLanguage()
+  const adminCopy = t.pages.admin
+  const [theme, setTheme] = useState(getInitialTheme)
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(nextTheme)
+    persistTheme(nextTheme)
+    setTheme(nextTheme)
+  }
   const [authStatus, setAuthStatus] = useState('checking')
   const [admin, setAdmin] = useState(null)
   const [email, setEmail] = useState('')
@@ -2622,32 +2634,44 @@ export default function AdminDashboard() {
   }
 
   if (authStatus === 'checking') {
-    return <main className="admin-shell"><section className="admin-panel"><p className="admin-status">Checking live session…</p></section></main>
+    return <main className="admin-shell"><section className="admin-panel"><p className="admin-status">{t.admin.checkingSession}</p></section></main>
   }
 
   if (authStatus === 'signed-out') {
     return (
       <main className="admin-shell">
-        <a className="admin-back-link" href="/"><ArrowLeft /> Back to portfolio</a>
+        <div className="admin-auth-tools">
+          <LanguageSelector language={language} setLanguage={setLanguage} labels={t.language} />
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={theme === 'dark' ? t.theme.switchToLight : t.theme.switchToDark}
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </button>
+        </div>
+        <a className="admin-back-link" href="/"><ArrowLeft /> {t.pages.notFound.back}</a>
         <section className="admin-panel" aria-labelledby="admin-title">
           <div className="admin-heading-icon"><ShieldCheck /></div>
-          <p className="eyebrow">Private administration</p>
-          <h1 id="admin-title">SBH administrator</h1>
-          <p className="admin-intro">Sign in with the database-backed administrator account.</p>
+          <p className="eyebrow">{t.admin.privateAdministration}</p>
+          <h1 id="admin-title">{t.admin.administratorTitle}</h1>
+          <p className="admin-intro">{t.admin.loginDescription}</p>
           <form className="admin-form" onSubmit={signIn}>
-            <label htmlFor="admin-email">Email</label>
+            <label htmlFor="admin-email">{t.admin.email}</label>
             <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-            <label htmlFor="admin-password">Password</label>
+            <label htmlFor="admin-password">{t.admin.password}</label>
             <div className="password-field">
               <input id="admin-password" type={showLoginPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-              <button className="password-visibility" type="button" aria-label={showLoginPassword ? 'Hide password' : 'Show password'} aria-pressed={showLoginPassword} onClick={() => setShowLoginPassword((visible) => !visible)}>
+              <button className="password-visibility" type="button" aria-label={showLoginPassword ? t.admin.hidePassword : t.admin.showPassword} aria-pressed={showLoginPassword} onClick={() => setShowLoginPassword((visible) => !visible)}>
                 {showLoginPassword ? <EyeOff /> : <Eye />}
               </button>
             </div>
-            <button className="button" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+            <button className="button" type="submit" disabled={busy}>{busy ? t.admin.signingIn : t.admin.signIn}</button>
           </form>
-          <a className="admin-forgot-link" href="/admin/forgot-password">Forgot password?</a>
-          <p className="admin-privacy-note">Authorized administrators only. Public administrator registration is disabled.</p>
+          <a className="admin-forgot-link" href="/admin/forgot-password">{t.admin.forgotPassword}</a>
+          <p className="admin-privacy-note">{t.admin.authorizedOnly}</p>
           {error && <p className="admin-error" role="alert">{error}</p>}
         </section>
       </main>
@@ -2655,23 +2679,23 @@ export default function AdminDashboard() {
   }
 
   const allTabs = [
-    ['overview', 'Overview', <BarChart3 key="overview-icon" />],
-    ['profile', 'Profile', <Users key="profile-icon" />],
-    ['skills', 'Skills', <Plus key="skills-icon" />],
-    ['projects', 'Projects', <FolderKanban key="projects-icon" />],
-    ['services', 'Services', <BriefcaseBusiness key="services-icon" />],
-    ['education', 'Education', <GraduationCap key="education-icon" />],
-    ['experience', 'Experience', <BriefcaseBusiness key="experience-icon" />],
-    ['certifications', 'Certifications', <ShieldCheck key="certifications-icon" />],
-    ['blog', 'Blog', <FileText key="blog-icon" />],
-    ['testimonials', 'Testimonials', <Users key="testimonials-icon" />],
-    ['media', 'Media', <Upload key="media-icon" />],
-    ['contacts', 'Contact inbox', <Mail key="contacts-icon" />],
-    ['notifications', 'Notifications', <Bell key="notifications-icon" />],
-    ['messages', 'Messages', <Mail key="messages-icon" />],
-    ['cv', 'CV', <FileText key="cv-icon" />],
-    ['settings', 'Settings', <Settings key="settings-icon" />],
-    ['security', 'Security', <ShieldCheck key="security-icon" />],
+    ['overview', t.admin.tabs.overview, <BarChart3 key="overview-icon" />],
+    ['profile', t.admin.tabs.profile, <Users key="profile-icon" />],
+    ['skills', t.admin.tabs.skills, <Plus key="skills-icon" />],
+    ['projects', t.admin.tabs.projects, <FolderKanban key="projects-icon" />],
+    ['services', t.admin.tabs.services, <BriefcaseBusiness key="services-icon" />],
+    ['education', t.admin.tabs.education, <GraduationCap key="education-icon" />],
+    ['experience', t.admin.tabs.experience, <BriefcaseBusiness key="experience-icon" />],
+    ['certifications', t.admin.tabs.certifications, <ShieldCheck key="certifications-icon" />],
+    ['blog', t.admin.tabs.blog, <FileText key="blog-icon" />],
+    ['testimonials', t.admin.tabs.testimonials, <Users key="testimonials-icon" />],
+    ['media', t.admin.tabs.media, <Upload key="media-icon" />],
+    ['contacts', t.admin.tabs.contacts, <Mail key="contacts-icon" />],
+    ['notifications', t.admin.tabs.notifications, <Bell key="notifications-icon" />],
+    ['messages', t.admin.tabs.messages, <Mail key="messages-icon" />],
+    ['cv', t.admin.tabs.cv, <FileText key="cv-icon" />],
+    ['settings', t.admin.tabs.settings, <Settings key="settings-icon" />],
+    ['security', t.admin.tabs.security, <ShieldCheck key="security-icon" />],
   ]
   const tabs = allTabs.filter(([id]) => canViewAdminTab(admin, id))
   const canUpdateProfile = hasAdminPermission(admin, 'profile.update')
@@ -2762,48 +2786,60 @@ export default function AdminDashboard() {
   })
   const stats = dashboard?.stats
   const statCards = stats ? [
-    { label: 'Projects', value: stats.projects, detail: `${stats.published_projects} published · ${stats.draft_projects} drafts` },
-    { label: 'Skills', value: stats.skills, detail: `${stats.skill_categories} categories` },
-    { label: 'Education', value: stats.education },
-    { label: 'Experience', value: stats.experience },
-    { label: 'Certifications', value: stats.certifications },
-    { label: 'Services', value: stats.services },
-    { label: 'Blog posts', value: stats.blog_posts, detail: `${stats.published_blog_posts} published · ${stats.draft_blog_posts} drafts` },
-    { label: 'Contact messages', value: stats.contacts, detail: `${stats.unread_contacts} new` },
-    { label: 'Media assets', value: stats.media },
-    { label: 'Published CVs', value: stats.published_cvs },
-    { label: 'Unread notifications', value: stats.unread_notifications },
+    { label: t.admin.tabs.projects, value: stats.projects, detail: `${stats.published_projects} ${t.admin.stats.published} · ${stats.draft_projects} ${t.admin.stats.drafts}` },
+    { label: t.admin.tabs.skills, value: stats.skills, detail: `${stats.skill_categories} ${t.admin.stats.categories}` },
+    { label: t.admin.tabs.education, value: stats.education },
+    { label: t.admin.tabs.experience, value: stats.experience },
+    { label: t.admin.tabs.certifications, value: stats.certifications },
+    { label: t.admin.tabs.services, value: stats.services },
+    { label: t.admin.stats.blogPosts, value: stats.blog_posts, detail: `${stats.published_blog_posts} ${t.admin.stats.published} · ${stats.draft_blog_posts} ${t.admin.stats.drafts}` },
+    { label: t.admin.stats.contactMessages, value: stats.contacts, detail: `${stats.unread_contacts} ${t.admin.stats.new}` },
+    { label: t.admin.stats.mediaAssets, value: stats.media },
+    { label: t.admin.stats.publishedCvs, value: stats.published_cvs },
+    { label: t.admin.stats.unreadNotifications, value: stats.unread_notifications },
   ] : []
   const greeting = DASHBOARD_RENDERED_AT.getHours() < 12
-    ? 'Good morning'
+    ? t.admin.greeting.morning
     : DASHBOARD_RENDERED_AT.getHours() < 18
-      ? 'Good afternoon'
-      : 'Good evening'
+      ? t.admin.greeting.afternoon
+      : t.admin.greeting.evening
 
   return (
     <main className="admin-dashboard">
       <aside className="admin-sidebar">
         <a className="brand" href="/"><span>SBH</span>.</a>
         <div className="admin-user"><strong>{admin?.name}</strong><small>{admin?.email}</small></div>
-        <nav aria-label="Admin sections">
+        <nav aria-label={t.admin.sectionsLabel}>
           {tabs.map(([id, label, icon]) => (
             <button type="button" className={tab === id ? 'active' : ''} key={id} onClick={() => selectTab(id)}>
               {icon}<span>{label}</span>
             </button>
           ))}
-          <a className="admin-portfolio-link" href={PUBLIC_PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" aria-label="View My Portfolio" title="View My Portfolio">
-            <ExternalLink /><span>View My Portfolio</span>
+          <a className="admin-portfolio-link" href={PUBLIC_PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" aria-label={t.admin.viewPortfolio} title={t.admin.viewPortfolio}>
+            <ExternalLink /><span>{t.admin.viewPortfolio}</span>
           </a>
         </nav>
-        <button className="admin-logout" type="button" onClick={signOut} disabled={busy}><LogOut /> Sign out</button>
+        <button className="admin-logout" type="button" onClick={signOut} disabled={busy}><LogOut /> {t.admin.signOut}</button>
       </aside>
 
       <section className="admin-workspace">
         <header className="admin-workspace-header">
-          <div><p className="eyebrow">Live administration</p><h1>{tabs.find(([id]) => id === tab)?.[1]}</h1></div>
-          <a className="admin-header-portfolio" href={PUBLIC_PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
-            <ExternalLink /> View My Portfolio
-          </a>
+          <div><p className="eyebrow">{t.admin.liveAdministration}</p><h1>{tabs.find(([id]) => id === tab)?.[1]}</h1></div>
+          <div className="admin-workspace-actions">
+            <LanguageSelector language={language} setLanguage={setLanguage} labels={t.language} />
+            <button
+              className="icon-button"
+              type="button"
+              aria-label={theme === 'dark' ? t.theme.switchToLight : t.theme.switchToDark}
+              aria-pressed={theme === 'dark'}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun /> : <Moon />}
+            </button>
+            <a className="admin-header-portfolio" href={PUBLIC_PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+              <ExternalLink /> {t.admin.viewPortfolio}
+            </a>
+          </div>
         </header>
 
         {tab === 'overview' && (
@@ -2811,25 +2847,25 @@ export default function AdminDashboard() {
             <div className="admin-overview">
               <section className="admin-welcome-card">
                 <div>
-                  <p className="admin-breadcrumb">Workspace <span>/</span> Overview</p>
+                  <p className="admin-breadcrumb">{adminCopy.workspace} <span>/</span> {t.admin.tabs.overview}</p>
                   <p className="eyebrow">{greeting}, {admin?.name?.split(' ')[0] || 'administrator'}</p>
-                  <h2>Your portfolio at a glance</h2>
-                  <p>Manage your published work, review incoming messages, and keep your portfolio up to date.</p>
+                  <h2>{adminCopy.portfolioOverview}</h2>
+                  <p>{adminCopy.welcomeDescription}</p>
                 </div>
                 <time dateTime={DASHBOARD_RENDERED_AT.toISOString()}>
                   {DASHBOARD_DATE_FORMATTER.format(DASHBOARD_RENDERED_AT)}
                 </time>
                 {tabs.length > 1 && (
-                  <div className="admin-quick-actions" aria-label="Quick actions">
-                    {hasAdminPermission(admin, 'projects.manage') && <button className="button" type="button" onClick={() => selectTab('projects')}><Plus /> Add project</button>}
-                    {hasAdminPermission(admin, 'skills.manage') && <button className="button button-secondary" type="button" onClick={() => selectTab('skills')}><Plus /> Add skill</button>}
-                    {hasAdminPermission(admin, 'media.manage') && <button className="button button-secondary" type="button" onClick={() => selectTab('media')}><Upload /> Upload media</button>}
-                    {canUpdateProfile && <button className="button button-secondary" type="button" onClick={() => selectTab('profile')}><Users /> Edit profile</button>}
+                  <div className="admin-quick-actions" aria-label={adminCopy.quickActions}>
+                    {hasAdminPermission(admin, 'projects.manage') && <button className="button" type="button" onClick={() => selectTab('projects')}><Plus /> {adminCopy.addProject}</button>}
+                    {hasAdminPermission(admin, 'skills.manage') && <button className="button button-secondary" type="button" onClick={() => selectTab('skills')}><Plus /> {adminCopy.addSkill}</button>}
+                    {hasAdminPermission(admin, 'media.manage') && <button className="button button-secondary" type="button" onClick={() => selectTab('media')}><Upload /> {adminCopy.uploadMedia}</button>}
+                    {canUpdateProfile && <button className="button button-secondary" type="button" onClick={() => selectTab('profile')}><Users /> {adminCopy.editProfile}</button>}
                   </div>
                 )}
               </section>
 
-              <section className="admin-stat-grid" aria-label="Portfolio statistics">
+              <section className="admin-stat-grid" aria-label={adminCopy.statistics}>
                 {statCards.map((item) => (
                   <article className="admin-stat" key={item.label}>
                     <span>{item.label}</span>
@@ -2842,7 +2878,7 @@ export default function AdminDashboard() {
               <div className="admin-overview-columns">
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">Portfolio</p><h2>Published skills by category</h2></div>
+                    <div><p className="eyebrow">{adminCopy.portfolio}</p><h2>{adminCopy.publishedSkills}</h2></div>
                   </div>
                   {dashboard.analytics?.skills_by_category?.length ? (
                     <div className="admin-bar-list">
@@ -2859,12 +2895,12 @@ export default function AdminDashboard() {
                         )
                       })}
                     </div>
-                  ) : <p className="admin-empty-state">No active skill categories yet.</p>}
+                  ) : <p className="admin-empty-state">{adminCopy.noSkillCategories}</p>}
                 </section>
 
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">System</p><h2>Service health</h2></div>
+                    <div><p className="eyebrow">{adminCopy.system}</p><h2>{adminCopy.serviceHealth}</h2></div>
                     {dashboard.health?.checked_at && <small>Checked {dashboard.health.checked_at.slice(11, 19)} UTC</small>}
                   </div>
                   <div className="admin-health-list">
@@ -2888,7 +2924,7 @@ export default function AdminDashboard() {
 
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">Inbox</p><h2>Contact messages · last 6 months</h2></div>
+                    <div><p className="eyebrow">{adminCopy.inbox}</p><h2>{adminCopy.contactActivity}</h2></div>
                   </div>
                   {dashboard.analytics?.contact_messages_by_month?.length ? (
                     <div className="admin-bar-list">
@@ -2903,12 +2939,12 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : <p className="admin-empty-state">No contact message activity yet.</p>}
+                  ) : <p className="admin-empty-state">{adminCopy.noContactActivity}</p>}
                 </section>
 
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">Growth</p><h2>Content added · last 6 months</h2></div>
+                    <div><p className="eyebrow">{adminCopy.growth}</p><h2>{adminCopy.contentAdded}</h2></div>
                   </div>
                   {dashboard.analytics?.content_added_by_month?.length ? (
                     <div className="admin-bar-list">
@@ -2923,12 +2959,12 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : <p className="admin-empty-state">No recent content additions.</p>}
+                  ) : <p className="admin-empty-state">{adminCopy.noRecentContent}</p>}
                 </section>
 
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">Audit log</p><h2>Recent administration activity</h2></div>
+                    <div><p className="eyebrow">{adminCopy.auditLog}</p><h2>{adminCopy.recentActivity}</h2></div>
                   </div>
                   {dashboard.activity?.length ? (
                     <div className="admin-activity-list">
@@ -2943,32 +2979,32 @@ export default function AdminDashboard() {
                         </article>
                       ))}
                     </div>
-                  ) : <p className="admin-empty-state">Administrative activity will appear here.</p>}
+                  ) : <p className="admin-empty-state">{adminCopy.noRecentActivity}</p>}
                 </section>
               </div>
             </div>
           ) : error ? (
             <p className="admin-empty-state" role="status">Dashboard data is unavailable. Check the error above and retry.</p>
           ) : (
-            <p className="admin-empty-state" role="status">Loading live dashboard data…</p>
+            <p className="admin-empty-state" role="status">{adminCopy.loadingDashboard}</p>
           )
         )}
 
         {tab === 'security' && (
           <form className="admin-editor" onSubmit={changePassword}>
-            <h2>Change admin password</h2>
-            <p>Use a unique password of at least 20 characters and no more than 72 UTF-8 bytes. A password manager can generate and store it for you.</p>
-            <label>Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
-            <label>New password<input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={20} maxLength={72} required /></label>
-            <label>Confirm new password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={20} maxLength={72} required /></label>
-            <button className="button" type="submit" disabled={busy}>Change password</button>
+            <h2>{adminCopy.changePassword}</h2>
+            <p>{adminCopy.passwordHint}</p>
+            <label>{adminCopy.currentPassword}<input type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
+            <label>{adminCopy.newPassword}<input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={20} maxLength={72} required /></label>
+            <label>{adminCopy.confirmPassword}<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={20} maxLength={72} required /></label>
+            <button className="button" type="submit" disabled={busy}>{adminCopy.savePassword}</button>
           </form>
         )}
 
         {tab === 'profile' && (
           <form className="admin-editor" onSubmit={saveProfile}>
             <fieldset className="admin-project-section">
-              <legend>Profile image</legend>
+              <legend>{adminCopy.profileImage}</legend>
               {media.find((item) => item.id === profile.profile_image_id)?.public_url && (
                 <div className="admin-project-cover-frame">
                   <img
@@ -2977,35 +3013,35 @@ export default function AdminDashboard() {
                   />
                 </div>
               )}
-              <p className="admin-project-section-help">Choose an uploaded image from the Media Library. Upload new files there first.</p>
-              {canUpdateProfile && <label>Profile image
+              <p className="admin-project-section-help">{adminCopy.safeCurrentImage}</p>
+              {canUpdateProfile && <label>{adminCopy.profileImage}
                 <select
                   value={profile.profile_image_id || ''}
                   onChange={(event) => setProfile({ ...profile, profile_image_id: event.target.value || null })}
                 >
-                  <option value="">No profile image</option>
+                  <option value="">{adminCopy.noProfileImage}</option>
                   {media.filter((item) => item.resource_type === 'image').map((item) => (
                     <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
                   ))}
                 </select>
               </label>}
             </fieldset>
-            <label>Full name<input value={profile.full_name || ''} onChange={(event) => setProfile({ ...profile, full_name: event.target.value })} required readOnly={!canUpdateProfile} /></label>
-            <label>Headline<input value={profile.headline?.en || ''} onChange={(event) => setProfile({ ...profile, headline: { en: event.target.value } })} readOnly={!canUpdateProfile} /></label>
-            <label>Biography<textarea value={profile.biography?.en || ''} onChange={(event) => setProfile({ ...profile, biography: { en: event.target.value } })} readOnly={!canUpdateProfile} /></label>
+            <label>{adminCopy.fullName}<input value={profile.full_name || ''} onChange={(event) => setProfile({ ...profile, full_name: event.target.value })} required readOnly={!canUpdateProfile} /></label>
+            <label>{adminCopy.headline}<input value={profile.headline?.en || ''} onChange={(event) => setProfile({ ...profile, headline: { en: event.target.value } })} readOnly={!canUpdateProfile} /></label>
+            <label>{adminCopy.biography}<textarea value={profile.biography?.en || ''} onChange={(event) => setProfile({ ...profile, biography: { en: event.target.value } })} readOnly={!canUpdateProfile} /></label>
             <div className="admin-editor-grid">
-              <label>Location<input value={profile.location || ''} onChange={(event) => setProfile({ ...profile, location: event.target.value })} readOnly={!canUpdateProfile} /></label>
-              <label>Email<input type="email" value={profile.contact_email || ''} onChange={(event) => setProfile({ ...profile, contact_email: event.target.value })} readOnly={!canUpdateProfile} /></label>
-              <label>Phone<input value={profile.contact_phone || ''} onChange={(event) => setProfile({ ...profile, contact_phone: event.target.value })} readOnly={!canUpdateProfile} /></label>
+              <label>{adminCopy.location}<input value={profile.location || ''} onChange={(event) => setProfile({ ...profile, location: event.target.value })} readOnly={!canUpdateProfile} /></label>
+              <label>{adminCopy.email}<input type="email" value={profile.contact_email || ''} onChange={(event) => setProfile({ ...profile, contact_email: event.target.value })} readOnly={!canUpdateProfile} /></label>
+              <label>{adminCopy.phone}<input value={profile.contact_phone || ''} onChange={(event) => setProfile({ ...profile, contact_phone: event.target.value })} readOnly={!canUpdateProfile} /></label>
             </div>
-            {canUpdateProfile && <button className="button" type="submit" disabled={busy}>Save profile</button>}
+            {canUpdateProfile && <button className="button" type="submit" disabled={busy}>{adminCopy.saveProfile}</button>}
           </form>
         )}
 
         {tab === 'services' && (
           <div className="admin-record-workspace">
             <form className="admin-editor" key={editingService?.id || 'new-service'} onSubmit={saveService}>
-              <h2>{editingService ? 'Edit service' : 'Add service'}</h2>
+              <h2>{editingService ? `Edit ${t.admin.tabs.services.toLowerCase()}` : `Add ${t.admin.tabs.services.toLowerCase()}`}</h2>
               <label>Service title <span aria-hidden="true">*</span>
                 <input name="title" required maxLength="255" defaultValue={skillText(editingService?.title)} />
               </label>
@@ -3402,6 +3438,13 @@ export default function AdminDashboard() {
 
         {tab === 'settings' && (
           <section className="admin-settings-workspace">
+            <div className="admin-table-card admin-language-preference">
+              <div>
+                <h2>{t.admin.settingsLanguage}</h2>
+                <p>{t.admin.settingsLanguageDescription}</p>
+              </div>
+              <LanguageSelector language={language} setLanguage={setLanguage} labels={t.language} />
+            </div>
             <div className="admin-table-card">
               <div className="admin-skill-table-heading">
                 <div><h2>Public portfolio settings</h2><p>Only allowlisted public settings are shown here. Secrets and server credentials are not exposed.</p></div>
@@ -3513,25 +3556,25 @@ export default function AdminDashboard() {
           <div className="admin-projects-workspace">
             <div className="admin-projects-content" hidden={tab !== 'projects'}>
             {projectFormVisible && <form ref={projectFormRef} className="admin-editor admin-cv-uploader" onSubmit={saveProject} aria-busy={busy}>
-              <h2>Add project</h2>
+              <h2>{adminCopy.addProject}</h2>
               <div className="admin-editor-grid">
-                <label>Title<input name="title" required maxLength="255" /></label>
-                <label>Unique slug<input name="slug" required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." placeholder="new-project" /></label>
-                <label>Short description<textarea name="short_description" /></label>
-                <label>Full description<textarea name="full_description" /></label>
-                <label>Problem statement<textarea name="problem_statement" /></label>
-                <label>Challenge<textarea name="challenge" /></label>
-                <label>Solution<textarea name="solution" /></label>
-                <label>My role and contributions<textarea name="role_contributions" /></label>
-                <label>Main features<textarea name="main_features" placeholder={"One feature per line"} /></label>
-                <label>Live demo URL<input name="live_url" type="url" /></label>
-                <label>GitHub repository<input name="source_code_url" type="url" /></label>
-                <label>Display order<input name="display_order" type="number" defaultValue="0" min="0" /></label>
-                <label>SEO title<input name="seo_title" /></label>
-                <label>SEO description<textarea name="seo_description" /></label>
+                <label>{adminCopy.projectTitle}<input name="title" required maxLength="255" /></label>
+                <label>{adminCopy.uniqueSlug}<input name="slug" required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title={adminCopy.slugHelp} placeholder="new-project" /></label>
+                <label>{adminCopy.shortDescription}<textarea name="short_description" /></label>
+                <label>{adminCopy.fullDescription}<textarea name="full_description" /></label>
+                <label>{adminCopy.problemStatement}<textarea name="problem_statement" /></label>
+                <label>{adminCopy.challenge}<textarea name="challenge" /></label>
+                <label>{adminCopy.solution}<textarea name="solution" /></label>
+                <label>{adminCopy.contributions}<textarea name="role_contributions" /></label>
+                <label>{adminCopy.mainFeatures}<textarea name="main_features" placeholder={adminCopy.oneFeaturePerLine} /></label>
+                <label>{adminCopy.liveUrl}<input name="live_url" type="url" /></label>
+                <label>{adminCopy.githubRepository}<input name="source_code_url" type="url" /></label>
+                <label>{adminCopy.displayOrder}<input name="display_order" type="number" defaultValue="0" min="0" /></label>
+                <label>{adminCopy.seoTitle}<input name="seo_title" /></label>
+                <label>{adminCopy.seoDescription}<textarea name="seo_description" /></label>
               </div>
               {projectCategories.length > 0 && (
-                <label>Project categories
+                <label>{adminCopy.projectCategories}
                   <select name="category_ids" multiple size={Math.min(projectCategories.length, 5)}>
                     {projectCategories.map((category) => (
                       <option value={category.id} key={category.id}>{typeof category.name === 'string' ? category.name : category.name?.en}</option>
@@ -3539,15 +3582,15 @@ export default function AdminDashboard() {
                   </select>
                 </label>
               )}
-              <label>Choose an existing cover image
+              <label>{adminCopy.existingCover}
                 <select name="cover_image_id" defaultValue="">
-                  <option value="">No existing image selected</option>
+                  <option value="">{adminCopy.noCoverSelected}</option>
                   {media.filter((item) => item.resource_type === 'image').map((item) => (
                     <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
                   ))}
                 </select>
               </label>
-              <label>Or upload a new cover image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+              <label>{adminCopy.newCover}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
                 const file = event.target.files?.[0] || null
                 setProjectCoverFile(file)
                 setProjectCoverPreviewFile(file)
@@ -3563,78 +3606,78 @@ export default function AdminDashboard() {
                   />
                 </div>
               )}
-              <label>Project screenshots<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setProjectScreenshotFiles(Array.from(event.target.files || []))} /></label>
-              <label className="admin-checkbox"><input name="is_featured" type="checkbox" /> Featured project</label>
-              <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked /> Publish project</label>
-              <button className="button" type="submit" disabled={busy}>{busy ? 'Saving project…' : 'Save project'}</button>
+              <label>{adminCopy.screenshots}<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setProjectScreenshotFiles(Array.from(event.target.files || []))} /></label>
+              <label className="admin-checkbox"><input name="is_featured" type="checkbox" /> {adminCopy.featuredProject}</label>
+              <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked /> {adminCopy.publishProject}</label>
+              <button className="button" type="submit" disabled={busy}>{busy ? adminCopy.savingProject : adminCopy.saveProject}</button>
             </form>}
 
             <div className="admin-table-card" ref={projectListRef} tabIndex={-1}>
               <div className="admin-skill-table-heading">
-                <div><h2>Projects</h2><p>Manage project details, publishing, cover images, screenshots and display order.</p></div>
+                <div><h2>{t.admin.tabs.projects}</h2><p>{adminCopy.manageProjects}</p></div>
                 {!projectFormVisible && <button className="button" type="button" onClick={() => {
                   setProjectFormVisible(true)
                   setError('')
                   setSuccess('')
                   requestAnimationFrame(() => projectFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-                }}><Plus /> Add project</button>}
+                }}><Plus /> {adminCopy.addProject}</button>}
               </div>
-              <label className="admin-skill-search"><Search /><input value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder="Search projects" /></label>
+              <label className="admin-skill-search"><Search /><input value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder={adminCopy.searchProjects} aria-label={adminCopy.searchProjects} /></label>
               {editingProjectId && (
                 <form className="admin-editor admin-cv-edit admin-project-editor" onSubmit={saveProjectEdit} aria-busy={busy}>
-                  <nav className="admin-project-breadcrumbs" aria-label="Breadcrumb">
-                    <ol><li>Admin</li><li>Projects</li><li aria-current="page">Edit project</li></ol>
+                  <nav className="admin-project-breadcrumbs" aria-label={t.admin.sectionsLabel}>
+                    <ol><li>{t.admin.liveAdministration}</li><li>{t.admin.tabs.projects}</li><li aria-current="page">{adminCopy.editProject}</li></ol>
                   </nav>
                   <header className="admin-project-editor-heading">
-                    <div><p className="eyebrow">Project workspace</p><h2>{skillText(editingProject?.title) || 'Edit project'}</h2><p>Update project details, relationships, cover art and publishing settings.</p></div>
+                    <div><p className="eyebrow">{adminCopy.projectWorkspace}</p><h2>{skillText(editingProject?.title) || adminCopy.editProject}</h2><p>{adminCopy.updateProject}</p></div>
                     <button className="button button-secondary" type="button" disabled={busy} onClick={() => {
                       setEditingProjectId(null)
                       setEditingProjectOriginal(null)
                       setProjectEditCoverFile(null)
                       setProjectEditCoverPreviewFile(null)
                       setError('')
-                    }}>Close editor</button>
+                    }}>{adminCopy.closeEditor}</button>
                   </header>
 
                   <div className="admin-project-sections">
                     <fieldset className="admin-project-section">
-                      <legend>Basic information</legend>
+                      <legend>{adminCopy.basicInformation}</legend>
                       <div className="admin-project-fields">
-                        <label>Title<input value={projectDraft.title || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, title: event.target.value }))} required maxLength="255" /></label>
-                        <label>Unique slug<input value={projectDraft.slug || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, slug: event.target.value }))} required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." /></label>
-                        <label className="is-wide">Short description<textarea value={projectDraft.short_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, short_description: event.target.value }))} maxLength="1000" /></label>
+                        <label>{adminCopy.projectTitle}<input value={projectDraft.title || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, title: event.target.value }))} required maxLength="255" /></label>
+                        <label>{adminCopy.uniqueSlug}<input value={projectDraft.slug || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, slug: event.target.value }))} required maxLength="300" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title={adminCopy.slugHelp} /></label>
+                        <label className="is-wide">{adminCopy.shortDescription}<textarea value={projectDraft.short_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, short_description: event.target.value }))} maxLength="1000" /></label>
                       </div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Project description</legend>
-                      <div className="admin-project-fields"><label className="is-wide">Full description<textarea value={projectDraft.full_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, full_description: event.target.value }))} /></label></div>
+                      <legend>{adminCopy.projectDescriptionSection}</legend>
+                      <div className="admin-project-fields"><label className="is-wide">{adminCopy.fullDescription}<textarea value={projectDraft.full_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, full_description: event.target.value }))} /></label></div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Problem and solution</legend>
+                      <legend>{adminCopy.problemSolutionSection}</legend>
                       <div className="admin-project-fields">
-                        <label>Problem statement<textarea value={projectDraft.problem_statement || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, problem_statement: event.target.value }))} /></label>
-                        <label>Challenge<textarea value={projectDraft.challenge || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, challenge: event.target.value }))} /></label>
-                        <label className="is-wide">Solution<textarea value={projectDraft.solution || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, solution: event.target.value }))} /></label>
+                        <label>{adminCopy.problemStatement}<textarea value={projectDraft.problem_statement || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, problem_statement: event.target.value }))} /></label>
+                        <label>{adminCopy.challenge}<textarea value={projectDraft.challenge || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, challenge: event.target.value }))} /></label>
+                        <label className="is-wide">{adminCopy.solution}<textarea value={projectDraft.solution || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, solution: event.target.value }))} /></label>
                       </div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Role and contributions</legend>
-                      <div className="admin-project-fields"><label className="is-wide">My role and contributions<textarea value={projectDraft.role_contributions || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, role_contributions: event.target.value }))} /></label></div>
+                      <legend>{adminCopy.roleSection}</legend>
+                      <div className="admin-project-fields"><label className="is-wide">{adminCopy.contributions}<textarea value={projectDraft.role_contributions || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, role_contributions: event.target.value }))} /></label></div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Features</legend>
-                      <div className="admin-project-fields"><label className="is-wide">Main features · one per line<textarea value={projectDraft.main_features || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, main_features: event.target.value }))} placeholder="Inventory tracking&#10;Sales reporting" /></label></div>
+                      <legend>{adminCopy.featuresSection}</legend>
+                      <div className="admin-project-fields"><label className="is-wide">{adminCopy.mainFeatures} · {adminCopy.oneFeaturePerLine}<textarea value={projectDraft.main_features || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, main_features: event.target.value }))} /></label></div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Categories and technologies</legend>
+                      <legend>{adminCopy.categoriesTechnologies}</legend>
                       <div className="admin-project-fields">
                         {projectCategories.length > 0 ? (
-                          <label>Project categories
+                          <label>{adminCopy.projectCategories}
                             <select
                               multiple
                               size={Math.min(projectCategories.length, 5)}
@@ -3649,24 +3692,24 @@ export default function AdminDashboard() {
                               ))}
                             </select>
                           </label>
-                        ) : <p className="admin-project-empty-note">No project categories are available.</p>}
-                        <label>Technologies · comma separated<input value={projectDraft.technologies || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, technologies: event.target.value }))} placeholder="React, Node.js, PostgreSQL" /></label>
+                        ) : <p className="admin-project-empty-note">{adminCopy.noProjectCategories}</p>}
+                        <label>{adminCopy.technologies}<input value={projectDraft.technologies || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, technologies: event.target.value }))} placeholder="React, Node.js, PostgreSQL" /></label>
                       </div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Links and SEO</legend>
+                      <legend>{adminCopy.linksSeo}</legend>
                       <div className="admin-project-fields">
-                        <label>Live demo URL<input type="url" value={projectDraft.live_url || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, live_url: event.target.value }))} /></label>
-                        <label>GitHub repository<input type="url" value={projectDraft.source_code_url || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, source_code_url: event.target.value }))} /></label>
-                        <label>SEO title<input value={projectDraft.seo_title || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, seo_title: event.target.value }))} maxLength="255" /></label>
-                        <label>SEO description<textarea value={projectDraft.seo_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, seo_description: event.target.value }))} maxLength="500" /></label>
+                        <label>{adminCopy.liveUrl}<input type="url" value={projectDraft.live_url || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, live_url: event.target.value }))} /></label>
+                        <label>{adminCopy.githubRepository}<input type="url" value={projectDraft.source_code_url || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, source_code_url: event.target.value }))} /></label>
+                        <label>{adminCopy.seoTitle}<input value={projectDraft.seo_title || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, seo_title: event.target.value }))} maxLength="255" /></label>
+                        <label>{adminCopy.seoDescription}<textarea value={projectDraft.seo_description || ''} onChange={(event) => setProjectDraft((draft) => ({ ...draft, seo_description: event.target.value }))} maxLength="500" /></label>
                       </div>
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Cover image</legend>
-                      <p className="admin-project-section-help">The current image remains active unless its replacement upload and project save both succeed.</p>
+                      <legend>{adminCopy.coverMedia}</legend>
+                      <p className="admin-project-section-help">{adminCopy.chooseMedia}</p>
                       {!projectDraft.remove_cover_image && (projectEditCoverPreview || editingProject?.cover_url) && (
                         <div className="admin-project-cover-frame">
                           <ProjectCoverImage
@@ -3692,7 +3735,7 @@ export default function AdminDashboard() {
                         </div>
                       )}
                       <div className="admin-project-fields">
-                        <label>Choose an existing cover image
+                        <label>{adminCopy.existingCover}
                           <select
                             value={projectDraft.cover_image_id || ''}
                                     onChange={(event) => {
@@ -3705,56 +3748,56 @@ export default function AdminDashboard() {
                                       }))
                                     }}
                           >
-                            <option value="">No cover image</option>
+                            <option value="">{adminCopy.noCoverSelected}</option>
                             {media.filter((item) => item.resource_type === 'image').map((item) => (
                               <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
                             ))}
                           </select>
                         </label>
-                        <label>Replace cover image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+                        <label>{adminCopy.replaceCover}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
                           const file = event.target.files?.[0] || null
                           setProjectEditCoverFile(file)
                           setProjectEditCoverPreviewFile(file)
                           if (file) setProjectDraft((draft) => ({ ...draft, remove_cover_image: false }))
                           event.target.value = ''
                         }} /></label>
-                        {projectDraft.remove_cover_image && <p className="admin-project-section-help">The cover reference will be removed when the project is saved.</p>}
-                        <label>Crop and focal position
+                        {projectDraft.remove_cover_image && <p className="admin-project-section-help">{adminCopy.removeCover}</p>}
+                        <label>{adminCopy.cropPosition}
                           <select value={projectEditCropPosition} onChange={(event) => setProjectEditCropPosition(event.target.value)} disabled={!projectEditCoverFile}>
-                            <option value="none">Keep original framing</option>
-                            <option value="center">Wide crop · center</option>
-                            <option value="north">Wide crop · top</option>
-                            <option value="south">Wide crop · bottom</option>
-                            <option value="west">Wide crop · left</option>
-                            <option value="east">Wide crop · right</option>
+                            <option value="none">{adminCopy.originalFraming}</option>
+                            <option value="center">{adminCopy.cropCenter}</option>
+                            <option value="north">{adminCopy.cropTop}</option>
+                            <option value="south">{adminCopy.cropBottom}</option>
+                            <option value="west">{adminCopy.cropLeft}</option>
+                            <option value="east">{adminCopy.cropRight}</option>
                           </select>
                         </label>
                       </div>
                       {projectEditCoverFile && <p className="admin-project-section-help">{projectEditCoverFile.name} · {formatFileSize(projectEditCoverFile.size)} · Previewed locally; saved after project update.</p>}
-                      {projectEditCoverUploadProgress !== null && <progress max="100" value={projectEditCoverUploadProgress} aria-label="Uploading project cover image">{projectEditCoverUploadProgress}%</progress>}
+                      {projectEditCoverUploadProgress !== null && <progress max="100" value={projectEditCoverUploadProgress} aria-label={adminCopy.uploadCoverProgress}>{projectEditCoverUploadProgress}%</progress>}
                     </fieldset>
 
                     <fieldset className="admin-project-section">
-                      <legend>Publishing and display settings</legend>
+                      <legend>{adminCopy.publishingSettings}</legend>
                       <div className="admin-project-publish-settings">
-                        <label>Display order<input type="number" min="0" step="1" value={projectDraft.display_order ?? 0} onChange={(event) => setProjectDraft((draft) => ({ ...draft, display_order: event.target.value }))} /></label>
-                        <label className="admin-checkbox"><input type="checkbox" checked={projectDraft.is_featured} onChange={(event) => setProjectDraft((draft) => ({ ...draft, is_featured: event.target.checked }))} /> Featured project</label>
-                        <label className="admin-checkbox"><input type="checkbox" checked={projectDraft.is_published} onChange={(event) => setProjectDraft((draft) => ({ ...draft, is_published: event.target.checked }))} /> Published on the public portfolio</label>
+                        <label>{adminCopy.displayOrder}<input type="number" min="0" step="1" value={projectDraft.display_order ?? 0} onChange={(event) => setProjectDraft((draft) => ({ ...draft, display_order: event.target.value }))} /></label>
+                        <label className="admin-checkbox"><input type="checkbox" checked={projectDraft.is_featured} onChange={(event) => setProjectDraft((draft) => ({ ...draft, is_featured: event.target.checked }))} /> {adminCopy.featuredProject}</label>
+                        <label className="admin-checkbox"><input type="checkbox" checked={projectDraft.is_published} onChange={(event) => setProjectDraft((draft) => ({ ...draft, is_published: event.target.checked }))} /> {adminCopy.publishedOnPortfolio}</label>
                       </div>
                     </fieldset>
                   </div>
 
                   <footer className="admin-project-savebar">
-                    <p>Changes update the existing project record; no duplicate project will be created.</p>
+                    <p>{adminCopy.updateExisting}</p>
                     <div className="admin-skill-form-actions">
-                      <button className="button" type="submit" disabled={busy}>{busy ? 'Saving project…' : 'Save project changes'}</button>
+                      <button className="button" type="submit" disabled={busy}>{busy ? adminCopy.savingProject : adminCopy.saveChanges}</button>
                       <button className="button button-secondary" type="button" disabled={busy} onClick={() => {
                         setEditingProjectId(null)
                         setEditingProjectOriginal(null)
                         setProjectEditCoverFile(null)
                         setProjectEditCoverPreviewFile(null)
                         requestAnimationFrame(() => projectListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-                      }}>Cancel</button>
+                      }}>{adminCopy.cancel}</button>
                     </div>
                   </footer>
                 </form>

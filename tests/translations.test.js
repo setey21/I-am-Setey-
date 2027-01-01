@@ -4,13 +4,14 @@ import {
   certifications, experience, navItems, projects, skills,
 } from '../src/data/content.js'
 import { translations } from '../src/data/translations.js'
+import { pageTranslations } from '../src/data/pageTranslations.js'
 
 const locales = ['en', 'am', 'ti', 'om']
 const expectedLanguages = {
   en: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
   am: ['እንግሊዝኛ', 'አማርኛ — የእናት ቋንቋ', 'ትግርኛ — የእናት ቋንቋ'],
   ti: ['እንግሊዝኛ', 'ኣማርኛ — ናይ ኣደ ቋንቋ', 'ትግርኛ — ናይ ኣደ ቋንቋ'],
-  om: ['English', 'Amharic — Mother tongue', 'Tigrinya — Mother tongue'],
+  om: ['Afaan Ingiliffaa', 'Afaan Amaaraa — Afaan dhalootaa', 'Afaan Tigiree — Afaan dhalootaa'],
 }
 
 function getShape(value) {
@@ -28,7 +29,7 @@ function getTextValues(value) {
 }
 
 describe('portfolio translations', () => {
-  it('provides complete, non-empty English, Amharic, and Tigrinya dictionaries', () => {
+  it('provides complete, non-empty dictionaries for all four languages', () => {
     const englishShape = getShape(translations.en)
 
     for (const locale of locales) {
@@ -37,8 +38,10 @@ describe('portfolio translations', () => {
     }
     assert.notEqual(translations.am.navigation.home, translations.en.navigation.home)
     assert.notEqual(translations.ti.navigation.home, translations.en.navigation.home)
+    assert.notEqual(translations.om.navigation.home, translations.en.navigation.home)
     assert.equal(translations.am.identity.name, 'ሰጠይ ብርሃነይ ሃፍቴ')
     assert.equal(translations.ti.identity.name, 'ሰጠይ ብርሃነይ ሃፍቴ')
+    assert.notEqual(translations.om.hero.lead, translations.en.hero.lead)
     for (const locale of locales) {
       assert.deepEqual(translations[locale].about.languages, expectedLanguages[locale])
     }
@@ -54,6 +57,14 @@ describe('portfolio translations', () => {
       assert.equal(translation.projects.items.length, projects.length)
       assert.deepEqual(Object.keys(translation.projects.categories).sort(), [...new Set(projects.map(({ category }) => category))].sort())
       assert.equal(translation.certifications.items.length, certifications.length)
+    }
+  })
+
+  it('provides complete localized copy for standalone pages and password recovery', () => {
+    const englishShape = getShape(pageTranslations.en)
+    for (const locale of locales) {
+      assert.deepEqual(getShape(pageTranslations[locale]), englishShape, `${locale} has the same page translation structure`)
+      assert.ok(getTextValues(pageTranslations[locale]).every((value) => typeof value === 'string' && value.trim()), `${locale} has no empty page translation entries`)
     }
   })
 })

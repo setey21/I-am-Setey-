@@ -13,6 +13,7 @@ import PublicPageShell from '../components/PublicPageShell'
 import { ErrorState, LoadingState } from '../components/ContentState'
 import { publicApi } from '../api/publicApi'
 import { canonicalCertificationUrl, linkedInShareUrl } from '../utils/certificationPage.js'
+import { useLanguage } from '../i18n/language'
 
 const CertificationPdfViewer = lazy(() => import('../components/CertificationPdfViewer'))
 
@@ -29,14 +30,14 @@ function formatDateOnly(value) {
   }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
-function MetadataList({ certification }) {
+function MetadataList({ certification, copy }) {
   const entries = [
-    ['Recipient', certification.recipient_name],
-    ['Issuing organization', certification.issuing_organization],
-    ['Issue date', certification.issue_date && formatDateOnly(certification.issue_date)],
-    ['Expiration date', certification.expiry_date && formatDateOnly(certification.expiry_date)],
-    ['Category', certification.category],
-    ['Credential ID', certification.credential_id],
+    [copy.recipient, certification.recipient_name],
+    [copy.issuer, certification.issuing_organization],
+    [copy.issueDate, certification.issue_date && formatDateOnly(certification.issue_date)],
+    [copy.expiryDate, certification.expiry_date && formatDateOnly(certification.expiry_date)],
+    [copy.category, certification.category],
+    [copy.credentialId, certification.credential_id],
   ].filter(([, value]) => value)
 
   return (
@@ -52,6 +53,8 @@ function MetadataList({ certification }) {
 }
 
 export default function CertificationDetail({ slug }) {
+  const { language, t } = useLanguage()
+  const copy = t.pages.certification
   const [status, setStatus] = useState('loading')
   const [certification, setCertification] = useState(null)
   const [imageUnavailable, setImageUnavailable] = useState(false)
@@ -59,7 +62,7 @@ export default function CertificationDetail({ slug }) {
 
   useEffect(() => {
     let cancelled = false
-    publicApi.certification(slug, document.documentElement.lang || 'en')
+    publicApi.certification(slug, language)
       .then((payload) => {
         if (cancelled) return
         const item = payload.item
@@ -87,16 +90,16 @@ export default function CertificationDetail({ slug }) {
         }
       })
     return () => { cancelled = true }
-  }, [slug])
+  }, [slug, language])
 
   if (status === 'loading') {
-    return <main className="public-page"><LoadingState label="Loading certification…" /></main>
+    return <main className="public-page"><LoadingState label={copy.loading} /></main>
   }
   if (status === 'not-found') {
-    return <main className="public-page"><ErrorState title="Certification not found" description="This certification is unpublished or its certificate document is unavailable." /></main>
+    return <main className="public-page"><ErrorState title={copy.notFound} description={copy.notFoundDescription} /></main>
   }
   if (status === 'error' || !certification) {
-    return <main className="public-page"><ErrorState title="Could not load certification" description="The published certification is unavailable." /></main>
+    return <main className="public-page"><ErrorState title={copy.loadError} description={copy.unavailableDescription} /></main>
   }
 
   const canonicalUrl = canonicalCertificationUrl(certification.slug, window.location.origin)
@@ -121,58 +124,58 @@ export default function CertificationDetail({ slug }) {
         field.remove()
         if (!copied) throw new Error('Clipboard copy was rejected.')
       }
-      setFeedback('Verification link copied.')
+      setFeedback(copy.copied)
     } catch {
-      setFeedback('Could not copy the link. Copy the page address from your browser.')
+      setFeedback(copy.copyFailed)
     }
   }
 
   return (
     <PublicPageShell
       className="certification-public-page"
-      eyebrow="Certification"
+      eyebrow={copy.eyebrow}
       title={certification.name}
-      description={certification.issuing_organization || 'Professional certification'}
+      description={certification.issuing_organization || copy.genericCertification}
     >
-      <nav className="certification-detail-nav" aria-label="Certification navigation">
-        <a className="detail-back" href="/#certifications"><ArrowLeft /> Back to certifications</a>
+      <nav className="certification-detail-nav" aria-label={copy.navigation}>
+        <a className="detail-back" href="/#certifications"><ArrowLeft /> {copy.back}</a>
         <div className="certification-header-badges">
           {certification.category && <span>{certification.category}</span>}
           <span className={certification.is_published ? 'is-published' : 'is-unpublished'}>
-            {certification.is_published ? 'Published' : 'Unpublished'}
+            {certification.is_published ? copy.published : copy.unpublished}
           </span>
         </div>
       </nav>
 
       <div className="certification-detail-grid">
-        <section className="card certification-document-card" aria-label="Certificate document">
+        <section className="card certification-document-card" aria-label={copy.document}>
           <header className="certification-card-heading">
             <div>
-              <p className="eyebrow">Certificate document</p>
-              <h2>{hasPdf ? 'PDF preview' : hasImage ? 'Certificate image' : 'Document unavailable'}</h2>
+              <p className="eyebrow">{copy.document}</p>
+              <h2>{hasPdf ? copy.preview : hasImage ? copy.image : copy.unavailable}</h2>
             </div>
-            {certification.credential_id && <span className="certification-credential-chip">ID · {certification.credential_id}</span>}
+            {certification.credential_id && <span className="certification-credential-chip">{copy.credentialId} · {certification.credential_id}</span>}
           </header>
           {hasPdf
-            ? <Suspense fallback={<div className="certificate-document-placeholder" role="status">Loading PDF viewer…</div>}>
-              <CertificationPdfViewer title={certification.name} url={pdfPreviewUrl} downloadUrl={downloadUrl} />
+            ? <Suspense fallback={<div className="certificate-document-placeholder" role="status">{copy.loading}</div>}>
+              <CertificationPdfViewer title={certification.name} url={pdfPreviewUrl} downloadUrl={downloadUrl} copy={copy.pdfViewer} />
             </Suspense>
             : hasImage
               ? <div className="certification-image-preview">
                 <img
                   src={certification.image_url}
-                  alt={certification.image_alt_text || `${certification.name} certificate`}
+                  alt={certification.image_alt_text || `${certification.name} · ${copy.document}`}
                   onError={() => setImageUnavailable(true)}
                 />
               </div>
               : <div className="certificate-document-placeholder" role="status">
                 <FileText />
-                <span>Certificate delivery is unavailable. An administrator may need to repair or re-upload the document.</span>
+                <span>{copy.deliveryUnavailable}</span>
               </div>}
           <div className="certification-share-actions">
             {(hasPdf || certification.image_url) && (
               <a className="button" href={downloadUrl}>
-                <Download /> Download Certificate
+                <Download /> {copy.download}
               </a>
             )}
             <a
@@ -181,10 +184,10 @@ export default function CertificationDetail({ slug }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Share2 /> Share on LinkedIn <ArrowUpRight />
+              <Share2 /> {copy.share} <ArrowUpRight />
             </a>
             <button type="button" className="button button-secondary" onClick={copyVerificationLink}>
-              <Copy /> Copy Verification Link
+              <Copy /> {copy.copy}
             </button>
           </div>
           {feedback && <p className="certification-feedback" role="status" aria-live="polite">{feedback}</p>}
@@ -194,31 +197,31 @@ export default function CertificationDetail({ slug }) {
           <section className="card certification-info-card">
             <div className="certification-card-heading">
               <div>
-                <p className="eyebrow">Credential</p>
-                <h2>Certification details</h2>
+                <p className="eyebrow">{copy.credential}</p>
+                <h2>{copy.details}</h2>
               </div>
             </div>
-            <MetadataList certification={certification} />
+            <MetadataList certification={certification} copy={copy} />
             {certification.credential_url && (
               <a className="certification-credential-link" href={certification.credential_url} target="_blank" rel="noopener noreferrer">
-                Verify with issuer <ExternalLink />
+                {copy.verify} <ExternalLink />
               </a>
             )}
           </section>
 
           <section className="card certification-qr-card">
             <div>
-              <p className="eyebrow">Shareable page</p>
-              <h2>Scan to view</h2>
-              <p>QR code opens this published certification page.</p>
+              <p className="eyebrow">{copy.shareable}</p>
+              <h2>{copy.scan}</h2>
+              <p>{copy.qrDescription}</p>
             </div>
             <QRCodeSVG
               value={canonicalUrl}
               size={132}
               level="M"
               bgColor="#FFFFFF"
-              fgColor="#081226"
-              title={`QR code for ${certification.name}`}
+              fgColor="#111111"
+              title={`${copy.qrCodeFor} ${certification.name}`}
               role="img"
             />
           </section>
@@ -228,8 +231,8 @@ export default function CertificationDetail({ slug }) {
       {certification.description && (
         <section className="certification-support-section">
           <div className="certification-section-heading">
-            <p className="eyebrow">About this credential</p>
-            <h2>Certification description</h2>
+            <p className="eyebrow">{copy.about}</p>
+            <h2>{copy.description}</h2>
           </div>
           <p className="certification-description-copy">{certification.description}</p>
         </section>
@@ -237,8 +240,8 @@ export default function CertificationDetail({ slug }) {
       {certification.learning_outcomes?.length > 0 && (
         <section className="certification-support-section">
           <div className="certification-section-heading">
-            <p className="eyebrow">Learning</p>
-            <h2>Learning outcomes</h2>
+            <p className="eyebrow">{copy.learning}</p>
+            <h2>{copy.outcomes}</h2>
           </div>
           <ul className="certification-outcome-list">{certification.learning_outcomes.map((item) => <li key={item}>{item}</li>)}</ul>
         </section>
@@ -246,8 +249,8 @@ export default function CertificationDetail({ slug }) {
       {certification.skills_gained?.length > 0 && (
         <section className="certification-support-section">
           <div className="certification-section-heading">
-            <p className="eyebrow">Skills</p>
-            <h2>Skills gained</h2>
+            <p className="eyebrow">{copy.skills}</p>
+            <h2>{copy.skillsGained}</h2>
           </div>
           <div className="certification-skill-list">{certification.skills_gained.map((item) => <span key={item}>{item}</span>)}</div>
         </section>
@@ -255,8 +258,8 @@ export default function CertificationDetail({ slug }) {
       {certification.related?.length > 0 && (
         <section className="certification-support-section">
           <div className="certification-section-heading">
-            <p className="eyebrow">More certificates</p>
-            <h2>Related certifications</h2>
+            <p className="eyebrow">{copy.more}</p>
+            <h2>{copy.related}</h2>
           </div>
           <div className="card-grid certification-grid">
             {certification.related.map((item) => (

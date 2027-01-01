@@ -50,7 +50,7 @@ export const publicApi = {
     return request(`/public/projects${query ? `?${query}` : ''}`, { cache: 'no-store' })
   },
   videos: () => request('/public/videos', { cache: 'no-store' }),
-  project: (slug) => request(`/public/projects/${encodeURIComponent(slug)}`, { cache: 'no-store' }),
+  project: (slug, language = 'en') => request(`/public/projects/${encodeURIComponent(slug)}?language=${encodeURIComponent(language)}`, { cache: 'no-store' }),
   education: (language = 'en') => request(`/public/education?language=${encodeURIComponent(language)}`),
   experience: (language = 'en') => request(`/public/experience?language=${encodeURIComponent(language)}`),
   certifications: (language = 'en') => request(`/public/certifications?language=${encodeURIComponent(language)}`),
@@ -68,7 +68,7 @@ export const publicApi = {
     const query = new URLSearchParams(params).toString()
     return request(`/public/blog${query ? `?${query}` : ''}`)
   },
-  article: (slug) => request(`/public/blog/${encodeURIComponent(slug)}`),
+  article: (slug, language = 'en') => request(`/public/blog/${encodeURIComponent(slug)}?language=${encodeURIComponent(language)}`),
   resume: (language = 'en') => request(`/public/resume?language=${encodeURIComponent(language)}`),
   resumes: () => request('/public/resumes'),
   resumeDownloadUrl: (id, preview = false) => {

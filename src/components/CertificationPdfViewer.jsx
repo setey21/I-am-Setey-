@@ -14,7 +14,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
-function PdfPage({ document, pageNumber, scale, title, onError }) {
+function PdfPage({ document, pageNumber, scale, title, onError, copy }) {
   const canvasRef = useRef(null)
   const renderKey = `${pageNumber}:${scale}`
   const [renderedKey, setRenderedKey] = useState('')
@@ -55,18 +55,18 @@ function PdfPage({ document, pageNumber, scale, title, onError }) {
 
   return (
     <div className="certification-pdf-page">
-      {rendering && <span className="certification-pdf-page-loading" role="status">Rendering certificate page…</span>}
+      {rendering && <span className="certification-pdf-page-loading" role="status">{copy.renderingPage}</span>}
       <canvas
         ref={canvasRef}
         style={{ width: `${scale * 100}%` }}
-        aria-label={`${title}, page ${pageNumber}`}
+        aria-label={`${title}, ${copy.page} ${pageNumber}`}
         role="img"
       />
     </div>
   )
 }
 
-export default function CertificationPdfViewer({ title, url, downloadUrl }) {
+export default function CertificationPdfViewer({ title, url, downloadUrl, copy }) {
   const viewerRef = useRef(null)
   const [loadState, setLoadState] = useState({ key: '', pdfDocument: null, error: false })
   const [pageErrorKey, setPageErrorKey] = useState('')
@@ -114,7 +114,7 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
         await viewerRef.current?.requestFullscreen()
       }
     } catch {
-      setActionMessage('Fullscreen is unavailable in this browser.')
+      setActionMessage(copy.fullscreenUnavailable)
     }
   }
 
@@ -122,13 +122,13 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
     if (!pdfDocument) return
     const printWindow = window.open('', '_blank')
     if (!printWindow) {
-      setActionMessage('Allow pop-ups to print this certificate.')
+      setActionMessage(copy.allowPopups)
       return
     }
     printWindow.opener = null
     try {
       const printDoc = printWindow.document
-      printDoc.title = `${title} certificate`
+      printDoc.title = `${title} ${copy.certificate}`
       const style = printDoc.createElement('style')
       style.textContent = '@page { size: landscape; margin: 0.35in; } body { margin: 0; } img { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; } img:last-child { break-after: auto; page-break-after: auto; }'
       printDoc.head.append(style)
@@ -142,7 +142,7 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
         if (!context) throw new Error('Print rendering is unavailable.')
         await page.render({ canvasContext: context, viewport }).promise
         const image = printDoc.createElement('img')
-        image.alt = `${title}, page ${index}`
+        image.alt = `${title}, ${copy.page} ${index}`
         image.src = canvas.toDataURL('image/png')
         printDoc.body.append(image)
       }
@@ -150,10 +150,10 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
       printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true })
       printWindow.focus()
       printWindow.print()
-      setActionMessage('Print dialog opened.')
+      setActionMessage(copy.printOpened)
     } catch {
       printWindow.close()
-      setActionMessage('The certificate could not be prepared for printing. Please retry.')
+      setActionMessage(copy.printFailed)
     }
   }
 
@@ -167,28 +167,28 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
   const handlePageError = useCallback(() => setPageErrorKey(loadKey), [loadKey])
 
   return (
-    <section className="certification-pdf-viewer" ref={viewerRef} aria-label={`${title} PDF viewer`}>
-      <div className="certification-pdf-toolbar" role="toolbar" aria-label="PDF viewer controls">
+    <section className="certification-pdf-viewer" ref={viewerRef} aria-label={`${title} ${copy.viewer}`}>
+      <div className="certification-pdf-toolbar" role="toolbar" aria-label={copy.toolbar}>
         <div className="certification-pdf-page-controls">
-          <button type="button" onClick={() => setPageNumber((current) => Math.max(1, current - 1))} disabled={!pdfDocument || pageNumber <= 1} aria-label="Previous PDF page"><ArrowLeft /></button>
+          <button type="button" onClick={() => setPageNumber((current) => Math.max(1, current - 1))} disabled={!pdfDocument || pageNumber <= 1} aria-label={copy.previousPage}><ArrowLeft /></button>
           <span aria-live="polite">{pdfDocument ? `${pageNumber} / ${pdfDocument.numPages}` : '— / —'}</span>
-          <button type="button" onClick={() => setPageNumber((current) => Math.min(pdfDocument?.numPages || 1, current + 1))} disabled={!pdfDocument || pageNumber >= pdfDocument.numPages} aria-label="Next PDF page"><ArrowRight /></button>
+          <button type="button" onClick={() => setPageNumber((current) => Math.min(pdfDocument?.numPages || 1, current + 1))} disabled={!pdfDocument || pageNumber >= pdfDocument.numPages} aria-label={copy.nextPage}><ArrowRight /></button>
         </div>
         <div className="certification-pdf-actions">
-          <button type="button" onClick={() => setScale((current) => Math.max(0.65, Number((current - 0.15).toFixed(2))))} disabled={!pdfDocument || scale <= 0.65} aria-label="Zoom out"><ZoomOut /></button>
+          <button type="button" onClick={() => setScale((current) => Math.max(0.65, Number((current - 0.15).toFixed(2))))} disabled={!pdfDocument || scale <= 0.65} aria-label={copy.zoomOut}><ZoomOut /></button>
           <span aria-live="polite">{Math.round(scale * 100)}%</span>
-          <button type="button" onClick={() => setScale((current) => Math.min(1.9, Number((current + 0.15).toFixed(2))))} disabled={!pdfDocument || scale >= 1.9} aria-label="Zoom in"><ZoomIn /></button>
-          <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit fullscreen' : 'View fullscreen'}><Maximize /></button>
-          <button type="button" onClick={printDocument} disabled={!pdfDocument} aria-label="Print certificate"><Printer /></button>
-          <a href={downloadUrl} aria-label="Download certificate PDF"><Download /></a>
+          <button type="button" onClick={() => setScale((current) => Math.min(1.9, Number((current + 0.15).toFixed(2))))} disabled={!pdfDocument || scale >= 1.9} aria-label={copy.zoomIn}><ZoomIn /></button>
+          <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? copy.exitFullscreen : copy.fullscreen}><Maximize /></button>
+          <button type="button" onClick={printDocument} disabled={!pdfDocument} aria-label={copy.print}><Printer /></button>
+          <a href={downloadUrl} aria-label={copy.download}><Download /></a>
         </div>
       </div>
       <div className="certification-pdf-canvas-wrap">
-        {!pdfDocument && !failed && <div className="certificate-document-placeholder" role="status"><span className="state-spinner" />Loading certificate PDF…</div>}
+        {!pdfDocument && !failed && <div className="certificate-document-placeholder" role="status"><span className="state-spinner" />{copy.loading}</div>}
         {failed && (
           <div className="certificate-document-placeholder" role="alert">
-            <span>Certificate PDF delivery is unavailable. It may be blocked by the storage provider.</span>
-            <button type="button" className="button button-secondary" onClick={retryDocument}><RefreshCw /> Retry preview</button>
+            <span>{copy.unavailable}</span>
+            <button type="button" className="button button-secondary" onClick={retryDocument}><RefreshCw /> {copy.retry}</button>
           </div>
         )}
         {pdfDocument && !failed && (
@@ -198,6 +198,7 @@ export default function CertificationPdfViewer({ title, url, downloadUrl }) {
             scale={scale}
             title={title}
             onError={handlePageError}
+            copy={copy}
           />
         )}
       </div>

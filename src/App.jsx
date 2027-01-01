@@ -8,7 +8,6 @@ import {
 import {
   certifications, experience, navItems, personalInfo, skills,
 } from './data/content'
-import { translations } from './data/translations'
 import { projects as realProjects } from './data/projects'
 import CertificateImage from './components/CertificateImage'
 import ServicesPage from './pages/ServicesPage'
@@ -21,12 +20,15 @@ import DynamicProjectPage from './pages/DynamicProjectPage'
 import CertificationDetail from './pages/CertificationDetail'
 import { publicApi } from './api/publicApi'
 import { publishedContentOrFallback } from './utils/publicContent'
+import { withPortfolioFallback } from './utils/profileLinks'
 import { formatYearRange } from './utils/dateRange'
 import { filterSkillGroups, groupPublishedSkills } from './utils/skillGroups'
 import ProjectMediaImage from './components/ProjectMediaImage'
 import ProjectPreviewDialog from './components/ProjectPreviewDialog'
 import { applyTheme, getInitialTheme, persistTheme } from './utils/theme'
 import { MOTION_DURATION, MOTION_EASING, motionTransition } from './utils/motionTokens'
+import { LanguageProvider, LanguageSelector } from './i18n/LanguageContext'
+import { useLanguage } from './i18n/language'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const AdminPasswordRecovery = lazy(() => import('./AdminPasswordRecovery'))
@@ -153,14 +155,7 @@ function NavigationLinks({ activeSection, scrollTo, reducedMotion, instance, t }
 function NavigationActions({ theme, onToggleTheme, language, setLanguage, cvDownloadUrl, reducedMotion, variants, t }) {
   return (
     <motion.div className="nav-actions" variants={variants}>
-      <label className="language-switch" aria-label={t.language.label}>
-        <select value={language} onChange={(event) => setLanguage(event.target.value)}>
-          <option value="en">{t.language.english}</option>
-          <option value="am">{t.language.amharic}</option>
-          <option value="ti">{t.language.tigrinya}</option>
-          <option value="om">{t.language.oromo}</option>
-        </select>
-      </label>
+      <LanguageSelector language={language} setLanguage={setLanguage} labels={t.language} />
       <motion.button
         className="icon-button"
         type="button"
@@ -196,14 +191,7 @@ function Portfolio() {
   const revealVariants = reducedMotion ? reducedRevealVariants : fadeUpVariants
   const listStaggerVariants = reducedMotion ? reducedStaggerVariants : staggerVariants
   const [theme, setTheme] = useState(getInitialTheme)
-  const [language, setLanguage] = useState(() => {
-    try {
-      const savedLanguage = localStorage.getItem('language')
-      return ['am', 'ti', 'om'].includes(savedLanguage) ? savedLanguage : 'en'
-    } catch {
-      return 'en'
-    }
-  })
+  const { language, setLanguage, t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [projectFilter, setProjectFilter] = useState('All')
@@ -227,7 +215,6 @@ function Portfolio() {
   const [formStatus, setFormStatus] = useState('')
   const [contactTrap, setContactTrap] = useState('')
   const [sendingContact, setSendingContact] = useState(false)
-  const t = translations[language] || translations.en
   const cvDownloadUrl = loadedPublicContent.resume
     ? liveResume?.public_url || ''
     : fallbackCvDownloadUrl
@@ -249,12 +236,6 @@ function Portfolio() {
   }, [])
 
   useEffect(() => {
-    try {
-      localStorage.setItem('language', language)
-    } catch {
-      // Keep the selected language usable when browser storage is unavailable.
-    }
-    document.documentElement.lang = language
     document.title = t.pageTitle
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', t.pageTitle)
@@ -410,6 +391,7 @@ function Portfolio() {
     liveSocialLinks,
     personalInfo.github.map((url) => ({ url, label: 'GitHub' })),
   ).filter((link) => link.url)
+  const profileLinks = withPortfolioFallback(socialLinks, personalInfo.portfolio, t.contact.labels.portfolio)
   const contactEmail = loadedPublicContent.profile
     ? liveProfile?.contact_email || ''
     : personalInfo.email
@@ -821,8 +803,7 @@ function Portfolio() {
             {contactEmail && <motion.a href={`mailto:${contactEmail}`} variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><Mail /></motion.span><div><small>{t.contact.labels.email}</small><strong>{contactEmail}</strong></div></motion.a>}
             {contactPhones.map((phone) => <motion.a href={`tel:${phone.replace(/\s/g, '')}`} key={phone} variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><Phone /></motion.span><div><small>{t.contact.labels.phone}</small><strong>{phone}</strong></div></motion.a>)}
               <motion.div className="contact-detail" variants={revealVariants}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><MapPin /></motion.span><div><small>{t.contact.labels.location}</small><strong>{t.identity.location}</strong></div></motion.div>
-            {socialLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><ExternalLink /></motion.span><div><small>{link.label || link.platform || t.contact.labels.github}</small><strong>{link.url?.replace(/^https?:\/\//, '')}</strong></div></motion.a>)}
-              <motion.a href={personalInfo.portfolio} target="_blank" rel="noreferrer" variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><ExternalLink /></motion.span><div><small>{t.contact.labels.portfolio}</small><strong>{personalInfo.portfolio.replace(/^https?:\/\//, '')}</strong></div></motion.a>
+            {profileLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} variants={revealVariants} whileHover={reducedMotion ? undefined : { x: 4 }} transition={{ duration: 0.25, ease: 'easeOut' }}><motion.span variants={reducedMotion ? reducedRevealVariants : iconVariants}><ExternalLink /></motion.span><div><small>{link.label || link.platform || t.contact.labels.github}</small><strong>{link.url?.replace(/^https?:\/\//, '')}</strong></div></motion.a>)}
             </motion.div>
             <motion.form className="contact-form" variants={revealVariants} onSubmit={submitContact} noValidate aria-busy={sendingContact}>
               <label className="contact-trap" aria-hidden="true">{t.accessibility.leaveFieldEmpty}<input tabIndex={-1} autoComplete="off" value={contactTrap} onChange={(event) => setContactTrap(event.target.value)} /></label>
@@ -850,7 +831,7 @@ function Portfolio() {
         <motion.div className="footer-main" variants={listStaggerVariants}>
           <motion.div variants={revealVariants}><motion.button className="brand footer-brand" type="button" whileHover={reducedMotion ? undefined : { y: -1 }} onClick={() => scrollTo('home')}>SBH<span>.</span></motion.button><p>{t.identity.title}<br />| {t.identity.roleLine}</p></motion.div>
           <motion.div variants={revealVariants}><h3>{t.footer.quickNavigation}</h3><div className="footer-links">{navItems.map(([, id]) => <motion.button type="button" key={id} whileHover={reducedMotion ? undefined : { x: 3 }} onClick={() => scrollTo(id)}>{t.navigation[id]}</motion.button>)}</div></motion.div>
-          <motion.div variants={revealVariants}><h3>{t.footer.profiles}</h3>{socialLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> {link.label || link.platform || t.contact.labels.github}</motion.a>)}<motion.a href={personalInfo.portfolio} target="_blank" rel="noreferrer" whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> {t.contact.labels.portfolio}</motion.a>{contactEmail && <motion.a href={`mailto:${contactEmail}`} whileHover={reducedMotion ? undefined : { x: 3 }}><Mail /> {t.contact.labels.email}</motion.a>}</motion.div>
+          <motion.div variants={revealVariants}><h3>{t.footer.profiles}</h3>{profileLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> {link.label || link.platform || t.contact.labels.github}</motion.a>)}{contactEmail && <motion.a href={`mailto:${contactEmail}`} whileHover={reducedMotion ? undefined : { x: 3 }}><Mail /> {t.contact.labels.email}</motion.a>}</motion.div>
         </motion.div>
         <motion.div className="footer-bottom" variants={revealVariants}><p>{t.footer.copyright.replace('{year}', copyrightYear)}</p></motion.div>
       </motion.footer>
@@ -872,7 +853,7 @@ function Portfolio() {
   )
 }
 
-export default function App() {
+function AppRoutes() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (path === '/admin' || path === '/admin/login') {
     return (
@@ -909,4 +890,42 @@ export default function App() {
   if (path === '/privacy') return <PrivacyPage />
   if (path === '/') return <Portfolio />
   return <NotFoundPage />
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <RouteLanguageControl />
+      <AppRoutes />
+    </LanguageProvider>
+  )
+}
+
+function RouteLanguageControl() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const { language, setLanguage, t } = useLanguage()
+  const [theme, setTheme] = useState(getInitialTheme)
+  if (path === '/' || path.startsWith('/admin')) return null
+
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(nextTheme)
+    persistTheme(nextTheme)
+    setTheme(nextTheme)
+  }
+
+  return (
+    <div className="public-route-language-control">
+      <LanguageSelector language={language} setLanguage={setLanguage} labels={t.language} />
+      <button
+        className="icon-button"
+        type="button"
+        aria-label={theme === 'dark' ? t.theme.switchToLight : t.theme.switchToDark}
+        aria-pressed={theme === 'dark'}
+        onClick={toggleTheme}
+      >
+        {theme === 'dark' ? <Sun /> : <Moon />}
+      </button>
+    </div>
+  )
 }

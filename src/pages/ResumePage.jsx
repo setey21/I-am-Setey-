@@ -3,8 +3,11 @@ import { Download, FileText } from 'lucide-react'
 import PublicPageShell from '../components/PublicPageShell'
 import { ErrorState, LoadingState } from '../components/ContentState'
 import { publicApi } from '../api/publicApi'
+import { useLanguage } from '../i18n/language'
 
 export default function ResumePage() {
+  const { t } = useLanguage()
+  const copy = t.pages.resume
   const [status, setStatus] = useState('loading')
   const [resumes, setResumes] = useState([])
 
@@ -23,10 +26,10 @@ export default function ResumePage() {
   }, [])
 
   return (
-    <PublicPageShell eyebrow="Resume" title="Curriculum Vitae" description="Choose a published CV tailored to your role or department.">
-      {status === 'loading' && <LoadingState label="Checking published CV documents..." />}
-      {status === 'error' && <ErrorState description="The published CV API is unavailable." />}
-      {status === 'empty' && <p className="public-empty-state">No CV documents are currently published.</p>}
+    <PublicPageShell eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+      {status === 'loading' && <LoadingState label={copy.loading} />}
+      {status === 'error' && <ErrorState description={copy.error} />}
+      {status === 'empty' && <p className="public-empty-state">{copy.empty}</p>}
       {status === 'ready' && (
         <div className="resume-grid">
           {resumes.map((resume) => (
@@ -34,9 +37,9 @@ export default function ResumePage() {
               <FileText />
               <div>
                 <strong>{resume.title}</strong>
-                <p>{[resume.position, resume.department].filter(Boolean).join(' · ') || 'Professional CV'}</p>
+                <p>{[resume.position, resume.department].filter(Boolean).join(' · ') || copy.professional}</p>
                 {resume.description && <p className="resume-description">{resume.description}</p>}
-                {resume.version && <p>Version {resume.version}</p>}
+                {resume.version && <p>{copy.version} {resume.version}</p>}
               </div>
               <div className="resume-actions">
                 <a
@@ -45,14 +48,14 @@ export default function ResumePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <FileText /> Preview
+                  <FileText /> {copy.preview}
                 </a>
                 <a
                   className="button button-secondary"
                   href={publicApi.resumeDownloadUrl(resume.id, true)}
                   download
                 >
-                  <Download /> Download CV
+                  <Download /> {copy.download}
                 </a>
               </div>
             </article>

@@ -4,6 +4,7 @@ import { publicApi } from '../api/publicApi'
 import { ErrorState, LoadingState } from '../components/ContentState'
 import ProjectCoverImage from '../components/ProjectCoverImage'
 import ProjectMediaImage from '../components/ProjectMediaImage'
+import { useLanguage } from '../i18n/language'
 import {
   cloudinaryResponsiveUrl,
   featuredProjectScreenshot,
@@ -32,6 +33,8 @@ function formatDateOnly(value) {
 }
 
 export default function DynamicProjectPage({ slug }) {
+  const { language, t } = useLanguage()
+  const copy = t.pages.project
   const [status, setStatus] = useState('loading')
   const [project, setProject] = useState(null)
   const [lightboxIndex, setLightboxIndex] = useState(null)
@@ -43,14 +46,13 @@ export default function DynamicProjectPage({ slug }) {
 
   useEffect(() => {
     let cancelled = false
-    publicApi.project(slug)
+    publicApi.project(slug, language)
       .then((payload) => {
         if (cancelled) return
         const item = payload.project || payload.item
         setProject(item || null)
         setStatus(item ? 'ready' : 'not-found')
         if (item) {
-          const language = document.documentElement.lang || 'en'
           const title = textValue(item.seo_title, language) || textValue(item.title, language)
           document.title = `${title} | SBH Portfolio`
           const description = textValue(item.seo_description, language)
@@ -66,7 +68,7 @@ export default function DynamicProjectPage({ slug }) {
         if (!cancelled) setStatus(error.message === 'Project not found.' ? 'not-found' : 'error')
       })
     return () => { cancelled = true }
-  }, [slug])
+  }, [slug, language])
 
   useEffect(() => {
     if (!isLightboxOpen) return undefined
@@ -105,15 +107,14 @@ export default function DynamicProjectPage({ slug }) {
     }
   }, [gallery.length, isLightboxOpen])
 
-  if (status === 'loading') return <main className="public-page"><LoadingState label="Loading project..." /></main>
-  if (status === 'not-found') return <main className="public-page"><ErrorState title="Project not found" description="This project is not published." /></main>
-  if (status === 'error' || !project) return <main className="public-page"><ErrorState title="Could not load project" description="The published project is unavailable." /></main>
+  if (status === 'loading') return <main className="public-page"><LoadingState label={copy.loading} /></main>
+  if (status === 'not-found') return <main className="public-page"><ErrorState title={copy.notFound} description={copy.notPublished} /></main>
+  if (status === 'error' || !project) return <main className="public-page"><ErrorState title={copy.loadError} description={copy.unavailable} /></main>
 
-  const language = document.documentElement.lang || 'en'
   const title = textValue(project.title, language)
   const category = project.categories?.[0]?.name
     ? textValue(project.categories[0].name, language)
-    : 'Project'
+    : copy.project
   const description = textValue(project.short_description, language) || textValue(project.full_description, language)
   const fullDescription = textValue(project.full_description, language)
   const overview = textValue(project.overview, language)
@@ -143,21 +144,21 @@ export default function DynamicProjectPage({ slug }) {
 
   return (
     <main className="project-detail-page" id="main">
-      <nav className="detail-nav" aria-label="Project navigation">
-        <a className="detail-back" href="/#projects"><ArrowLeft /> Back to projects</a>
-        <span>{category} / Project details</span>
+      <nav className="detail-nav" aria-label={copy.navigation}>
+        <a className="detail-back" href="/#projects"><ArrowLeft /> {copy.back}</a>
+        <span>{category} / {copy.details}</span>
       </nav>
       <section className="project-detail-hero">
         <div className="detail-hero-copy">
-          <p className="eyebrow">{project.is_featured ? 'Featured project' : category}</p>
+          <p className="eyebrow">{project.is_featured ? copy.featured : category}</p>
           <h1>{title}</h1>
           <p>{description}</p>
           {(project.start_date || project.end_date) && (
             <p className="detail-timeline">{formatDateOnly(project.start_date)}{project.start_date && project.end_date ? ' – ' : ''}{formatDateOnly(project.end_date)}</p>
           )}
           <div className="detail-actions">
-            {project.live_url && <a className="button" href={project.live_url} target="_blank" rel="noreferrer">Open live project <ArrowUpRight /></a>}
-            {project.source_code_url && <a className="button button-secondary" href={project.source_code_url} target="_blank" rel="noreferrer"><ExternalLink /> GitHub repository</a>}
+            {project.live_url && <a className="button" href={project.live_url} target="_blank" rel="noreferrer">{copy.openLive} <ArrowUpRight /></a>}
+            {project.source_code_url && <a className="button button-secondary" href={project.source_code_url} target="_blank" rel="noreferrer"><ExternalLink /> {copy.repository}</a>}
           </div>
         </div>
         <div className="project-cover-frame">
@@ -171,34 +172,34 @@ export default function DynamicProjectPage({ slug }) {
         </div>
       </section>
 
-      {(overview || fullDescription) && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Overview</p><h2>Project overview</h2></div><p className="detail-copy">{overview || fullDescription}</p></section>}
-      {problem && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Problem</p><h2>Problem statement</h2></div><p className="detail-copy">{problem}</p></section>}
-      {solution && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Solution</p><h2>Proposed solution</h2></div><p className="detail-copy">{solution}</p></section>}
-      {project.main_features?.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Features</p><h2>Key features</h2></div><ul className="detail-feature-list">{project.main_features.map((item) => <li key={item}>{typeof item === 'string' ? item : textValue(item, language)}</li>)}</ul></section>}
-      {technologies.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Technology</p><h2>Technology stack</h2></div><div className="tag-list">{technologies.map((item) => <span key={item}>{item}</span>)}</div></section>}
+      {(overview || fullDescription) && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.overview}</p><h2>{copy.overviewTitle}</h2></div><p className="detail-copy">{overview || fullDescription}</p></section>}
+      {problem && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.problem}</p><h2>{copy.problemTitle}</h2></div><p className="detail-copy">{problem}</p></section>}
+      {solution && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.solution}</p><h2>{copy.solutionTitle}</h2></div><p className="detail-copy">{solution}</p></section>}
+      {project.main_features?.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.features}</p><h2>{copy.featuresTitle}</h2></div><ul className="detail-feature-list">{project.main_features.map((item) => <li key={item}>{typeof item === 'string' ? item : textValue(item, language)}</li>)}</ul></section>}
+      {technologies.length > 0 && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.technology}</p><h2>{copy.technologyTitle}</h2></div><div className="tag-list">{technologies.map((item) => <span key={item}>{item}</span>)}</div></section>}
       {(frontendArchitecture || backendArchitecture || databaseInformation) && (
         <section className="detail-section">
-          <div className="detail-section-heading"><p className="eyebrow">Architecture</p><h2>Implementation details</h2></div>
+          <div className="detail-section-heading"><p className="eyebrow">{copy.architecture}</p><h2>{copy.implementation}</h2></div>
           <div className="detail-architecture-grid">
-            {frontendArchitecture && <article className="card"><h3>Frontend</h3><p>{frontendArchitecture}</p></article>}
-            {backendArchitecture && <article className="card"><h3>Backend</h3><p>{backendArchitecture}</p></article>}
-            {databaseInformation && <article className="card"><h3>Database</h3><p>{databaseInformation}</p></article>}
+            {frontendArchitecture && <article className="card"><h3>{copy.frontend}</h3><p>{frontendArchitecture}</p></article>}
+            {backendArchitecture && <article className="card"><h3>{copy.backend}</h3><p>{backendArchitecture}</p></article>}
+            {databaseInformation && <article className="card"><h3>{copy.database}</h3><p>{databaseInformation}</p></article>}
           </div>
         </section>
       )}
-      {role && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Contribution</p><h2>My role</h2></div><p className="detail-copy">{role}</p></section>}
-      {challenges && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">Challenges</p><h2>Challenges and solutions</h2></div><p className="detail-copy">{challenges}</p></section>}
+      {role && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.contribution}</p><h2>{copy.role}</h2></div><p className="detail-copy">{role}</p></section>}
+      {challenges && <section className="detail-section"><div className="detail-section-heading"><p className="eyebrow">{copy.challenges}</p><h2>{copy.challengesTitle}</h2></div><p className="detail-copy">{challenges}</p></section>}
       {gallery.length > 0 && (
         <section className="detail-section">
-          <div className="detail-section-heading"><p className="eyebrow">Gallery</p><h2>Project screenshots</h2></div>
+          <div className="detail-section-heading"><p className="eyebrow">{copy.gallery}</p><h2>{copy.screenshots}</h2></div>
           <div className="project-gallery">
             {gallery.map((item, index) => (
-              <button type="button" className="project-gallery-button" key={item.id || item.media_id} onClick={(event) => { lightboxTriggerRef.current = event.currentTarget; setLightboxIndex(index) }} aria-label={`Open ${textValue(item.caption, language) || `${title} screenshot`} full size`}>
+              <button type="button" className="project-gallery-button" key={item.id || item.media_id} onClick={(event) => { lightboxTriggerRef.current = event.currentTarget; setLightboxIndex(index) }} aria-label={copy.openScreenshot.replace('{title}', textValue(item.caption, language) || title)}>
                 <ProjectMediaImage
                   className="project-gallery-image"
                   src={cloudinaryResponsiveUrl(item.public_url, 900)}
                   alt={textValue(item.caption, language) || `${title} project image`}
-                  fallbackLabel="Screenshot unavailable"
+                  fallbackLabel={copy.screenshotUnavailable}
                 />
                 {(textValue(item.title, language) || textValue(item.caption, language)) && (
                   <div className="project-gallery-caption">
@@ -214,23 +215,23 @@ export default function DynamicProjectPage({ slug }) {
       )}
 
       {lightboxIndex !== null && (
-        <div ref={lightboxRef} className="project-lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" onClick={(event) => { if (event.target === event.currentTarget) setLightboxIndex(null) }}>
-          <button type="button" className="project-lightbox-close" aria-label="Close" onClick={() => setLightboxIndex(null)}><X /></button>
-          <button type="button" className="project-lightbox-prev" aria-label="Previous screenshot" disabled={lightboxIndex === 0} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.max(0, index - 1)) }}>←</button>
+        <div ref={lightboxRef} className="project-lightbox" role="dialog" aria-modal="true" aria-label={copy.viewer} onClick={(event) => { if (event.target === event.currentTarget) setLightboxIndex(null) }}>
+          <button type="button" className="project-lightbox-close" aria-label={copy.close} onClick={() => setLightboxIndex(null)}><X /></button>
+          <button type="button" className="project-lightbox-prev" aria-label={copy.previous} disabled={lightboxIndex === 0} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.max(0, index - 1)) }}>←</button>
           <div className="project-lightbox-stage" onTouchStart={handleLightboxTouchStart} onTouchEnd={handleLightboxTouchEnd} onClick={(event) => event.stopPropagation()}>
             <ProjectMediaImage
               className="project-lightbox-image"
               src={cloudinaryResponsiveUrl(gallery[lightboxIndex]?.public_url, 1800)}
               alt={textValue(gallery[lightboxIndex]?.caption, language) || `${title} project screenshot`}
-              fallbackLabel="Screenshot unavailable"
+              fallbackLabel={copy.screenshotUnavailable}
               loading="eager"
             />
           </div>
-          <button type="button" className="project-lightbox-next" aria-label="Next screenshot" disabled={lightboxIndex === gallery.length - 1} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.min(gallery.length - 1, index + 1)) }}>→</button>
+          <button type="button" className="project-lightbox-next" aria-label={copy.next} disabled={lightboxIndex === gallery.length - 1} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.min(gallery.length - 1, index + 1)) }}>→</button>
           <p className="project-lightbox-count" aria-live="polite">{lightboxIndex + 1} of {gallery.length}</p>
         </div>
       )}
-      <footer className="detail-footer"><a href="/#projects"><ArrowLeft /> Back to portfolio</a><span>© {COPYRIGHT_YEAR} Setey Brhaney Haftie</span></footer>
+      <footer className="detail-footer"><a href="/#projects"><ArrowLeft /> {copy.backPortfolio}</a><span>© {COPYRIGHT_YEAR} Setey Brhaney Haftie</span></footer>
     </main>
   )
 }

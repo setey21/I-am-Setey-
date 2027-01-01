@@ -49,7 +49,7 @@ test('persists and applies one normalized theme preference', () => {
   assert.equal(applyTheme('dark', root), 'dark')
   assert.equal(root.dataset.theme, 'dark')
   assert.equal(classes.has('dark'), true)
-  assert.equal(meta.value, '#101E30')
+  assert.equal(meta.value, '#0A0A0A')
   assert.equal(applyTheme('light', root), 'light')
   assert.equal(root.dataset.theme, 'light')
   assert.equal(classes.has('dark'), false)

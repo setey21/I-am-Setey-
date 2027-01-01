@@ -1,12 +1,15 @@
 import { ArrowLeft } from 'lucide-react'
+import { useLanguage } from '../i18n/language'
 
 export default function NotFoundPage() {
+  const { t } = useLanguage()
+  const copy = t.pages.notFound
   return (
     <main className="not-found-page" id="main">
-      <p className="eyebrow">404 / Page not found</p>
-      <h1>The page you requested does not exist.</h1>
-      <p>Return to the portfolio to continue exploring Setey Brhaney Haftie’s work.</p>
-      <a className="button" href="/"><ArrowLeft /> Back to portfolio</a>
+      <p className="eyebrow">{copy.eyebrow}</p>
+      <h1>{copy.title}</h1>
+      <p>{copy.description}</p>
+      <a className="button" href="/"><ArrowLeft /> {copy.back}</a>
     </main>
   )
 }

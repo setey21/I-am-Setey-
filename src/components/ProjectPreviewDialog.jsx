@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, X } from 'lucide-rea
 import { publicApi } from '../api/publicApi'
 import ProjectMediaImage from './ProjectMediaImage'
 import { useToast } from './useToast'
+import { useLanguage } from '../i18n/language'
 import {
   cloudinaryResponsiveUrl,
   featuredProjectScreenshot,
@@ -44,6 +45,8 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
   )
   const [galleryIndex, setGalleryIndex] = useState(0)
   const { showToast } = useToast()
+  const { t } = useLanguage()
+  const copy = t.pages.preview
 
   const gallery = useMemo(() => publishedProjectScreenshots(details?.media), [details?.media])
   const title = textValue(details?.title, language) || textValue(project.title, language)
@@ -57,9 +60,9 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
   const cover = details?.cover_url || project.coverImage || featuredProjectScreenshot(details?.media)?.public_url
   const problem = textValue(details?.problem_statement, language) || textValue(details?.challenge, language)
   const architecture = [
-    ['Frontend', textValue(details?.frontend_architecture, language)],
-    ['Backend', textValue(details?.backend_architecture, language)],
-    ['Database', textValue(details?.database_information, language)],
+    [t.pages.project.frontend, textValue(details?.frontend_architecture, language)],
+    [t.pages.project.backend, textValue(details?.backend_architecture, language)],
+    [t.pages.project.database, textValue(details?.database_information, language)],
   ].filter(([, value]) => value)
 
   useEffect(() => {
@@ -83,7 +86,7 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
     if (!project.slug) return undefined
 
     let cancelled = false
-    publicApi.project(project.slug)
+    publicApi.project(project.slug, language)
       .then((payload) => {
         if (cancelled) return
         const item = payload.project || payload.item
@@ -98,7 +101,7 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
         if (!cancelled) setDetailStatus('unavailable')
       })
     return () => { cancelled = true }
-  }, [project.slug])
+  }, [project.slug, language])
 
   const close = () => {
     if (dialogRef.current?.open) dialogRef.current.close()
@@ -147,7 +150,7 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
             <p className="eyebrow">{category}</p>
             <h2 id="project-preview-title">{title}</h2>
           </div>
-          <button type="button" className="project-preview-close" data-dialog-initial-focus onClick={close} aria-label="Close project preview">
+          <button type="button" className="project-preview-close" data-dialog-initial-focus onClick={close} aria-label={copy.close}>
             <X aria-hidden="true" />
           </button>
         </header>
@@ -162,15 +165,15 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
               >
                 <ProjectMediaImage
                   src={cloudinaryResponsiveUrl(currentImage?.public_url || cover, 1200)}
-                  alt={textValue(currentImage?.caption, language) || `${title} project preview`}
-                  fallbackLabel="Project image unavailable"
+                  alt={textValue(currentImage?.caption, language) || `${title} ${copy.projectPreview}`}
+                  fallbackLabel={copy.imageUnavailable}
                 />
                 {gallery.length > 1 && (
                   <>
-                    <button type="button" className="project-preview-gallery-button previous" aria-label="Previous project image" onClick={() => changeGallery(-1)}>
+                    <button type="button" className="project-preview-gallery-button previous" aria-label={copy.previousImage} onClick={() => changeGallery(-1)}>
                       <ArrowLeft aria-hidden="true" />
                     </button>
-                    <button type="button" className="project-preview-gallery-button next" aria-label="Next project image" onClick={() => changeGallery(1)}>
+                    <button type="button" className="project-preview-gallery-button next" aria-label={copy.nextImage} onClick={() => changeGallery(1)}>
                       <ArrowRight aria-hidden="true" />
                     </button>
                     <p className="project-preview-gallery-count" aria-live="polite">{currentGalleryIndex + 1} of {gallery.length}</p>
@@ -178,13 +181,13 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
                 )}
               </div>
               {gallery.length > 1 && (
-                <div className="project-preview-thumbnails" aria-label="Project screenshots">
+                <div className="project-preview-thumbnails" aria-label={copy.screenshots}>
                   {gallery.map((image, index) => (
                     <button
                       type="button"
                       key={image.id || image.media_id || image.public_url}
                       className={index === currentGalleryIndex ? 'active' : ''}
-                      aria-label={`Show project image ${index + 1}`}
+                      aria-label={copy.showImage.replace('{number}', index + 1)}
                       aria-pressed={index === currentGalleryIndex}
                       onClick={() => setGalleryIndex(index)}
                     >
@@ -202,54 +205,54 @@ export default function ProjectPreviewDialog({ project, language = 'en', onClose
           )}
 
           <div className="project-preview-details">
-            {detailStatus === 'loading' && <p className="project-preview-status" role="status">Loading the full project details…</p>}
+            {detailStatus === 'loading' && <p className="project-preview-status" role="status">{copy.loadingDetails}</p>}
             {detailStatus === 'unavailable' && project.slug && (
-              <p className="project-preview-status" role="status">The full case study could not be loaded. The available project summary is shown below.</p>
+              <p className="project-preview-status" role="status">{copy.detailsUnavailable}</p>
             )}
-            <ProjectSection label="Overview" title="Project overview">
+            <ProjectSection label={copy.overview} title={copy.overviewTitle}>
               <p>{description}</p>
             </ProjectSection>
-            {problem && <ProjectSection label="Challenge" title="Problem statement"><p>{problem}</p></ProjectSection>}
+            {problem && <ProjectSection label={copy.challenge} title={copy.problemTitle}><p>{problem}</p></ProjectSection>}
             {textValue(details?.solution, language) && (
-              <ProjectSection label="Approach" title="Solution"><p>{textValue(details.solution, language)}</p></ProjectSection>
+              <ProjectSection label={copy.approach} title={copy.solution}><p>{textValue(details.solution, language)}</p></ProjectSection>
             )}
             {features.length > 0 && (
-              <ProjectSection label="Capabilities" title="Key features">
+              <ProjectSection label={copy.capabilities} title={copy.features}>
                 <ul>{features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
               </ProjectSection>
             )}
             {architecture.length > 0 && (
-              <ProjectSection label="Implementation" title="Architecture">
+              <ProjectSection label={copy.implementation} title={copy.architecture}>
                 <div className="project-preview-architecture">
                   {architecture.map(([label, value]) => <article key={label}><h4>{label}</h4><p>{value}</p></article>)}
                 </div>
               </ProjectSection>
             )}
             {textValue(details?.role_contributions, language) && (
-              <ProjectSection label="Contribution" title="My role">
+              <ProjectSection label={copy.contribution} title={copy.role}>
                 <p>{textValue(details.role_contributions, language)}</p>
               </ProjectSection>
             )}
             {stack.length > 0 && (
-              <ProjectSection label="Technology" title="Technology stack">
+              <ProjectSection label={copy.technology} title={copy.stack}>
                 <div className="tag-list">{stack.map((item) => <span key={item}>{item}</span>)}</div>
               </ProjectSection>
             )}
             <div className="project-preview-actions">
-              {project.details && <a className="project-action primary" href={project.details}>Full project page <ArrowUpRight aria-hidden="true" /></a>}
-              {project.live && <a className="project-action" href={project.live} target="_blank" rel="noopener noreferrer">Live Demo <ExternalLink aria-hidden="true" /></a>}
-              {project.github && <a className="project-action" href={project.github} target="_blank" rel="noopener noreferrer">Source code <ExternalLink aria-hidden="true" /></a>}
+              {project.details && <a className="project-action primary" href={project.details}>{copy.fullPage} <ArrowUpRight aria-hidden="true" /></a>}
+              {project.live && <a className="project-action" href={project.live} target="_blank" rel="noopener noreferrer">{copy.liveDemo} <ExternalLink aria-hidden="true" /></a>}
+              {project.github && <a className="project-action" href={project.github} target="_blank" rel="noopener noreferrer">{copy.source} <ExternalLink aria-hidden="true" /></a>}
               <button type="button" className="project-action" onClick={async () => {
                 if (!navigator.share) {
-                  showToast('Sharing is not available in this browser.', 'info')
+                  showToast(copy.shareUnavailable, 'info')
                   return
                 }
                 try {
                   await navigator.share({ title, text: description, url: window.location.origin + (project.details || '/#projects') })
                 } catch (error) {
-                  if (error?.name !== 'AbortError') showToast('The project could not be shared. Please try again.', 'error')
+                  if (error?.name !== 'AbortError') showToast(copy.shareFailed, 'error')
                 }
-              }}>Share project <ExternalLink aria-hidden="true" /></button>
+              }}>{copy.share} <ExternalLink aria-hidden="true" /></button>
             </div>
           </div>
         </div>
