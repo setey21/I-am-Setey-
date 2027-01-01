@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRight, ArrowUp, Award, BriefcaseBusiness, Check, ChevronRight, Code2,
-  Download, ExternalLink, GraduationCap, Mail, MapPin, Menu, Moon, Phone, Quote,
+  Download, ExternalLink, Eye, GraduationCap, Mail, MapPin, Menu, Moon, Phone, Quote,
   Sun, X,
 } from 'lucide-react'
 import {
@@ -24,6 +24,9 @@ import { publishedContentOrFallback } from './utils/publicContent'
 import { formatYearRange } from './utils/dateRange'
 import { filterSkillGroups, groupPublishedSkills } from './utils/skillGroups'
 import ProjectMediaImage from './components/ProjectMediaImage'
+import ProjectPreviewDialog from './components/ProjectPreviewDialog'
+import { applyTheme, getInitialTheme, persistTheme } from './utils/theme'
+import { MOTION_DURATION, MOTION_EASING, motionTransition } from './utils/motionTokens'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const AdminPasswordRecovery = lazy(() => import('./AdminPasswordRecovery'))
@@ -85,9 +88,9 @@ const projectCardVariants = {
   visible: (index) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: 'easeOut', delay: index * 0.12 },
+    transition: { ...motionTransition(false, 'ambient'), delay: index * 0.12 },
   }),
-  exit: { opacity: 0, y: 8, transition: { duration: 0.2, ease: 'easeIn' } },
+  exit: { opacity: 0, y: 8, transition: motionTransition(false, 'exit', 'exit') },
 }
 const projectIllustrations = {
   'Web Development': '/images/illustrations/project-web.svg',
@@ -147,7 +150,7 @@ function NavigationLinks({ activeSection, scrollTo, reducedMotion, instance, t }
   )
 }
 
-function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadUrl, reducedMotion, variants, t }) {
+function NavigationActions({ theme, onToggleTheme, language, setLanguage, cvDownloadUrl, reducedMotion, variants, t }) {
   return (
     <motion.div className="nav-actions" variants={variants}>
       <label className="language-switch" aria-label={t.language.label}>
@@ -162,10 +165,11 @@ function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadU
         className="icon-button"
         type="button"
         aria-label={theme === 'dark' ? t.theme.switchToLight : t.theme.switchToDark}
+        aria-pressed={theme === 'dark'}
         whileHover={reducedMotion ? undefined : { scale: 1.04 }}
         whileTap={reducedMotion ? undefined : { scale: 0.96 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        onClick={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')}
+        onClick={onToggleTheme}
       >
         {theme === 'dark' ? <Sun /> : <Moon />}
       </motion.button>
@@ -191,21 +195,20 @@ function Portfolio() {
   const reducedMotion = reducedMotionPreference === true
   const revealVariants = reducedMotion ? reducedRevealVariants : fadeUpVariants
   const listStaggerVariants = reducedMotion ? reducedStaggerVariants : staggerVariants
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem('theme')
-    const savedPreferenceVersion = localStorage.getItem('theme-preference-version')
-    return savedTheme === 'dark' || (savedTheme === 'light' && savedPreferenceVersion === '2')
-      ? savedTheme
-      : 'dark'
-  })
+  const [theme, setTheme] = useState(getInitialTheme)
   const [language, setLanguage] = useState(() => {
-    const savedLanguage = localStorage.getItem('language')
-    return ['am', 'ti', 'om'].includes(savedLanguage) ? savedLanguage : 'en'
+    try {
+      const savedLanguage = localStorage.getItem('language')
+      return ['am', 'ti', 'om'].includes(savedLanguage) ? savedLanguage : 'en'
+    } catch {
+      return 'en'
+    }
   })
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [projectFilter, setProjectFilter] = useState('All')
   const [projectSearch, setProjectSearch] = useState('')
+  const [projectPreview, setProjectPreview] = useState(null)
   const [skillSearch, setSkillSearch] = useState('')
   const [liveProfile, setLiveProfile] = useState(null)
   const [liveSkills, setLiveSkills] = useState([])
@@ -229,6 +232,13 @@ function Portfolio() {
     ? liveResume?.public_url || ''
     : fallbackCvDownloadUrl
 
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(nextTheme)
+    persistTheme(nextTheme)
+    setTheme(nextTheme)
+  }
+
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return undefined
     const channel = new BroadcastChannel('sbh-portfolio-content')
@@ -239,14 +249,11 @@ function Portfolio() {
   }, [])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem('theme', theme)
-    localStorage.setItem('theme-preference-version', '2')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101E30' : '#FFFFFF')
-  }, [theme])
-
-  useEffect(() => {
-    localStorage.setItem('language', language)
+    try {
+      localStorage.setItem('language', language)
+    } catch {
+      // Keep the selected language usable when browser storage is unavailable.
+    }
     document.documentElement.lang = language
     document.title = t.pageTitle
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription)
@@ -347,6 +354,7 @@ function Portfolio() {
       live: project.live_url,
       featured: project.is_featured,
       details: `/projects/${encodeURIComponent(project.slug)}`,
+      record: project,
     }
   })
   const projectSource = publishedContentOrFallback(
@@ -413,7 +421,10 @@ function Portfolio() {
     : t.about.paragraphs.map((paragraph) => paragraph.replace('{graduation}', t.education.graduation))
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASING.standard }}
+    >
       <div className="app-shell">
         <a className="skip-link" href="#main">{t.accessibility.skipToContent}</a>
         <motion.nav
@@ -460,7 +471,7 @@ function Portfolio() {
             <NavigationLinks activeSection={activeSection} scrollTo={scrollTo} reducedMotion={reducedMotion} instance="desktop" t={t} />
             <NavigationActions
               theme={theme}
-              setTheme={setTheme}
+              onToggleTheme={toggleTheme}
               language={language}
               setLanguage={setLanguage}
               cvDownloadUrl={cvDownloadUrl}
@@ -483,7 +494,7 @@ function Portfolio() {
                   <NavigationLinks activeSection={activeSection} scrollTo={scrollTo} reducedMotion={reducedMotion} instance="mobile" t={t} />
                   <NavigationActions
                     theme={theme}
-                    setTheme={setTheme}
+                    onToggleTheme={toggleTheme}
                     language={language}
                     setLanguage={setLanguage}
                     cvDownloadUrl={cvDownloadUrl}
@@ -659,6 +670,14 @@ function Portfolio() {
                     <p className="project-stack-label">{t.projects.relatedSkills}</p>
                     <div className="tag-list" aria-label={`${t.projects.relatedSkills}: ${project.title}`}>{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
                     <div className="project-actions">
+                      <button
+                        className="project-action"
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={() => setProjectPreview(project)}
+                      >
+                        Quick preview <Eye aria-hidden="true" />
+                      </button>
                       {project.details && <a className="project-action primary" href={project.details}>View Project Details <ArrowRight /></a>}
                       {project.live && <a className="project-action" href={project.live} target="_blank" rel="noreferrer">Live Demo <ExternalLink /></a>}
                       {project.github && <a className="project-action" href={project.github} target="_blank" rel="noreferrer"><ExternalLink /> GitHub</a>}
@@ -841,6 +860,13 @@ function Portfolio() {
           <motion.button className="back-to-top" type="button" aria-label={t.accessibility.backToTop} initial={reducedMotion ? false : { opacity: 0, scale: 0.85, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0, scale: 0.85, y: 8 }} whileHover={reducedMotion ? undefined : { y: -3 }} whileTap={reducedMotion ? undefined : { scale: 0.94 }} transition={{ duration: 0.25, ease: 'easeOut' }} onClick={() => scrollTo('home')}><ArrowUp /></motion.button>
         )}
       </AnimatePresence>
+      {projectPreview && (
+        <ProjectPreviewDialog
+          project={projectPreview}
+          language={language}
+          onClose={() => setProjectPreview(null)}
+        />
+      )}
       </div>
     </MotionConfig>
   )

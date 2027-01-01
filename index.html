@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,22 @@
     <meta name="twitter:title" content="Setey Brhaney Haftie | Full-Stack Web & Mobile Developer" />
     <meta name="twitter:description" content="Computer Science graduate and Full-Stack Web & Mobile Developer from Gondar, Ethiopia." />
     <meta name="twitter:image" content="https://i-am-setey.vercel.app/images/setey.jpg" />
-    <meta name="theme-color" content="#101E30" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = 'light';
+        try {
+          theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+        } catch {
+          theme = 'light';
+        }
+        root.dataset.theme = theme;
+        root.classList.toggle('dark', theme === 'dark');
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#101E30' : '#FFFFFF');
+      })();
+    </script>
     <title>Setey Brhaney Haftie | Full-Stack Web & Mobile Developer</title>
   </head>
   <body>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, BarChart3, Bell, BriefcaseBusiness, CheckCircle2, ExternalLink, Eye, EyeOff, FileText,
+  ArrowLeft, BarChart3, Bell, BriefcaseBusiness, ExternalLink, Eye, EyeOff, FileText,
   FolderKanban, GraduationCap, LogOut, Mail, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, Upload, Users, X,
   ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { adminApi } from './api/adminApi'
 import CertificateImage from './components/CertificateImage'
+import { useToast } from './components/useToast'
 import { canViewAdminTab, firstAllowedAdminTab, hasAdminPermission } from './utils/adminPermissions'
 import { submitAdminForm } from './utils/adminFormSubmission'
 import {
@@ -199,6 +200,7 @@ function useLocalFilePreviews() {
 }
 
 export default function AdminDashboard() {
+  const { showToast } = useToast()
   const [authStatus, setAuthStatus] = useState('checking')
   const [admin, setAdmin] = useState(null)
   const [email, setEmail] = useState('')
@@ -359,6 +361,14 @@ export default function AdminDashboard() {
   const [projectEditCoverPreview, setProjectEditCoverPreviewFile] = useLocalFilePreview()
   const [screenshotReplacePreview, setScreenshotReplacePreviewFile] = useLocalFilePreview()
   const [mediaReplacementPreview, setMediaReplacementPreviewFile] = useLocalFilePreview()
+
+  useEffect(() => {
+    if (authStatus === 'authenticated' && success) showToast(success, 'success')
+  }, [authStatus, showToast, success])
+
+  useEffect(() => {
+    if (authStatus === 'authenticated' && error) showToast(error, 'error')
+  }, [authStatus, error, showToast])
 
   useEffect(() => {
     document.title = 'SBH Admin Dashboard'
@@ -2720,8 +2730,6 @@ export default function AdminDashboard() {
           <a className="admin-header-portfolio" href={PUBLIC_PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
             <ExternalLink /> View My Portfolio
           </a>
-          {success && <p className="admin-success" role="status"><CheckCircle2 /> {success}</p>}
-          {error && <p className="admin-error" role="alert">{error}</p>}
         </header>
 
         {tab === 'overview' && (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ExternalLink, X } from 'lucide-react'
 import { publicApi } from '../api/publicApi'
 import { ErrorState, LoadingState } from '../components/ContentState'
@@ -34,6 +34,11 @@ export default function DynamicProjectPage({ slug }) {
   const [status, setStatus] = useState('loading')
   const [project, setProject] = useState(null)
   const [lightboxIndex, setLightboxIndex] = useState(null)
+  const lightboxRef = useRef(null)
+  const lightboxTriggerRef = useRef(null)
+  const touchStartX = useRef(null)
+  const gallery = useMemo(() => publishedProjectScreenshots(project?.media), [project?.media])
+  const isLightboxOpen = lightboxIndex !== null
 
   useEffect(() => {
     let cancelled = false
@@ -63,15 +68,41 @@ export default function DynamicProjectPage({ slug }) {
   }, [slug])
 
   useEffect(() => {
-    if (lightboxIndex === null) return undefined
+    if (!isLightboxOpen) return undefined
+    const previousFocus = lightboxTriggerRef.current || document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setLightboxIndex(null)
-      if (event.key === 'ArrowLeft') setLightboxIndex((index) => Math.max(0, index - 1))
-      if (event.key === 'ArrowRight') setLightboxIndex((index) => Math.min(gallery.length - 1, index + 1))
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setLightboxIndex(null)
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        const direction = event.key === 'ArrowLeft' ? -1 : 1
+        setLightboxIndex((index) => Math.max(0, Math.min(gallery.length - 1, index + direction)))
+      } else if (event.key === 'Tab') {
+        const focusable = [...(lightboxRef.current?.querySelectorAll('button:not(:disabled)') || [])]
+        if (!focusable.length) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (event.shiftKey && (document.activeElement === first || !lightboxRef.current?.contains(document.activeElement))) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && (document.activeElement === last || !lightboxRef.current?.contains(document.activeElement))) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
     }
+    lightboxRef.current?.querySelector('.project-lightbox-close')?.focus()
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  })
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      if (previousFocus?.isConnected) previousFocus.focus()
+    }
+  }, [gallery.length, isLightboxOpen])
 
   if (status === 'loading') return <main className="public-page"><LoadingState label="Loading project..." /></main>
   if (status === 'not-found') return <main className="public-page"><ErrorState title="Project not found" description="This project is not published." /></main>
@@ -93,8 +124,21 @@ export default function DynamicProjectPage({ slug }) {
   const databaseInformation = textValue(project.database_information, language)
   const challenges = textValue(project.challenges, language)
   const technologies = (project.technologies || []).map((item) => typeof item === 'string' ? item : item.name || item.technology_name).filter(Boolean)
-  const gallery = publishedProjectScreenshots(project.media)
   const featuredScreenshot = featuredProjectScreenshot(project.media)
+
+  const handleLightboxTouchStart = (event) => {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null
+  }
+  const handleLightboxTouchEnd = (event) => {
+    if (touchStartX.current === null || gallery.length < 2) return
+    const endX = event.changedTouches[0]?.clientX
+    if (endX === undefined) return
+    const distance = endX - touchStartX.current
+    if (Math.abs(distance) > 48) {
+      setLightboxIndex((index) => Math.max(0, Math.min(gallery.length - 1, index + (distance < 0 ? 1 : -1))))
+    }
+    touchStartX.current = null
+  }
 
   return (
     <main className="project-detail-page" id="main">
@@ -147,7 +191,7 @@ export default function DynamicProjectPage({ slug }) {
           <div className="detail-section-heading"><p className="eyebrow">Gallery</p><h2>Project screenshots</h2></div>
           <div className="project-gallery">
             {gallery.map((item, index) => (
-              <button type="button" className="project-gallery-button" key={item.id || item.media_id} onClick={() => setLightboxIndex(index)} aria-label={`Open ${textValue(item.caption, language) || `${title} screenshot`} full size`}>
+              <button type="button" className="project-gallery-button" key={item.id || item.media_id} onClick={(event) => { lightboxTriggerRef.current = event.currentTarget; setLightboxIndex(index) }} aria-label={`Open ${textValue(item.caption, language) || `${title} screenshot`} full size`}>
                 <ProjectMediaImage
                   className="project-gallery-image"
                   src={cloudinaryResponsiveUrl(item.public_url, 900)}
@@ -168,18 +212,20 @@ export default function DynamicProjectPage({ slug }) {
       )}
 
       {lightboxIndex !== null && (
-        <div className="project-lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" onClick={() => setLightboxIndex(null)}>
+        <div ref={lightboxRef} className="project-lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" onClick={(event) => { if (event.target === event.currentTarget) setLightboxIndex(null) }}>
           <button type="button" className="project-lightbox-close" aria-label="Close" onClick={() => setLightboxIndex(null)}><X /></button>
           <button type="button" className="project-lightbox-prev" aria-label="Previous screenshot" disabled={lightboxIndex === 0} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.max(0, index - 1)) }}>←</button>
-          <ProjectMediaImage
-            className="project-lightbox-image"
-            src={cloudinaryResponsiveUrl(gallery[lightboxIndex]?.public_url, 1800)}
-            alt={textValue(gallery[lightboxIndex]?.caption, language) || `${title} project screenshot`}
-            fallbackLabel="Screenshot unavailable"
-            loading="eager"
-            onClick={(event) => event.stopPropagation()}
-          />
+          <div className="project-lightbox-stage" onTouchStart={handleLightboxTouchStart} onTouchEnd={handleLightboxTouchEnd} onClick={(event) => event.stopPropagation()}>
+            <ProjectMediaImage
+              className="project-lightbox-image"
+              src={cloudinaryResponsiveUrl(gallery[lightboxIndex]?.public_url, 1800)}
+              alt={textValue(gallery[lightboxIndex]?.caption, language) || `${title} project screenshot`}
+              fallbackLabel="Screenshot unavailable"
+              loading="eager"
+            />
+          </div>
           <button type="button" className="project-lightbox-next" aria-label="Next screenshot" disabled={lightboxIndex === gallery.length - 1} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.min(gallery.length - 1, index + 1)) }}>→</button>
+          <p className="project-lightbox-count" aria-live="polite">{lightboxIndex + 1} of {gallery.length}</p>
         </div>
       )}
       <footer className="detail-footer"><a href="/#projects"><ArrowLeft /> Back to portfolio</a><span>© {COPYRIGHT_YEAR} Setey Brhaney Haftie</span></footer>
