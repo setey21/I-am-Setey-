@@ -126,7 +126,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 a { color: var(--text-link); text-decoration: none; }
 svg { width: 18px; height: 18px; }
-main { overflow: hidden; }
+main { width: 100%; min-width: 0; overflow: visible; }
 ::selection { color: var(--accent-ink); background: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
 
@@ -260,7 +260,7 @@ main { overflow: hidden; }
 .project-category { margin: 0; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 :root[data-theme='dark'] .project-category { color: var(--accent); }
 .project-body h3 { max-width: 100%; margin: 7px 0; font-size: clamp(1.15rem, 1.8vw, 1.5rem); line-height: 1.25; overflow-wrap: anywhere; }
-.project-body > p:not(.project-category) { max-width: 60ch; margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.65; overflow-wrap: break-word; }
+.project-body > p:not(.project-category) { width: 100%; max-width: none; margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.65; overflow-wrap: break-word; }
 .project-body > .project-stack-label { margin-top: 13px; color: var(--text); font-size: 11px; font-weight: 700; }
 .placeholder-note { margin-top: 12px !important; padding-top: 11px; border-top: 1px solid var(--border); font-size: var(--type-small) !important; }
 
@@ -574,7 +574,7 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 .project-detail-hero { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); align-items: center; gap: clamp(24px, 4vw, 56px); margin: 0 auto; padding: 70px 28px 80px; }
 .detail-hero-copy { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
 .detail-hero-copy h1 { max-width: 100%; margin: 0; font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-.detail-hero-copy > p:not(.eyebrow) { max-width: 60ch; margin: 16px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.detail-hero-copy > p:not(.eyebrow) { width: 100%; max-width: none; margin: 16px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .detail-actions .button { max-width: 100%; }
 .project-cover-frame { display: flex; width: 100%; min-width: 0; max-width: 100%; max-height: 460px; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-secondary); box-shadow: 0 34px 70px rgba(0, 0, 0, 0.16); }
@@ -1618,10 +1618,10 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 }
 
 .admin-gallery-preview-details strong {
-  overflow: hidden;
   grid-column: 1 / -1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .admin-gallery-preview-details progress {
@@ -3443,12 +3443,11 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 }
 
 .admin-skill-table td:first-child small {
-  max-width: 260px;
   margin-top: 3px;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .admin-skill-status {
@@ -4306,7 +4305,8 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 :root h4,
 :root h5,
 :root h6 {
-  max-width: 65ch;
+  width: 100%;
+  max-width: none;
   font-family: var(--font-heading);
   line-height: var(--line-heading);
   overflow-wrap: anywhere;
@@ -4497,7 +4497,7 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 :root p.prose-copy,
 :root .admin-dashboard p:not(:where(.eyebrow, .admin-status, .admin-breadcrumb, .admin-error, .admin-success, .form-error, .form-success, [role='status'])) {
   width: 100%;
-  max-width: 65ch;
+  max-width: none;
   margin: 0 0 var(--space-4);
   color: var(--text-body);
   font-family: var(--font-body);
@@ -4511,7 +4511,7 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 
 :root p.prose-copy-sm {
   width: 100%;
-  max-width: 65ch;
+  max-width: none;
   margin: 0 0 var(--space-3);
   color: var(--text-body);
   font-family: var(--font-body);
@@ -4525,7 +4525,7 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 
 :root p.prose-document {
   width: 100%;
-  max-width: 70ch;
+  max-width: none;
   margin: 0 auto 1.25rem;
   color: var(--text-body);
   font-family: var(--font-body);
@@ -4539,7 +4539,7 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
 
 :root .admin-dashboard .admin-activity-row p {
   width: 100%;
-  max-width: 65ch;
+  max-width: none;
   margin: 0 0 var(--space-2);
   font-size: var(--type-small);
   line-height: var(--line-small);
@@ -4550,4 +4550,326 @@ footer { border-top: 1px solid var(--border); background: var(--bg-secondary); }
   font-size: clamp(15px, calc(14px + 0.14vw), 16px);
   line-height: var(--line-body);
   text-align: left;
+}
+
+/* Shared responsive layout normalization.
+   Keep intended page gutters, but let content and text grids use their full parent width. */
+html,
+body,
+#root,
+.app-shell {
+  width: 100%;
+  max-width: none;
+}
+
+:root :is(
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  li,
+  dt,
+  dd,
+  td,
+  th,
+  strong,
+  small,
+  label
+) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  white-space: normal;
+}
+
+:root :is(a[href^="http://"], a[href^="https://"], a[href^="mailto:"]) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+:root .section,
+:root .hero,
+:root .detail-nav,
+:root .project-detail-hero,
+:root .detail-section,
+:root .detail-footer,
+:root .public-page-header,
+:root .public-page-content,
+:root .footer-main,
+:root .footer-bottom p {
+  width: 100%;
+  max-width: 1280px;
+}
+
+:root .hero {
+  max-width: 1280px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+}
+
+:root .hero-copy,
+:root .hero h1,
+:root .hero-lead,
+:root .section-heading,
+:root .section-description,
+:root .timeline,
+:root .education-grid,
+:root .detail-section-heading,
+:root .detail-copy,
+:root .certification-description,
+:root .detail-feature-list,
+:root .resume-grid,
+:root .policy-card {
+  width: 100%;
+  max-width: none;
+}
+
+:root .project-body > p:not(.project-category),
+:root .detail-hero-copy > p:not(.eyebrow),
+:root .public-page-header > p:not(.eyebrow) {
+  max-width: none;
+}
+
+:root .project-grid .project-card:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+:root .detail-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root .project-cover-frame,
+:root .project-cover-media {
+  max-height: none;
+}
+
+:root .project-cover-media {
+  min-height: 240px;
+  aspect-ratio: 16 / 10;
+}
+
+:root .project-gallery-image,
+:root .article-cover,
+:root .service-card img,
+:root .blog-card img {
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+:root .contact-details,
+:root .contact-form,
+:root .about-highlights,
+:root .project-detail-hero > *,
+:root .public-page-content > *,
+:root .admin-overview,
+:root .admin-workspace,
+:root .admin-welcome-card,
+:root .admin-overview-card,
+:root .admin-table-card {
+  min-width: 0;
+}
+
+:root .admin-header-portfolio,
+:root .admin-certification-status,
+:root .admin-skill-status,
+:root .admin-sidebar nav button,
+:root .admin-sidebar nav a {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root .admin-dashboard {
+  grid-template-columns: clamp(210px, 16vw, 230px) minmax(0, 1fr);
+}
+
+:root .admin-workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+:root .admin-welcome-card,
+:root .admin-card-heading,
+:root .admin-workspace-header,
+:root .admin-language-preference,
+:root .cv-actions {
+  min-width: 0;
+}
+
+:root .admin-welcome-card > div,
+:root .admin-card-heading > *,
+:root .admin-workspace-header > *,
+:root .admin-quick-actions > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  :root .section,
+  :root .hero,
+  :root .detail-nav,
+  :root .project-detail-hero,
+  :root .detail-section,
+  :root .detail-footer,
+  :root .public-page-header,
+  :root .public-page-content,
+  :root .footer-main,
+  :root .footer-bottom p {
+    padding-inline: 24px;
+  }
+
+  :root .hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(260px, 0.92fr);
+  }
+}
+
+@media (max-width: 900px) {
+  :root .admin-dashboard {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+
+  :root .project-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root .detail-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  :root .skills-grid,
+  :root .project-grid,
+  :root .certification-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root .contact-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  :root .section,
+  :root .hero,
+  :root .detail-nav,
+  :root .project-detail-hero,
+  :root .detail-section,
+  :root .detail-footer,
+  :root .public-page-header,
+  :root .public-page-content,
+  :root .footer-main,
+  :root .footer-bottom p {
+    padding-inline: 16px;
+  }
+
+  :root .hero,
+  :root .about-grid,
+  :root .contact-grid,
+  :root .detail-gallery,
+  :root .certification-detail-grid,
+  :root .detail-two-column,
+  :root .detail-architecture-grid,
+  :root .module-grid,
+  :root .problem-grid,
+  :root .security-grid,
+  :root .database-grid,
+  :root .related-grid,
+  :root .responsibility-list,
+  :root .footer-main,
+  :root .resume-grid,
+  :root .services-grid,
+  :root .blog-grid,
+  :root .skills-grid,
+  :root .project-grid,
+  :root .certification-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root .project-cover-fallback-branded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root .project-cover-abstract {
+    display: none;
+  }
+
+  :root .education-card,
+  :root .resume-card,
+  :root .cv-actions,
+  :root .admin-welcome-card,
+  :root .admin-workspace-header,
+  :root .admin-language-preference {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  :root .admin-dashboard {
+    display: block;
+  }
+
+  :root .admin-sidebar {
+    width: 100%;
+  }
+
+  :root .admin-workspace {
+    padding: 18px 16px;
+  }
+
+  :root .admin-workspace-actions,
+  :root .admin-quick-actions,
+  :root .admin-cv-actions,
+  :root .detail-link-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  :root .admin-workspace-actions > *,
+  :root .admin-quick-actions > *,
+  :root .admin-cv-actions > *,
+  :root .detail-link-actions > * {
+    max-width: 100%;
+  }
+
+  :root .project-grid .project-card:last-child:nth-child(odd),
+  :root .problem-grid article:last-child,
+  :root .database-grid div:last-child,
+  :root .footer-main > div:first-child {
+    grid-column: auto;
+  }
+
+  :root .project-visual {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  :root .project-visual .project-card-image {
+    height: calc(100% - 24px);
+  }
+
+  :root .button-row,
+  :root .detail-actions,
+  :root .form-row,
+  :root .admin-project-fields,
+  :root .admin-project-publish-settings,
+  :root .admin-project-gallery-filters,
+  :root .admin-media-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root .button-row > .button,
+  :root .detail-actions .button,
+  :root .cv-actions > .button {
+    width: 100%;
+  }
+
+  :root .toast-viewport {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+  }
 }
