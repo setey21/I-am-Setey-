@@ -174,7 +174,43 @@ export const adminApi = {
     body: JSON.stringify({ items }),
   }),
   education: () => request('/admin/education'),
+  createEducation: (body) => request('/admin/education', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  updateEducation: (id, body) => request(`/admin/education/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  deleteEducation: (id) => request(`/admin/education/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   experience: () => request('/admin/experience'),
+  createExperience: (body) => request('/admin/experience', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  updateExperience: (id, body) => request(`/admin/experience/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  deleteExperience: (id) => request(`/admin/experience/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  settings: () => request('/admin/settings'),
+  updateSetting: (key, value) => request(`/admin/settings/${encodeURIComponent(key)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value }),
+  }),
+  contactMessages: (search = '', status = 'all', page = 1) => request(
+    `/admin/contact-messages?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}&page=${page}`,
+  ),
+  updateContactMessageStatus: (id, status) => request(`/admin/contact-messages/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  }),
   certifications: () => request('/admin/certifications'),
   createCertification: (body) => request('/admin/certifications', {
     method: 'POST',
@@ -188,7 +224,42 @@ export const adminApi = {
   }),
   deleteCertification: (id) => request(`/admin/certifications/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   services: () => request('/admin/services'),
+  createService: (body) => request('/admin/services', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  updateService: (id, body) => request(`/admin/services/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  deleteService: (id) => request(`/admin/services/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   blog: () => request('/admin/blog'),
+  blogCategories: () => request('/admin/blog-categories'),
+  createBlogPost: (body) => request('/admin/blog', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  updateBlogPost: (id, body) => request(`/admin/blog/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  deleteBlogPost: (id) => request(`/admin/blog/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testimonials: () => request('/admin/testimonials'),
+  createTestimonial: (body) => request('/admin/testimonials', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  updateTestimonial: (id, body) => request(`/admin/testimonials/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+  deleteTestimonial: (id) => request(`/admin/testimonials/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   media: (search = '') => request(`/media${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   uploadMedia: async (file, folder, altText, onProgress, projectId, cropPosition) => {
     const form = new FormData()

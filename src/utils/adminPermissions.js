@@ -3,11 +3,18 @@ const adminTabPermissions = {
   profile: 'profile.view',
   skills: 'skills.manage',
   projects: 'projects.manage',
+  services: 'services.manage',
+  education: 'education.manage',
+  experience: 'experience.manage',
   certifications: 'certifications.manage',
+  blog: 'blog.manage',
+  testimonials: 'testimonials.manage',
   media: 'media.manage',
+  contacts: 'contact.manage',
   notifications: 'notifications.manage',
   messages: 'messaging.manage',
   cv: 'media.manage',
+  settings: 'settings.manage',
 }
 
 export function hasAdminPermission(admin, permission) {
@@ -31,11 +38,18 @@ export function firstAllowedAdminTab(admin) {
     'profile',
     'skills',
     'projects',
+    'services',
+    'education',
+    'experience',
     'certifications',
+    'blog',
+    'testimonials',
     'media',
+    'contacts',
     'notifications',
     'messages',
     'cv',
+    'settings',
     'security',
   ].find((tab) => canViewAdminTab(admin, tab)) || 'security'
 }

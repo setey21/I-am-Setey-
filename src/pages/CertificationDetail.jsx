@@ -20,6 +20,7 @@ function formatDateOnly(value) {
 export default function CertificationDetail({ slug }) {
   const [status, setStatus] = useState('loading')
   const [certification, setCertification] = useState(null)
+  const [unavailablePreviewKey, setUnavailablePreviewKey] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -52,15 +53,17 @@ export default function CertificationDetail({ slug }) {
     return <main className="public-page"><LoadingState label="Loading certification..." /></main>
   }
   if (status === 'not-found') {
-    return <main className="public-page"><ErrorState title="Certification not found" description="This certification is not published." /></main>
+    return <main className="public-page"><ErrorState title="Certification not found" description="This certification is unpublished or its certificate document is unavailable." /></main>
   }
   if (status === 'error' || !certification) {
     return <main className="public-page"><ErrorState title="Could not load certification" description="The published certification is unavailable." /></main>
   }
 
-  const previewUrl = certification.image_url || certification.media_url
-  const pdfUrl = publicApi.certificationDownloadUrl(certification.slug, false)
-  const downloadUrl = publicApi.certificationDownloadUrl(certification.slug, true)
+  const previewUrl = certification.image_url
+  const previewKey = `${certification.slug}:${certification.image_url || ''}:${certification.pdf_url || ''}`
+  const previewUnavailable = unavailablePreviewKey === previewKey
+  const pdfPreviewUrl = publicApi.certificationDeliveryUrl(certification.slug, 'preview')
+  const downloadUrl = publicApi.certificationDeliveryUrl(certification.slug, 'download')
 
   return (
     <PublicPageShell eyebrow="Certification" title={certification.name} description={certification.issuing_organization || 'Professional certification'}>
@@ -70,11 +73,16 @@ export default function CertificationDetail({ slug }) {
       </nav>
       <div className="certification-detail-grid">
         <section className="card certification-preview">
-          {previewUrl
-            ? <img src={previewUrl} alt={`${certification.name} certificate preview`} />
-            : <div className="certificate-document-placeholder"><FileText /><span>Certificate preview unavailable</span></div>}
+          {previewUnavailable
+            ? <div className="certificate-document-placeholder"><FileText /><span>Certificate preview is unavailable. Please try opening the document or contact the administrator.</span></div>
+            : previewUrl
+              ? <img src={previewUrl} alt={certification.image_alt_text || `${certification.name} certificate preview`} onError={() => setUnavailablePreviewKey(previewKey)} />
+              : certification.pdf_url
+                ? <iframe title={`${certification.name} PDF certificate`} src={pdfPreviewUrl} onError={() => setUnavailablePreviewKey(previewKey)} />
+                : <div className="certificate-document-placeholder"><FileText /><span>Certificate preview unavailable</span></div>}
         </section>
         <section className="card certification-detail-copy">
+          {certification.category && <p><strong>Category</strong><span>{certification.category}</span></p>}
           {certification.issuing_organization && <p><strong>Issued by</strong><span>{certification.issuing_organization}</span></p>}
           {certification.recipient_name && <p><strong>Recipient</strong><span>{certification.recipient_name}</span></p>}
           {certification.issue_date && <p><strong>Issue date</strong><time dateTime={String(certification.issue_date).slice(0, 10)}>{formatDateOnly(certification.issue_date)}</time></p>}
@@ -82,10 +90,14 @@ export default function CertificationDetail({ slug }) {
           {certification.credential_id && <p><strong>Credential ID</strong><span>{certification.credential_id}</span></p>}
           {certification.description && <p className="certification-description">{certification.description}</p>}
           <div className="detail-actions">
-            {certification.credential_url && <a className="button button-secondary" href={certification.credential_url} target="_blank" rel="noreferrer">Verify credential <ExternalLink /></a>}
-            {(certification.pdf_url || certification.media_url) && <>
-              <a className="button" href={pdfUrl} target="_blank" rel="noreferrer">Preview PDF <ArrowUpRight /></a>
+            {certification.credential_url && <a className="button button-secondary" href={certification.credential_url} target="_blank" rel="noopener noreferrer">Verify credential <ExternalLink /></a>}
+            {certification.pdf_url && <>
+              <a className="button" href={pdfPreviewUrl} target="_blank" rel="noopener noreferrer">Preview PDF <ArrowUpRight /></a>
               <a className="button button-secondary" href={downloadUrl} download><Download /> Download PDF</a>
+            </>}
+            {!certification.pdf_url && certification.image_url && <>
+              <a className="button" href={certification.image_url} target="_blank" rel="noopener noreferrer">Open certificate <ArrowUpRight /></a>
+              <a className="button button-secondary" href={downloadUrl} download><Download /> Download certificate</a>
             </>}
           </div>
         </section>
@@ -108,7 +120,7 @@ export default function CertificationDetail({ slug }) {
           <div className="detail-section-heading"><p className="eyebrow">More certificates</p><h2>Related certifications</h2></div>
           <div className="card-grid certification-grid">
             {certification.related.map((item) => (
-              <a className="card certificate-card" href={`/certifications/${encodeURIComponent(item.slug)}`} key={item.id}>
+              <a className="card certificate-card" href={`/certifications/${encodeURIComponent(item.slug)}`} key={item.slug}>
                 {item.image_url
                   ? <img className="certificate-preview-image" src={item.image_url} alt="" />
                   : <div className="certificate-icon"><FileText /></div>}

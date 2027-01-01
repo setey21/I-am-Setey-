@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ExternalLink, X } from 'lucide-react'
 import { publicApi } from '../api/publicApi'
 import { ErrorState, LoadingState } from '../components/ContentState'
+import ProjectMediaImage from '../components/ProjectMediaImage'
 import {
   cloudinaryResponsiveUrl,
   featuredProjectScreenshot,
@@ -114,10 +115,13 @@ export default function DynamicProjectPage({ slug }) {
             {project.source_code_url && <a className="button button-secondary" href={project.source_code_url} target="_blank" rel="noreferrer"><ExternalLink /> GitHub repository</a>}
           </div>
         </div>
-        <div className="nexora-preview" role="img" aria-label={`${title} project preview`}>
-          {project.cover_url || featuredScreenshot?.public_url
-            ? <img src={cloudinaryResponsiveUrl(project.cover_url || featuredScreenshot.public_url, 1600)} alt={`${title} cover`} />
-            : <div className="generic-project-preview"><span>{title}</span></div>}
+        <div className="project-cover-frame">
+          <ProjectMediaImage
+            className="project-cover-image"
+            src={cloudinaryResponsiveUrl(project.cover_url || featuredScreenshot?.public_url, 1600)}
+            alt={`${title} cover`}
+            fallbackLabel="Project cover image unavailable"
+          />
         </div>
       </section>
 
@@ -144,7 +148,12 @@ export default function DynamicProjectPage({ slug }) {
           <div className="project-gallery">
             {gallery.map((item, index) => (
               <button type="button" className="project-gallery-button" key={item.id || item.media_id} onClick={() => setLightboxIndex(index)} aria-label={`Open ${textValue(item.caption, language) || `${title} screenshot`} full size`}>
-                <img src={cloudinaryResponsiveUrl(item.public_url, 900)} alt={textValue(item.caption, language) || `${title} project image`} loading="lazy" />
+                <ProjectMediaImage
+                  className="project-gallery-image"
+                  src={cloudinaryResponsiveUrl(item.public_url, 900)}
+                  alt={textValue(item.caption, language) || `${title} project image`}
+                  fallbackLabel="Screenshot unavailable"
+                />
                 {(textValue(item.title, language) || textValue(item.caption, language)) && (
                   <div className="project-gallery-caption">
                     <strong>{textValue(item.title, language) || textValue(item.caption, language)}</strong>
@@ -162,7 +171,14 @@ export default function DynamicProjectPage({ slug }) {
         <div className="project-lightbox" role="dialog" aria-modal="true" aria-label="Project screenshot viewer" onClick={() => setLightboxIndex(null)}>
           <button type="button" className="project-lightbox-close" aria-label="Close" onClick={() => setLightboxIndex(null)}><X /></button>
           <button type="button" className="project-lightbox-prev" aria-label="Previous screenshot" disabled={lightboxIndex === 0} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.max(0, index - 1)) }}>←</button>
-          <img src={cloudinaryResponsiveUrl(gallery[lightboxIndex]?.public_url, 1800)} alt={textValue(gallery[lightboxIndex]?.caption, language) || `${title} project screenshot`} onClick={(event) => event.stopPropagation()} />
+          <ProjectMediaImage
+            className="project-lightbox-image"
+            src={cloudinaryResponsiveUrl(gallery[lightboxIndex]?.public_url, 1800)}
+            alt={textValue(gallery[lightboxIndex]?.caption, language) || `${title} project screenshot`}
+            fallbackLabel="Screenshot unavailable"
+            loading="eager"
+            onClick={(event) => event.stopPropagation()}
+          />
           <button type="button" className="project-lightbox-next" aria-label="Next screenshot" disabled={lightboxIndex === gallery.length - 1} onClick={(event) => { event.stopPropagation(); setLightboxIndex((index) => Math.min(gallery.length - 1, index + 1)) }}>→</button>
         </div>
       )}

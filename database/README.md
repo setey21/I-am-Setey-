@@ -12,14 +12,17 @@ $env:PORTFOLIO_DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=re
 
 Do not use `DATABASE_URL`, `NEON_DATABASE_URL`, or `NEXORA_DATABASE_URL`. Do not put credentials in migration files or source control.
 
+The certification manager uses the existing additive certification migrations. The verifier checks the required columns and types directly instead of assuming that another database's migration ledger uses the same filenames. Do not apply a migration or run the migration runner until the target is independently verified as the SBH database and its existing migration history is reconciled.
+
 ## Install and migrate
 
 ```powershell
 npm.cmd install
 npm.cmd run db:migrate
-npm.cmd run db:seed
 npm.cmd run db:verify
 ```
+
+Run these commands only after independently verifying that `PORTFOLIO_DATABASE_URL` points to the SBH portfolio database. `db:migrate` applies pending numbered migrations without resetting or seeding data. The backend also requires `PORTFOLIO_DATABASE_URL` and ignores generic `DATABASE_URL` to avoid selecting another application's database.
 
 ## Convert an empty database from the monolithic SQL draft
 

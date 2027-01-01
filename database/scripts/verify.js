@@ -29,10 +29,63 @@ try {
   if (missingTables.length) throw new Error(`Missing required tables: ${missingTables.join(', ')}`)
   console.log(`Verified ${requiredTables.length}/${requiredTables.length} required tables.`)
 
+  const requiredCertificationColumns = [
+    'name', 'slug', 'issuing_organization', 'recipient_name', 'credential_id',
+    'credential_url', 'issue_date', 'expiry_date', 'media_id', 'image_media_id',
+    'pdf_media_id', 'description', 'learning_outcomes', 'skills_gained',
+    'is_featured', 'is_published', 'display_order', 'seo_title',
+    'seo_description', 'category', 'created_at', 'updated_at',
+  ]
+  const certificationColumns = await pool.query(`
+    SELECT column_name, data_type
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'certifications'
+  `)
+  const presentCertificationColumns = new Set(certificationColumns.rows.map((row) => row.column_name))
+  const missingCertificationColumns = requiredCertificationColumns.filter(
+    (column) => !presentCertificationColumns.has(column),
+  )
+  if (missingCertificationColumns.length) {
+    throw new Error(`Missing required certifications columns: ${missingCertificationColumns.join(', ')}`)
+  }
+  console.log(`Verified ${requiredCertificationColumns.length} required certification columns.`)
+
+  const requiredMediaColumns = [
+    'file_name', 'original_name', 'original_file_name', 'public_url', 'secure_url',
+    'storage_provider', 'storage_key', 'storage_public_id', 'public_id', 'format',
+    'folder', 'resource_type', 'media_type', 'mime_type', 'file_size', 'width',
+    'height', 'duration_seconds', 'alt_text', 'uploaded_by', 'checksum_sha256',
+    'title', 'description', 'cleanup_pending', 'is_published', 'created_at', 'updated_at',
+  ]
+  const mediaColumns = await pool.query(`
+    SELECT column_name, data_type
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'media_assets'
+  `)
+  const presentMediaColumns = new Map(mediaColumns.rows.map((row) => [row.column_name, row.data_type]))
+  const missingMediaColumns = requiredMediaColumns.filter((column) => !presentMediaColumns.has(column))
+  if (missingMediaColumns.length) {
+    throw new Error(`Missing required media columns: ${missingMediaColumns.join(', ')}`)
+  }
+  const jsonbColumns = ['alt_text', 'title', 'description']
+  const invalidMediaJsonColumns = jsonbColumns.filter((column) => presentMediaColumns.get(column) !== 'jsonb')
+  if (invalidMediaJsonColumns.length) {
+    throw new Error(`Media columns must use JSONB: ${invalidMediaJsonColumns.join(', ')}`)
+  }
+  console.log(`Verified ${requiredMediaColumns.length} required media columns and JSONB metadata.`)
+
+  const certificationTypes = new Map(certificationColumns.rows.map((row) => [row.column_name, row.data_type]))
+  const invalidCertificationJsonColumns = ['name', 'description'].filter(
+    (column) => certificationTypes.get(column) !== 'jsonb',
+  )
+  if (invalidCertificationJsonColumns.length) {
+    throw new Error(`Certification columns must use JSONB: ${invalidCertificationJsonColumns.join(', ')}`)
+  }
+
   const migrations = await pool.query(
     'SELECT migration_name, applied_at FROM schema_migrations ORDER BY migration_name',
   )
-  console.log(`Migration history: ${migrations.rowCount} migration(s) recorded.`)
+  console.log(`Migration history: ${migrations.rowCount} migration(s) recorded; required schema is checked directly.`)
 
   const constraints = await pool.query(`
     SELECT conrelid::regclass AS table_name, conname, contype

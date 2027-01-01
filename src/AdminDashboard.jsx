@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, BarChart3, Bell, CheckCircle2, ExternalLink, Eye, EyeOff, FileText,
-  FolderKanban, LogOut, Mail, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, Users, X,
+  ArrowLeft, BarChart3, Bell, BriefcaseBusiness, CheckCircle2, ExternalLink, Eye, EyeOff, FileText,
+  FolderKanban, GraduationCap, LogOut, Mail, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, Upload, Users, X,
   ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { adminApi } from './api/adminApi'
+import CertificateImage from './components/CertificateImage'
 import { canViewAdminTab, firstAllowedAdminTab, hasAdminPermission } from './utils/adminPermissions'
 import { submitAdminForm } from './utils/adminFormSubmission'
 import {
@@ -13,6 +14,13 @@ import {
 import { skillFormPayload } from './utils/skillFormPayload'
 import { buildProjectEditPayload, projectDraftFromRecord } from './utils/projectEditPayload'
 import { createResumeDraft, resumeMatchesFilter, resumePayloadFromDraft } from './utils/resumeManagement'
+import {
+  certificationStats,
+  certificationTitle,
+  certificationUploadTypeError,
+  filterCertifications,
+  hasCertificateDelivery,
+} from './utils/certificationManagement'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
 const MAX_SCREENSHOT_BYTES = 10 * 1024 * 1024
@@ -39,6 +47,18 @@ function skillText(value) {
   if (typeof value === 'string') return value
   if (!value || typeof value !== 'object') return ''
   return value.en || value.am || value.ti || value.om || Object.values(value)[0] || ''
+}
+
+function localizedDraft(existing, value) {
+  const translations = existing && typeof existing === 'object' && !Array.isArray(existing)
+    ? existing
+    : {}
+  return { ...translations, en: value }
+}
+
+function dateInputValue(value) {
+  if (!value) return ''
+  return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10)
 }
 
 function projectScreenshotMatchesFilters(media, query, status) {
@@ -68,6 +88,13 @@ function formatFileSize(bytes) {
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+function formatCertificationUpdatedAt(value) {
+  const date = value ? new Date(value) : null
+  return date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
+    : 'Not available'
+}
+
 function mediaFileType(item) {
   const mimeType = String(item.mime_type || '').toLowerCase()
   const extension = String(item.original_name || item.file_name || '').split('.').pop()?.toLowerCase()
@@ -89,6 +116,21 @@ function mediaHasVerifiedPdfDelivery(item) {
       && url.protocol === 'https:'
       && url.hostname === 'res.cloudinary.com'
       && /^\/[^/]+\/raw\/upload\/.+\.pdf$/i.test(url.pathname)
+  } catch {
+    return false
+  }
+}
+
+function mediaHasVerifiedCertificateImage(item) {
+  try {
+    const url = new URL(item.public_url)
+    return item.resource_type === 'image'
+      && item.storage_provider === 'cloudinary'
+      && ['image/jpeg', 'image/png'].includes(String(item.mime_type || '').toLowerCase())
+      && item.cleanup_pending !== true
+      && url.protocol === 'https:'
+      && url.hostname === 'res.cloudinary.com'
+      && /^\/[^/]+\/image\/upload\/.+/i.test(url.pathname)
   } catch {
     return false
   }
@@ -173,6 +215,47 @@ export default function AdminDashboard() {
   const [profile, setProfile] = useState({ full_name: '', headline: { en: '' }, biography: { en: '' }, location: '', contact_email: '', contact_phone: '', is_published: true })
   const [skillCategories, setSkillCategories] = useState([])
   const [skills, setSkills] = useState([])
+  const [educationRecords, setEducationRecords] = useState([])
+  const [educationQuery, setEducationQuery] = useState('')
+  const [educationStatusFilter, setEducationStatusFilter] = useState('all')
+  const [editingEducationId, setEditingEducationId] = useState(null)
+  const [experienceRecords, setExperienceRecords] = useState([])
+  const [experienceQuery, setExperienceQuery] = useState('')
+  const [experienceStatusFilter, setExperienceStatusFilter] = useState('all')
+  const [editingExperienceId, setEditingExperienceId] = useState(null)
+  const [services, setServices] = useState([])
+  const [serviceQuery, setServiceQuery] = useState('')
+  const [serviceStatusFilter, setServiceStatusFilter] = useState('all')
+  const [editingServiceId, setEditingServiceId] = useState(null)
+  const [blogPosts, setBlogPosts] = useState([])
+  const [blogCategories, setBlogCategories] = useState([])
+  const [blogQuery, setBlogQuery] = useState('')
+  const [blogStatusFilter, setBlogStatusFilter] = useState('all')
+  const [blogCategoryFilter, setBlogCategoryFilter] = useState('all')
+  const [editingBlogId, setEditingBlogId] = useState(null)
+  const [testimonials, setTestimonials] = useState([])
+  const [testimonialQuery, setTestimonialQuery] = useState('')
+  const [testimonialStatusFilter, setTestimonialStatusFilter] = useState('all')
+  const [editingTestimonialId, setEditingTestimonialId] = useState(null)
+  const [contentPreview, setContentPreview] = useState(null)
+  const [contentModuleLoading, setContentModuleLoading] = useState({
+    services: true,
+    blog: true,
+    testimonials: true,
+  })
+  const [contentModuleErrors, setContentModuleErrors] = useState({})
+  const [siteSettings, setSiteSettings] = useState([])
+  const [siteSettingDrafts, setSiteSettingDrafts] = useState({})
+  const [contactMessages, setContactMessages] = useState([])
+  const [contactQuery, setContactQuery] = useState('')
+  const [contactSearch, setContactSearch] = useState('')
+  const [contactStatusFilter, setContactStatusFilter] = useState('all')
+  const [contactPage, setContactPage] = useState(1)
+  const [contactPageSize, setContactPageSize] = useState(50)
+  const [contactTotal, setContactTotal] = useState(0)
+  const [contactLoading, setContactLoading] = useState(false)
+  const [contactLoadError, setContactLoadError] = useState('')
+  const [contactRefreshToken, setContactRefreshToken] = useState(0)
   const [manualSkillDisplayOrder, setManualSkillDisplayOrder] = useState(null)
   const [editingSkillId, setEditingSkillId] = useState(null)
   const [skillQuery, setSkillQuery] = useState('')
@@ -204,10 +287,22 @@ export default function AdminDashboard() {
   const [screenshotDraft, setScreenshotDraft] = useState({})
   const [certifications, setCertifications] = useState([])
   const [certQuery, setCertQuery] = useState('')
+  const [certStatusFilter, setCertStatusFilter] = useState('all')
+  const [certCategoryFilter, setCertCategoryFilter] = useState('all')
+  const [certIssueYearFilter, setCertIssueYearFilter] = useState('all')
+  const [certExpirationFilter, setCertExpirationFilter] = useState('all')
+  const [certSort, setCertSort] = useState('newest')
+  const [brokenCertificationIds, setBrokenCertificationIds] = useState([])
   const [editingCertificationId, setEditingCertificationId] = useState(null)
   const [certificationDraft, setCertificationDraft] = useState({})
   const [certificateImageFile, setCertificateImageFile] = useState(null)
   const [certificatePdfFile, setCertificatePdfFile] = useState(null)
+  const [certificateImageMediaId, setCertificateImageMediaId] = useState('')
+  const [certificatePdfMediaId, setCertificatePdfMediaId] = useState('')
+  const [pendingCertificationUploads, setPendingCertificationUploads] = useState({})
+  const [certUploadProgress, setCertUploadProgress] = useState(null)
+  const [certificateImagePreviewUrl, setCertificateImagePreview] = useLocalFilePreview()
+  const [certificatePdfPreviewUrl, setCertificatePdfPreview] = useLocalFilePreview()
   const [media, setMedia] = useState([])
   const [mediaQuery, setMediaQuery] = useState('')
   const [mediaTypeFilter, setMediaTypeFilter] = useState('all')
@@ -294,13 +389,29 @@ export default function AdminDashboard() {
     if (authStatus !== 'authenticated' || !admin) return
 
     const requests = []
-    const addRequest = (permission, request, apply) => {
-      if (hasAdminPermission(admin, permission)) requests.push({ request, apply })
+    const addRequest = (permission, request, apply, moduleName) => {
+      if (hasAdminPermission(admin, permission)) requests.push({ request, apply, moduleName })
     }
     addRequest('dashboard.view', () => adminApi.dashboard(), setDashboard)
     addRequest('profile.view', () => adminApi.profile(), (payload) => setProfile(payload.item || payload || {}))
     addRequest('skills.manage', () => adminApi.skillCategories(), (payload) => setSkillCategories(payload.items || []))
     addRequest('skills.manage', () => adminApi.skills(), (payload) => setSkills(payload.items || []))
+    addRequest('education.manage', () => adminApi.education(), (payload) => setEducationRecords(payload.items || []))
+    addRequest('experience.manage', () => adminApi.experience(), (payload) => setExperienceRecords(payload.items || []))
+    addRequest('services.manage', () => adminApi.services(), (payload) => setServices(payload.items || []), 'services')
+    addRequest('blog.manage', () => Promise.all([adminApi.blog(), adminApi.blogCategories()]), ([posts, categories]) => {
+      setBlogPosts(posts.items || [])
+      setBlogCategories(categories.items || [])
+    }, 'blog')
+    addRequest('testimonials.manage', () => adminApi.testimonials(), (payload) => setTestimonials(payload.items || []), 'testimonials')
+    addRequest('settings.manage', () => adminApi.settings(), (payload) => {
+      const items = payload.items || []
+      setSiteSettings(items)
+      setSiteSettingDrafts(Object.fromEntries(items.map((item) => [
+        item.setting_key,
+        JSON.stringify(item.setting_value, null, 2),
+      ])))
+    })
     addRequest('projects.manage', () => adminApi.projects(), (payload) => setProjects(payload.items || []))
     addRequest('projects.manage', () => adminApi.projectCategories(), (payload) => setProjectCategories(payload.items || []))
     addRequest('certifications.manage', () => adminApi.certifications(), (payload) => setCertifications(payload.items || []))
@@ -316,12 +427,62 @@ export default function AdminDashboard() {
     Promise.allSettled(requests.map(({ request }) => request())).then((results) => {
       const failures = []
       results.forEach((result, index) => {
-        if (result.status === 'fulfilled') requests[index].apply(result.value)
-        else failures.push(result.reason.message)
+        const request = requests[index]
+        if (result.status === 'fulfilled') {
+          request.apply(result.value)
+          if (request.moduleName) {
+            setContentModuleLoading((loading) => ({ ...loading, [request.moduleName]: false }))
+            setContentModuleErrors((errors) => ({ ...errors, [request.moduleName]: '' }))
+          }
+        } else {
+          failures.push(result.reason.message)
+          if (request.moduleName) {
+            setContentModuleLoading((loading) => ({ ...loading, [request.moduleName]: false }))
+            setContentModuleErrors((errors) => ({ ...errors, [request.moduleName]: result.reason.message }))
+          }
+        }
       })
       if (failures.length) setError(failures.join(' '))
     })
   }, [authStatus, admin])
+
+  useEffect(() => {
+    if (authStatus !== 'authenticated'
+      || tab !== 'contacts'
+      || !hasAdminPermission(admin, 'contact.manage')) return undefined
+
+    let cancelled = false
+    setContactLoading(true)
+    setContactLoadError('')
+    adminApi.contactMessages(contactSearch, contactStatusFilter, contactPage)
+      .then((payload) => {
+        if (cancelled) return
+        setContactMessages(payload.items || [])
+        setContactTotal(payload.total || 0)
+        setContactPageSize(payload.pageSize || 50)
+      })
+      .catch((requestError) => {
+        if (!cancelled) setContactLoadError(requestError.message)
+      })
+      .finally(() => {
+        if (!cancelled) setContactLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [authStatus, admin, tab, contactSearch, contactStatusFilter, contactPage, contactRefreshToken])
+
+  useEffect(() => {
+    if (!contentPreview) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setContentPreview(null)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [contentPreview])
 
   useEffect(() => {
     if (!previewScreenshot) return undefined
@@ -428,6 +589,495 @@ export default function AdminDashboard() {
       setSuccess('Profile saved to Neon.')
     } catch (requestError) {
       setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveEducation = async (event) => {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const startDate = form.get('start_date') || null
+    const endDate = form.get('end_date') || null
+    if (startDate && endDate && endDate < startDate) {
+      setError('Completion date cannot be before the start date.')
+      return
+    }
+
+    const editingRecord = educationRecords.find((item) => item.id === editingEducationId)
+    const body = {
+      institution: String(form.get('institution') || '').trim(),
+      qualification: String(form.get('qualification') || '').trim(),
+      field_of_study: String(form.get('field_of_study') || '').trim(),
+      description: String(form.get('description') || '').trim(),
+      start_date: startDate,
+      end_date: endDate,
+      grade: String(form.get('grade') || '').trim() || null,
+      is_published: form.get('is_published') === 'on',
+      display_order: Number(form.get('display_order') || 0),
+    }
+    if (form.has('certificate_media_id')) {
+      body.certificate_media_id = String(form.get('certificate_media_id') || '') || null
+    }
+    if (!Number.isInteger(body.display_order) || body.display_order < 0) {
+      setError('Display order must be a non-negative whole number.')
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = editingRecord
+        ? await adminApi.updateEducation(editingRecord.id, body)
+        : await adminApi.createEducation(body)
+      setEducationRecords((items) => [
+        ...items.filter((item) => item.id !== payload.item.id),
+        payload.item,
+      ].sort((left, right) => left.display_order - right.display_order))
+      setEditingEducationId(null)
+      formElement.reset()
+      setSuccess(editingRecord
+        ? payload.item.is_published ? 'Education record published.' : 'Education record saved as a draft.'
+        : 'Education record created.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const deleteEducation = async (item) => {
+    const name = skillText(item.qualification) || item.institution
+    if (!window.confirm(`Delete the education record "${name}"?`)) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      await adminApi.deleteEducation(item.id)
+      setEducationRecords((items) => items.filter((record) => record.id !== item.id))
+      if (editingEducationId === item.id) setEditingEducationId(null)
+      setSuccess('Education record deleted.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveExperience = async (event) => {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const startDate = form.get('start_date') || null
+    const isCurrent = form.get('is_current') === 'on'
+    const endDate = isCurrent ? null : form.get('end_date') || null
+    if (startDate && endDate && endDate < startDate) {
+      setError('End date cannot be before the start date.')
+      return
+    }
+
+    const editingRecord = experienceRecords.find((item) => item.id === editingExperienceId)
+    const body = {
+      organization: String(form.get('organization') || '').trim(),
+      position: String(form.get('position') || '').trim(),
+      employment_type: String(form.get('employment_type') || '').trim() || null,
+      location: String(form.get('location') || '').trim() || null,
+      description: String(form.get('description') || '').trim(),
+      start_date: startDate,
+      end_date: endDate,
+      is_current: isCurrent,
+      is_published: form.get('is_published') === 'on',
+      display_order: Number(form.get('display_order') || 0),
+    }
+    if (!Number.isInteger(body.display_order) || body.display_order < 0) {
+      setError('Display order must be a non-negative whole number.')
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = editingRecord
+        ? await adminApi.updateExperience(editingRecord.id, body)
+        : await adminApi.createExperience(body)
+      setExperienceRecords((items) => [
+        ...items.filter((item) => item.id !== payload.item.id),
+        payload.item,
+      ].sort((left, right) => left.display_order - right.display_order))
+      setEditingExperienceId(null)
+      formElement.reset()
+      setSuccess(editingRecord
+        ? payload.item.is_published ? 'Experience record published.' : 'Experience record saved as a draft.'
+        : 'Experience record created.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const deleteExperience = async (item) => {
+    const name = skillText(item.position) || item.organization
+    if (!window.confirm(`Delete the experience record "${name}"?`)) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      await adminApi.deleteExperience(item.id)
+      setExperienceRecords((items) => items.filter((record) => record.id !== item.id))
+      if (editingExperienceId === item.id) setEditingExperienceId(null)
+      setSuccess('Experience record deleted.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reloadContentModule = async (moduleName) => {
+    setContentModuleLoading((loading) => ({ ...loading, [moduleName]: true }))
+    setContentModuleErrors((errors) => ({ ...errors, [moduleName]: '' }))
+    setError('')
+    try {
+      if (moduleName === 'services') {
+        const payload = await adminApi.services()
+        setServices(payload.items || [])
+      } else if (moduleName === 'blog') {
+        const [posts, categories] = await Promise.all([adminApi.blog(), adminApi.blogCategories()])
+        setBlogPosts(posts.items || [])
+        setBlogCategories(categories.items || [])
+      } else if (moduleName === 'testimonials') {
+        const payload = await adminApi.testimonials()
+        setTestimonials(payload.items || [])
+      }
+    } catch (requestError) {
+      setContentModuleErrors((errors) => ({ ...errors, [moduleName]: requestError.message }))
+    } finally {
+      setContentModuleLoading((loading) => ({ ...loading, [moduleName]: false }))
+    }
+  }
+
+  const saveService = async (event) => {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const editingRecord = services.find((item) => item.id === editingServiceId)
+    const displayOrder = Number(form.get('display_order') || 0)
+    if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+      setError('Display order must be a non-negative whole number.')
+      return
+    }
+    const body = {
+      title: localizedDraft(editingRecord?.title, String(form.get('title') || '').trim()),
+      slug: String(form.get('slug') || '').trim(),
+      description: localizedDraft(editingRecord?.description, String(form.get('description') || '').trim()),
+      icon: String(form.get('icon') || '').trim() || null,
+      is_active: form.get('is_active') === 'on',
+      display_order: displayOrder,
+    }
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = editingRecord
+        ? await adminApi.updateService(editingRecord.id, body)
+        : await adminApi.createService(body)
+      setServices((items) => [
+        ...items.filter((item) => item.id !== payload.item.id),
+        payload.item,
+      ].sort((left, right) => left.display_order - right.display_order))
+      setEditingServiceId(null)
+      formElement.reset()
+      setSuccess(editingRecord
+        ? payload.item.is_active ? 'Service saved and published.' : 'Service saved as a draft.'
+        : 'Service created.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const deleteService = async (item) => {
+    const title = skillText(item.title) || 'this service'
+    if (!window.confirm(`Delete "${title}"? This removes the service record but does not delete media.`)) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      await adminApi.deleteService(item.id)
+      setServices((items) => items.filter((record) => record.id !== item.id))
+      if (editingServiceId === item.id) setEditingServiceId(null)
+      setSuccess('Service deleted.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleServicePublication = async (item) => {
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = await adminApi.updateService(item.id, {
+        title: item.title,
+        slug: item.slug,
+        description: item.description,
+        icon: item.icon,
+        is_active: !item.is_active,
+        display_order: item.display_order,
+      })
+      setServices((items) => items.map((record) => record.id === item.id ? payload.item : record))
+      setSuccess(payload.item.is_active ? 'Service published.' : 'Service unpublished.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveBlogPost = async (event) => {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const editingRecord = blogPosts.find((item) => item.id === editingBlogId)
+    const body = {
+      title: localizedDraft(editingRecord?.title, String(form.get('title') || '').trim()),
+      slug: String(form.get('slug') || '').trim(),
+      excerpt: localizedDraft(editingRecord?.excerpt, String(form.get('excerpt') || '').trim()),
+      body: localizedDraft(editingRecord?.body, String(form.get('body') || '').trim()),
+      category_id: String(form.get('category_id') || '') || null,
+      cover_image_id: form.has('cover_image_id')
+        ? String(form.get('cover_image_id') || '') || null
+        : editingRecord?.cover_image_id || null,
+      status: String(form.get('status') || 'draft'),
+      seo_metadata: editingRecord?.seo_metadata || {},
+    }
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = editingRecord
+        ? await adminApi.updateBlogPost(editingRecord.id, body)
+        : await adminApi.createBlogPost(body)
+      const savedCategory = blogCategories.find((category) => category.id === payload.item.category_id)
+      const savedCover = media.find((item) => item.id === payload.item.cover_image_id)
+      const itemWithDelivery = {
+        ...editingRecord,
+        ...payload.item,
+        category_name: savedCategory?.name || (editingRecord?.category_id === payload.item.category_id
+          ? editingRecord.category_name
+          : null),
+        cover_url: savedCover?.public_url || (editingRecord?.cover_image_id === payload.item.cover_image_id
+          ? editingRecord.cover_url
+          : null),
+      }
+      setBlogPosts((items) => [
+        ...items.filter((item) => item.id !== payload.item.id),
+        itemWithDelivery,
+      ].sort((left, right) => new Date(right.created_at) - new Date(left.created_at)))
+      setEditingBlogId(null)
+      formElement.reset()
+      setSuccess(editingRecord
+        ? payload.item.status === 'published' ? 'Article saved and published.' : 'Article saved as a draft.'
+        : 'Article created.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const deleteBlogPost = async (item) => {
+    const title = skillText(item.title) || 'this article'
+    if (!window.confirm(`Delete "${title}"? Its cover image will remain in the Media Manager.`)) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      await adminApi.deleteBlogPost(item.id)
+      setBlogPosts((items) => items.filter((record) => record.id !== item.id))
+      if (editingBlogId === item.id) setEditingBlogId(null)
+      setSuccess('Article deleted.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleBlogPublication = async (item) => {
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const isPublic = item.status === 'published' && Boolean(item.published_at)
+      const status = isPublic ? 'draft' : 'published'
+      const payload = await adminApi.updateBlogPost(item.id, {
+        title: item.title,
+        slug: item.slug,
+        excerpt: item.excerpt,
+        body: item.body,
+        cover_image_id: item.cover_image_id,
+        category_id: item.category_id,
+        status,
+        seo_metadata: item.seo_metadata || {},
+      })
+      setBlogPosts((items) => items.map((record) => record.id === item.id
+        ? { ...record, ...payload.item }
+        : record))
+      setSuccess(status === 'published' ? 'Article published.' : 'Article unpublished.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveTestimonial = async (event) => {
+    event.preventDefault()
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const editingRecord = testimonials.find((item) => item.id === editingTestimonialId)
+    const displayOrder = Number(form.get('display_order') || 0)
+    if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+      setError('Display order must be a non-negative whole number.')
+      return
+    }
+    const body = {
+      person_name: String(form.get('person_name') || '').trim(),
+      person_position: String(form.get('person_position') || '').trim() || null,
+      organization: String(form.get('organization') || '').trim() || null,
+      message: localizedDraft(editingRecord?.message, String(form.get('message') || '').trim()),
+      photo_media_id: form.has('photo_media_id')
+        ? String(form.get('photo_media_id') || '') || null
+        : editingRecord?.photo_media_id || null,
+      is_approved: form.get('is_approved') === 'on',
+      is_published: form.get('is_published') === 'on',
+      display_order: displayOrder,
+    }
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = editingRecord
+        ? await adminApi.updateTestimonial(editingRecord.id, body)
+        : await adminApi.createTestimonial(body)
+      const savedPhoto = media.find((item) => item.id === payload.item.photo_media_id)
+      const itemWithPhoto = {
+        ...editingRecord,
+        ...payload.item,
+        photo_url: savedPhoto?.public_url || (editingRecord?.photo_media_id === payload.item.photo_media_id
+          ? editingRecord.photo_url
+          : null),
+      }
+      setTestimonials((items) => [
+        ...items.filter((item) => item.id !== payload.item.id),
+        itemWithPhoto,
+      ].sort((left, right) => left.display_order - right.display_order))
+      setEditingTestimonialId(null)
+      formElement.reset()
+      setSuccess(editingRecord
+        ? payload.item.is_approved && payload.item.is_published
+          ? 'Testimonial saved and published.'
+          : 'Testimonial saved; it remains private until approved and published.'
+        : 'Testimonial added as private until approved and published.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const deleteTestimonial = async (item) => {
+    if (!window.confirm(`Delete the testimonial from "${item.person_name}"?`)) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      await adminApi.deleteTestimonial(item.id)
+      setTestimonials((items) => items.filter((record) => record.id !== item.id))
+      if (editingTestimonialId === item.id) setEditingTestimonialId(null)
+      setSuccess('Testimonial deleted. Its profile image remains in the Media Manager.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleTestimonialPublication = async (item) => {
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const shouldPublish = !(item.is_approved && item.is_published)
+      const payload = await adminApi.updateTestimonial(item.id, {
+        person_name: item.person_name,
+        person_position: item.person_position,
+        organization: item.organization,
+        message: item.message,
+        photo_media_id: item.photo_media_id,
+        is_approved: shouldPublish ? true : item.is_approved,
+        is_published: shouldPublish,
+        display_order: item.display_order,
+      })
+      setTestimonials((items) => items.map((record) => record.id === item.id
+        ? { ...record, ...payload.item }
+        : record))
+      setSuccess(shouldPublish ? 'Testimonial approved and published.' : 'Testimonial unpublished.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveSiteSetting = async (event, setting) => {
+    event.preventDefault()
+    const valueText = new FormData(event.currentTarget).get('setting_value')
+    let value
+    try {
+      value = JSON.parse(String(valueText || ''))
+    } catch {
+      setError('Enter a valid JSON object for this public setting.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      const payload = await adminApi.updateSetting(setting.setting_key, value)
+      setSiteSettings((items) => items.map((item) => (
+        item.setting_key === payload.item.setting_key ? payload.item : item
+      )))
+      setSiteSettingDrafts((drafts) => ({
+        ...drafts,
+        [setting.setting_key]: JSON.stringify(payload.item.setting_value, null, 2),
+      }))
+      setSuccess(`${setting.setting_key} saved.`)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const updateContactStatus = async (message, status) => {
+    setBusy(true)
+    setContactLoadError('')
+    setSuccess('')
+    try {
+      await adminApi.updateContactMessageStatus(message.id, status)
+      setSuccess('Contact message status updated.')
+      setContactRefreshToken((value) => value + 1)
+    } catch (requestError) {
+      setContactLoadError(requestError.message)
     } finally {
       setBusy(false)
     }
@@ -1036,8 +1686,86 @@ export default function AdminDashboard() {
     }
   }
 
+  const resetCertificationEditor = () => {
+    setEditingCertificationId(null)
+    setCertificationDraft({})
+    setCertificateImageFile(null)
+    setCertificatePdfFile(null)
+    setCertificateImageMediaId('')
+    setCertificatePdfMediaId('')
+    setCertificateImagePreview(null)
+    setCertificatePdfPreview(null)
+    setPendingCertificationUploads({})
+    setCertUploadProgress(null)
+    setError('')
+    setSuccess('')
+  }
+
+  const selectCertificationUpload = (file, type) => {
+    const typeError = certificationUploadTypeError(file, type)
+    if (typeError) {
+      setError(typeError)
+      setPendingCertificationUploads((pending) => ({ ...pending, [type]: null }))
+      if (type === 'image') {
+        setCertificateImageFile(null)
+        setCertificateImagePreview(null)
+      } else {
+        setCertificatePdfFile(null)
+        setCertificatePdfPreview(null)
+      }
+      return
+    }
+
+    setError('')
+    setPendingCertificationUploads((pending) => ({ ...pending, [type]: null }))
+    if (type === 'image') {
+      setCertificateImageFile(file)
+      setCertificateImagePreview(file)
+      if (file && editingCertificationId) {
+        setCertificationDraft((draft) => ({ ...draft, clear_certificate_image: false }))
+      }
+    } else {
+      setCertificatePdfFile(file)
+      setCertificatePdfPreview(file)
+      if (file && editingCertificationId) {
+        setCertificationDraft((draft) => ({ ...draft, clear_certificate_pdf: false }))
+      }
+    }
+  }
+
+  const uploadCertificationFile = async (file, type, title, altText = '') => {
+    const fileKey = galleryFileKey(file)
+    setCertUploadProgress({ type, percent: 0 })
+    try {
+      const uploaded = await adminApi.uploadMedia(
+        file,
+        'certifications',
+        type === 'image' ? altText || title : title,
+        (percent) => setCertUploadProgress({ type, percent }),
+      )
+      const mediaId = uploaded.item?.id
+      if (!mediaId) throw new Error('The upload completed without a media record. Retry the upload.')
+      setPendingCertificationUploads((pending) => ({
+        ...pending,
+        [type]: { fileKey, mediaId },
+      }))
+      return mediaId
+    } finally {
+      setCertUploadProgress(null)
+    }
+  }
+
   const saveCertification = async (event) => {
     event.preventDefault()
+    if (busy) return
+    const fileTypeError = [
+      certificateImageFile && certificationUploadTypeError(certificateImageFile, 'image'),
+      certificatePdfFile && certificationUploadTypeError(certificatePdfFile, 'pdf'),
+    ].find(Boolean)
+    if (fileTypeError) {
+      setError(fileTypeError)
+      return
+    }
     const formElement = event.currentTarget
     const form = new FormData(formElement)
     const shouldPublishCertification = form.get('is_published') === 'on'
@@ -1045,15 +1773,17 @@ export default function AdminDashboard() {
     setError('')
     setSuccess('')
     try {
-      let imageMediaId = form.get('image_media_id') || null
-      let pdfMediaId = form.get('pdf_media_id') || null
+      let imageMediaId = certificateImageMediaId || form.get('image_media_id') || null
+      let pdfMediaId = certificatePdfMediaId || form.get('pdf_media_id') || null
       if (certificateImageFile) {
-        const uploaded = await adminApi.uploadMedia(certificateImageFile, 'certifications', form.get('name'))
-        imageMediaId = uploaded.item.id
+        imageMediaId = pendingCertificationUploads.image?.fileKey === galleryFileKey(certificateImageFile)
+          ? pendingCertificationUploads.image.mediaId
+          : await uploadCertificationFile(certificateImageFile, 'image', form.get('name'), form.get('image_alt_text'))
       }
       if (certificatePdfFile) {
-        const uploaded = await adminApi.uploadMedia(certificatePdfFile, 'certifications', form.get('name'))
-        pdfMediaId = uploaded.item.id
+        pdfMediaId = pendingCertificationUploads.pdf?.fileKey === galleryFileKey(certificatePdfFile)
+          ? pendingCertificationUploads.pdf.mediaId
+          : await uploadCertificationFile(certificatePdfFile, 'pdf', form.get('name'))
       }
       const name = String(form.get('name') || '').trim()
       const slug = String(form.get('slug') || name)
@@ -1064,6 +1794,7 @@ export default function AdminDashboard() {
         name,
         slug,
         issuing_organization: form.get('issuing_organization'),
+        category: form.get('category'),
         recipient_name: form.get('recipient_name'),
         credential_id: form.get('credential_id'),
         credential_url: form.get('credential_url'),
@@ -1080,9 +1811,9 @@ export default function AdminDashboard() {
         display_order: Number(form.get('display_order') || 0),
       })
       setCertifications((await adminApi.certifications()).items || [])
+      setBrokenCertificationIds([])
       formElement.reset()
-      setCertificateImageFile(null)
-      setCertificatePdfFile(null)
+      resetCertificationEditor()
       setSuccess(shouldPublishCertification ? 'Certification published.' : 'Certification saved as draft.')
     } catch (requestError) {
       setError(requestError.message)
@@ -1095,10 +1826,17 @@ export default function AdminDashboard() {
     setEditingCertificationId(certification.id)
     setCertificateImageFile(null)
     setCertificatePdfFile(null)
+    setCertificateImagePreview(null)
+    setCertificatePdfPreview(null)
+    setCertificateImageMediaId('')
+    setCertificatePdfMediaId('')
+    setPendingCertificationUploads({})
+    setCertUploadProgress(null)
     setCertificationDraft({
       name: typeof certification.name === 'string' ? certification.name : certification.name?.en || '',
       slug: certification.slug || '',
       issuing_organization: certification.issuing_organization || '',
+      category: certification.category || 'General',
       recipient_name: certification.recipient_name || '',
       credential_id: certification.credential_id || '',
       credential_url: certification.credential_url || '',
@@ -1112,6 +1850,11 @@ export default function AdminDashboard() {
       display_order: certification.display_order ?? 0,
       image_media_id: certification.image_media_id || null,
       pdf_media_id: certification.pdf_media_id || null,
+      image_url: certification.image_url || null,
+      pdf_url: certification.pdf_url || null,
+      image_alt_text: typeof certification.image_alt_text === 'string'
+        ? certification.image_alt_text
+        : certification.image_alt_text?.en || '',
       media_id: certification.media_id || null,
       original_image_media_id: certification.image_media_id || null,
       original_pdf_media_id: certification.pdf_media_id || null,
@@ -1122,7 +1865,15 @@ export default function AdminDashboard() {
 
   const saveCertificationEdit = async (event) => {
     event.preventDefault()
-    if (!editingCertificationId) return
+    if (!editingCertificationId || busy) return
+    const fileTypeError = [
+      certificateImageFile && certificationUploadTypeError(certificateImageFile, 'image'),
+      certificatePdfFile && certificationUploadTypeError(certificatePdfFile, 'pdf'),
+    ].find(Boolean)
+    if (fileTypeError) {
+      setError(fileTypeError)
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -1130,6 +1881,7 @@ export default function AdminDashboard() {
         name: certificationDraft.name,
         slug: certificationDraft.slug,
         issuing_organization: certificationDraft.issuing_organization,
+        category: certificationDraft.category,
         recipient_name: certificationDraft.recipient_name,
         credential_id: certificationDraft.credential_id,
         credential_url: certificationDraft.credential_url,
@@ -1149,35 +1901,30 @@ export default function AdminDashboard() {
         ? null
         : certificationDraft.pdf_media_id || null
       if (certificateImageFile) {
-        const uploaded = await adminApi.uploadMedia(certificateImageFile, 'certifications', certificationDraft.name)
-        imageMediaId = uploaded.item.id
+        imageMediaId = pendingCertificationUploads.image?.fileKey === galleryFileKey(certificateImageFile)
+          ? pendingCertificationUploads.image.mediaId
+          : await uploadCertificationFile(certificateImageFile, 'image', certificationDraft.name, certificationDraft.image_alt_text)
       }
       if (certificatePdfFile) {
-        const uploaded = await adminApi.uploadMedia(certificatePdfFile, 'certifications', certificationDraft.name)
-        pdfMediaId = uploaded.item.id
+        pdfMediaId = pendingCertificationUploads.pdf?.fileKey === galleryFileKey(certificatePdfFile)
+          ? pendingCertificationUploads.pdf.mediaId
+          : await uploadCertificationFile(certificatePdfFile, 'pdf', certificationDraft.name)
       }
-      payload.image_media_id = imageMediaId
-      payload.pdf_media_id = pdfMediaId
       const imageChanged = Boolean(certificateImageFile)
         || certificationDraft.clear_certificate_image
         || certificationDraft.image_media_id !== certificationDraft.original_image_media_id
       const pdfChanged = Boolean(certificatePdfFile)
         || certificationDraft.clear_certificate_pdf
         || certificationDraft.pdf_media_id !== certificationDraft.original_pdf_media_id
+      if (imageChanged) payload.image_media_id = imageMediaId
+      if (pdfChanged) payload.pdf_media_id = pdfMediaId
       if (imageChanged || pdfChanged) {
-        if (certificationDraft.media_id === certificationDraft.original_image_media_id) {
-          payload.media_id = imageMediaId || pdfMediaId
-        } else if (certificationDraft.media_id === certificationDraft.original_pdf_media_id) {
-          payload.media_id = pdfMediaId || imageMediaId
-        } else if (!certificationDraft.media_id) {
-          payload.media_id = imageMediaId || pdfMediaId
-        }
+        payload.media_id = imageMediaId || pdfMediaId || null
       }
       await adminApi.updateCertification(editingCertificationId, payload)
       setCertifications((await adminApi.certifications()).items || [])
-      setEditingCertificationId(null)
-      setCertificateImageFile(null)
-      setCertificatePdfFile(null)
+      setBrokenCertificationIds([])
+      resetCertificationEditor()
       setSuccess('Certification updated.')
     } catch (requestError) {
       setError(requestError.message)
@@ -1187,11 +1934,13 @@ export default function AdminDashboard() {
   }
 
   const toggleCertificationPublication = async (certification) => {
+    if (busy) return
     setBusy(true)
     setError('')
     try {
       await adminApi.updateCertification(certification.id, { is_published: !certification.is_published })
       setCertifications((await adminApi.certifications()).items || [])
+      setBrokenCertificationIds([])
       setSuccess(certification.is_published ? 'Certification unpublished.' : 'Certification published.')
     } catch (requestError) {
       setError(requestError.message)
@@ -1201,12 +1950,15 @@ export default function AdminDashboard() {
   }
 
   const deleteCertification = async (certification) => {
-    if (!window.confirm(`Delete "${typeof certification.name === 'string' ? certification.name : certification.name?.en}"?`)) return
+    if (busy) return
+    if (!window.confirm(`Delete "${certificationTitle(certification)}"? The certification record will be removed; its media files will remain in the Media Library.`)) return
     setBusy(true)
     setError('')
     try {
       await adminApi.deleteCertification(certification.id)
       setCertifications((items) => items.filter((item) => item.id !== certification.id))
+      setBrokenCertificationIds((ids) => ids.filter((id) => id !== certification.id))
+      if (editingCertificationId === certification.id) resetCertificationEditor()
       setSuccess('Certification deleted.')
     } catch (requestError) {
       setError(requestError.message)
@@ -1214,6 +1966,38 @@ export default function AdminDashboard() {
       setBusy(false)
     }
   }
+
+  const savedCertificationSummary = certificationStats(certifications)
+  const brokenImageCount = certifications.filter((certification) => (
+    hasCertificateDelivery(certification)
+    && brokenCertificationIds.includes(certification.id)
+    && !certification.pdf_delivery_available
+    && !certification.pdf_url
+  )).length
+  const brokenPublishedImageCount = certifications.filter((certification) => (
+    certification.is_published
+    && hasCertificateDelivery(certification)
+    && brokenCertificationIds.includes(certification.id)
+    && !certification.pdf_delivery_available
+    && !certification.pdf_url
+  )).length
+  const certificationSummary = {
+    ...savedCertificationSummary,
+    published: Math.max(0, savedCertificationSummary.published - brokenPublishedImageCount),
+    missingDocuments: savedCertificationSummary.missingDocuments + brokenImageCount,
+  }
+  const certificationCategories = [...new Set(certifications.map((item) => item.category || 'General'))].sort()
+  const certificationIssueYears = [...new Set(certifications
+    .map((item) => String(item.issue_date || '').slice(0, 4))
+    .filter((year) => /^\d{4}$/.test(year)))].sort((left, right) => right.localeCompare(left))
+  const visibleCertifications = filterCertifications(certifications, {
+    query: certQuery,
+    status: certStatusFilter,
+    category: certCategoryFilter,
+    issueYear: certIssueYearFilter,
+    expiration: certExpirationFilter,
+    sort: certSort,
+  })
 
   const uploadMedia = async (event) => {
     event.preventDefault()
@@ -1791,17 +2575,29 @@ export default function AdminDashboard() {
     ['profile', 'Profile', <Users key="profile-icon" />],
     ['skills', 'Skills', <Plus key="skills-icon" />],
     ['projects', 'Projects', <FolderKanban key="projects-icon" />],
+    ['services', 'Services', <BriefcaseBusiness key="services-icon" />],
+    ['education', 'Education', <GraduationCap key="education-icon" />],
+    ['experience', 'Experience', <BriefcaseBusiness key="experience-icon" />],
     ['certifications', 'Certifications', <ShieldCheck key="certifications-icon" />],
+    ['blog', 'Blog', <FileText key="blog-icon" />],
+    ['testimonials', 'Testimonials', <Users key="testimonials-icon" />],
     ['media', 'Media', <Upload key="media-icon" />],
+    ['contacts', 'Contact inbox', <Mail key="contacts-icon" />],
     ['notifications', 'Notifications', <Bell key="notifications-icon" />],
     ['messages', 'Messages', <Mail key="messages-icon" />],
     ['cv', 'CV', <FileText key="cv-icon" />],
+    ['settings', 'Settings', <Settings key="settings-icon" />],
     ['security', 'Security', <ShieldCheck key="security-icon" />],
   ]
   const tabs = allTabs.filter(([id]) => canViewAdminTab(admin, id))
   const canUpdateProfile = hasAdminPermission(admin, 'profile.update')
   const editingSkill = skills.find((skill) => skill.id === editingSkillId) || null
   const editingProject = projects.find((project) => project.id === editingProjectId) || null
+  const editingEducation = educationRecords.find((item) => item.id === editingEducationId) || null
+  const editingExperience = experienceRecords.find((item) => item.id === editingExperienceId) || null
+  const editingService = services.find((item) => item.id === editingServiceId) || null
+  const editingBlogPost = blogPosts.find((item) => item.id === editingBlogId) || null
+  const editingTestimonial = testimonials.find((item) => item.id === editingTestimonialId) || null
   const filteredSkillRecords = skills.filter((skill) => {
     if (skillCategoryFilter && skill.category_id !== skillCategoryFilter) return false
     const query = skillQuery.trim().toLocaleLowerCase()
@@ -1811,6 +2607,62 @@ export default function AdminDashboard() {
       skillText(skill.description),
       skillText(skill.category_name),
     ].some((value) => value.toLocaleLowerCase().includes(query))
+  })
+  const filteredEducationRecords = educationRecords.filter((item) => {
+    const query = educationQuery.trim().toLocaleLowerCase()
+    const matchesQuery = !query || [
+      item.institution,
+      skillText(item.qualification),
+      skillText(item.field_of_study),
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    return matchesQuery && (educationStatusFilter === 'all'
+      || (educationStatusFilter === 'published' ? item.is_published : !item.is_published))
+  })
+  const filteredExperienceRecords = experienceRecords.filter((item) => {
+    const query = experienceQuery.trim().toLocaleLowerCase()
+    const matchesQuery = !query || [
+      item.organization,
+      skillText(item.position),
+      item.employment_type,
+      item.location,
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    return matchesQuery && (experienceStatusFilter === 'all'
+      || (experienceStatusFilter === 'published' ? item.is_published : !item.is_published))
+  })
+  const filteredServices = services.filter((item) => {
+    const query = serviceQuery.trim().toLocaleLowerCase()
+    const matchesQuery = !query || [
+      skillText(item.title),
+      item.slug,
+      skillText(item.description),
+      item.icon,
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    return matchesQuery && (serviceStatusFilter === 'all'
+      || (serviceStatusFilter === 'published' ? item.is_active : !item.is_active))
+  })
+  const filteredBlogPosts = blogPosts.filter((item) => {
+    const query = blogQuery.trim().toLocaleLowerCase()
+    const matchesQuery = !query || [
+      skillText(item.title),
+      item.slug,
+      skillText(item.excerpt),
+      skillText(item.body),
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    return matchesQuery
+      && (blogStatusFilter === 'all' || item.status === blogStatusFilter)
+      && (blogCategoryFilter === 'all' || item.category_id === blogCategoryFilter)
+  })
+  const filteredTestimonials = testimonials.filter((item) => {
+    const query = testimonialQuery.trim().toLocaleLowerCase()
+    const matchesQuery = !query || [
+      item.person_name,
+      item.person_position,
+      item.organization,
+      skillText(item.message),
+    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
+    const isPublic = item.is_approved && item.is_published
+    return matchesQuery && (testimonialStatusFilter === 'all'
+      || (testimonialStatusFilter === 'published' ? isPublic : !isPublic))
   })
   const filteredMedia = media.filter((item) => {
     const fileName = `${item.original_name || ''} ${item.file_name || ''}`.toLowerCase()
@@ -2068,6 +2920,437 @@ export default function AdminDashboard() {
           </form>
         )}
 
+        {tab === 'services' && (
+          <div className="admin-record-workspace">
+            <form className="admin-editor" key={editingService?.id || 'new-service'} onSubmit={saveService}>
+              <h2>{editingService ? 'Edit service' : 'Add service'}</h2>
+              <label>Service title <span aria-hidden="true">*</span>
+                <input name="title" required maxLength="255" defaultValue={skillText(editingService?.title)} />
+              </label>
+              <label>URL slug <span aria-hidden="true">*</span>
+                <input name="slug" required maxLength="150" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." defaultValue={editingService?.slug || ''} />
+              </label>
+              <label>Short description<textarea name="description" maxLength="5000" defaultValue={skillText(editingService?.description)} /></label>
+              <div className="admin-editor-grid">
+                <label>Icon name<input name="icon" maxLength="120" defaultValue={editingService?.icon || ''} placeholder="Optional existing icon name" /></label>
+                <label>Display order<input name="display_order" type="number" min="0" step="1" defaultValue={editingService?.display_order ?? 0} /></label>
+              </div>
+              <label className="admin-checkbox">
+                <input name="is_active" type="checkbox" defaultChecked={editingService?.is_active || false} />
+                Published on the public services page
+              </label>
+              <div className="admin-skill-form-actions">
+                <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : editingService ? 'Save changes' : 'Save service'}</button>
+                <button className="button button-secondary" type="button" disabled={busy} onClick={(event) => {
+                  const form = new FormData(event.currentTarget.form)
+                  setContentPreview({
+                    type: 'service',
+                    title: String(form.get('title') || ''),
+                    description: String(form.get('description') || ''),
+                    icon: String(form.get('icon') || ''),
+                  })
+                }}>Preview</button>
+                {editingService && <button className="button button-secondary" type="button" disabled={busy} onClick={() => setEditingServiceId(null)}>Cancel edit</button>}
+              </div>
+            </form>
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Services</h2><p>Only active services are shown on the public portfolio.</p></div>
+                <span className="admin-skill-count">{filteredServices.length} of {services.length}</span>
+              </div>
+              {contentModuleLoading.services && <p className="admin-empty-state" role="status">Loading services…</p>}
+              {contentModuleErrors.services && <p className="admin-error" role="alert">{contentModuleErrors.services} <button type="button" className="admin-row-action" onClick={() => reloadContentModule('services')}>Retry</button></p>}
+              <div className="admin-record-filters">
+                <label><Search aria-hidden="true" /><input type="search" value={serviceQuery} onChange={(event) => setServiceQuery(event.target.value)} placeholder="Search title, slug, or description" aria-label="Search services" /></label>
+                <label><span>Publication</span><select value={serviceStatusFilter} onChange={(event) => setServiceStatusFilter(event.target.value)}><option value="all">All services</option><option value="published">Published</option><option value="draft">Draft</option></select></label>
+              </div>
+              <div className="admin-skill-table-wrap">
+                <table className="admin-skill-table">
+                  <thead><tr><th>Service</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {filteredServices.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{skillText(item.title)}</strong><small>/{item.slug}</small><small>{skillText(item.description) || 'No description'}</small></td>
+                        <td>{item.display_order}</td>
+                        <td><span className={`admin-skill-status${item.is_active ? ' is-published' : ''}`}>{item.is_active ? 'Published' : 'Draft'}</span></td>
+                        <td><div className="admin-skill-actions">
+                          <button type="button" className="admin-row-action" onClick={() => setContentPreview({ type: 'service', title: skillText(item.title), description: skillText(item.description), icon: item.icon })}><Eye /> Preview</button>
+                          <button type="button" className="admin-row-action" onClick={() => setEditingServiceId(item.id)} disabled={busy}><Pencil /> Edit</button>
+                          <button type="button" className="admin-row-action" onClick={() => toggleServicePublication(item)} disabled={busy}>{item.is_active ? 'Unpublish' : 'Publish'}</button>
+                          <button type="button" className="admin-row-action is-danger" onClick={() => deleteService(item)} disabled={busy}><Trash2 /> Delete</button>
+                        </div></td>
+                      </tr>
+                    ))}
+                    {filteredServices.length === 0 && !contentModuleLoading.services && !contentModuleErrors.services && <tr><td colSpan="4"><p className="admin-empty-state">{serviceQuery || serviceStatusFilter !== 'all' ? 'No services match these filters.' : 'No services have been added yet.'}</p></td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'blog' && (
+          <div className="admin-record-workspace">
+            <form className="admin-editor" key={editingBlogPost?.id || 'new-blog-post'} onSubmit={saveBlogPost}>
+              <h2>{editingBlogPost ? 'Edit article' : 'Add article'}</h2>
+              <label>Title <span aria-hidden="true">*</span>
+                <input name="title" required maxLength="255" defaultValue={skillText(editingBlogPost?.title)} />
+              </label>
+              <label>URL slug <span aria-hidden="true">*</span>
+                <input name="slug" required maxLength="180" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="Use lowercase letters, numbers, and hyphens." defaultValue={editingBlogPost?.slug || ''} />
+              </label>
+              <label>Summary<textarea name="excerpt" maxLength="5000" defaultValue={skillText(editingBlogPost?.excerpt)} /></label>
+              <label>Article content <span aria-hidden="true">*</span>
+                <textarea name="body" required maxLength="100000" rows="12" defaultValue={skillText(editingBlogPost?.body)} />
+              </label>
+              <div className="admin-editor-grid">
+                <label>Category
+                  <select name="category_id" defaultValue={editingBlogPost?.category_id || ''}>
+                    <option value="">No category</option>
+                    {blogCategories.filter((category) => category.is_active || category.id === editingBlogPost?.category_id).map((category) => (
+                      <option key={category.id} value={category.id}>{skillText(category.name) || category.slug}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>Publication status
+                  <select name="status" defaultValue={editingBlogPost?.status || 'draft'}>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </label>
+              </div>
+              {hasAdminPermission(admin, 'media.manage') && (
+                <label>Cover image
+                  <select name="cover_image_id" defaultValue={editingBlogPost?.cover_image_id || ''}>
+                    <option value="">No cover image</option>
+                    {media.filter((item) => item.resource_type === 'image' && item.mime_type?.startsWith('image/')).map((item) => (
+                      <option key={item.id} value={item.id}>{item.original_name || item.file_name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {editingBlogPost?.published_at && <p className="admin-form-hint">Published {new Date(editingBlogPost.published_at).toLocaleString()}. Publishing a draft sets its publication time automatically; scheduled publication is not supported by the existing schema.</p>}
+              <div className="admin-skill-form-actions">
+                <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : editingBlogPost ? 'Save changes' : 'Save article'}</button>
+                <button className="button button-secondary" type="button" disabled={busy} onClick={(event) => {
+                  const form = new FormData(event.currentTarget.form)
+                  const coverId = String(form.get('cover_image_id') || editingBlogPost?.cover_image_id || '')
+                  const cover = media.find((item) => item.id === coverId)
+                  setContentPreview({
+                    type: 'blog',
+                    title: String(form.get('title') || ''),
+                    description: String(form.get('excerpt') || ''),
+                    body: String(form.get('body') || ''),
+                    image: cover?.public_url || editingBlogPost?.cover_url || '',
+                  })
+                }}>Preview</button>
+                {editingBlogPost && <button className="button button-secondary" type="button" disabled={busy} onClick={() => setEditingBlogId(null)}>Cancel edit</button>}
+              </div>
+            </form>
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Articles</h2><p>Only published posts with a publication date appear publicly.</p></div>
+                <span className="admin-skill-count">{filteredBlogPosts.length} of {blogPosts.length}</span>
+              </div>
+              {contentModuleLoading.blog && <p className="admin-empty-state" role="status">Loading articles and categories…</p>}
+              {contentModuleErrors.blog && <p className="admin-error" role="alert">{contentModuleErrors.blog} <button type="button" className="admin-row-action" onClick={() => reloadContentModule('blog')}>Retry</button></p>}
+              <div className="admin-record-filters">
+                <label><Search aria-hidden="true" /><input type="search" value={blogQuery} onChange={(event) => setBlogQuery(event.target.value)} placeholder="Search title, slug, or content" aria-label="Search blog articles" /></label>
+                <label><span>Publication</span><select value={blogStatusFilter} onChange={(event) => setBlogStatusFilter(event.target.value)}><option value="all">All articles</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+                <label><span>Category</span><select value={blogCategoryFilter} onChange={(event) => setBlogCategoryFilter(event.target.value)}><option value="all">All categories</option>{blogCategories.map((category) => <option key={category.id} value={category.id}>{skillText(category.name) || category.slug}</option>)}</select></label>
+              </div>
+              <div className="admin-skill-table-wrap">
+                <table className="admin-skill-table">
+                  <thead><tr><th>Article</th><th>Category</th><th>Status</th><th>Published</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {filteredBlogPosts.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{skillText(item.title)}</strong><small>/{item.slug}</small><small>{skillText(item.excerpt)}</small></td>
+                        <td>{skillText(item.category_name) || '—'}</td>
+                        <td><span className={`admin-skill-status${item.status === 'published' && item.published_at ? ' is-published' : ''}`}>{item.status === 'published' && !item.published_at ? 'Published · not visible' : item.status}</span></td>
+                        <td>{item.published_at ? new Date(item.published_at).toLocaleDateString() : '—'}</td>
+                        <td><div className="admin-skill-actions">
+                          <button type="button" className="admin-row-action" onClick={() => setContentPreview({ type: 'blog', title: skillText(item.title), description: skillText(item.excerpt), body: skillText(item.body), image: item.cover_url || '' })}><Eye /> Preview</button>
+                          {item.status === 'published' && item.published_at && <a className="admin-row-action" href={`/blog/${encodeURIComponent(item.slug)}`} target="_blank" rel="noopener noreferrer"><ExternalLink /> Public</a>}
+                          <button type="button" className="admin-row-action" onClick={() => setEditingBlogId(item.id)} disabled={busy}><Pencil /> Edit</button>
+                          <button type="button" className="admin-row-action" onClick={() => toggleBlogPublication(item)} disabled={busy}>{item.status === 'published' && item.published_at ? 'Unpublish' : 'Publish'}</button>
+                          <button type="button" className="admin-row-action is-danger" onClick={() => deleteBlogPost(item)} disabled={busy}><Trash2 /> Delete</button>
+                        </div></td>
+                      </tr>
+                    ))}
+                    {filteredBlogPosts.length === 0 && !contentModuleLoading.blog && !contentModuleErrors.blog && <tr><td colSpan="5"><p className="admin-empty-state">{blogQuery || blogStatusFilter !== 'all' || blogCategoryFilter !== 'all' ? 'No articles match these filters.' : 'No blog articles have been added yet.'}</p></td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'testimonials' && (
+          <div className="admin-record-workspace">
+            <form className="admin-editor" key={editingTestimonial?.id || 'new-testimonial'} onSubmit={saveTestimonial}>
+              <h2>{editingTestimonial ? 'Edit testimonial' : 'Add testimonial'}</h2>
+              <label>Person's name <span aria-hidden="true">*</span>
+                <input name="person_name" required maxLength="200" defaultValue={editingTestimonial?.person_name || ''} />
+              </label>
+              <div className="admin-editor-grid">
+                <label>Role or position<input name="person_position" maxLength="200" defaultValue={editingTestimonial?.person_position || ''} /></label>
+                <label>Organization<input name="organization" maxLength="200" defaultValue={editingTestimonial?.organization || ''} /></label>
+              </div>
+              <label>Testimonial <span aria-hidden="true">*</span>
+                <textarea name="message" required maxLength="10000" rows="6" defaultValue={skillText(editingTestimonial?.message)} />
+              </label>
+              {hasAdminPermission(admin, 'media.manage') && (
+                <label>Profile image
+                  <select name="photo_media_id" defaultValue={editingTestimonial?.photo_media_id || ''}>
+                    <option value="">No profile image</option>
+                    {media.filter((item) => item.resource_type === 'image' && item.mime_type?.startsWith('image/')).map((item) => (
+                      <option key={item.id} value={item.id}>{item.original_name || item.file_name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div className="admin-editor-grid">
+                <label>Display order<input name="display_order" type="number" min="0" step="1" defaultValue={editingTestimonial?.display_order ?? 0} /></label>
+                <div className="admin-record-checkboxes">
+                  <label className="admin-checkbox"><input name="is_approved" type="checkbox" defaultChecked={editingTestimonial?.is_approved || false} /> Approved</label>
+                  <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked={editingTestimonial?.is_published || false} /> Published publicly</label>
+                </div>
+              </div>
+              <p className="admin-form-hint">A testimonial is public only when both approved and published. Add only genuine feedback.</p>
+              <div className="admin-skill-form-actions">
+                <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : editingTestimonial ? 'Save changes' : 'Save testimonial'}</button>
+                <button className="button button-secondary" type="button" disabled={busy} onClick={(event) => {
+                  const form = new FormData(event.currentTarget.form)
+                  const photoId = String(form.get('photo_media_id') || editingTestimonial?.photo_media_id || '')
+                  const photo = media.find((item) => item.id === photoId)
+                  setContentPreview({
+                    type: 'testimonial',
+                    title: String(form.get('person_name') || ''),
+                    description: [String(form.get('person_position') || ''), String(form.get('organization') || '')].filter(Boolean).join(' · '),
+                    body: String(form.get('message') || ''),
+                    image: photo?.public_url || editingTestimonial?.photo_url || '',
+                  })
+                }}>Preview</button>
+                {editingTestimonial && <button className="button button-secondary" type="button" disabled={busy} onClick={() => setEditingTestimonialId(null)}>Cancel edit</button>}
+              </div>
+            </form>
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Testimonials</h2><p>Only approved and published testimonials appear on the public portfolio.</p></div>
+                <span className="admin-skill-count">{filteredTestimonials.length} of {testimonials.length}</span>
+              </div>
+              {contentModuleLoading.testimonials && <p className="admin-empty-state" role="status">Loading testimonials…</p>}
+              {contentModuleErrors.testimonials && <p className="admin-error" role="alert">{contentModuleErrors.testimonials} <button type="button" className="admin-row-action" onClick={() => reloadContentModule('testimonials')}>Retry</button></p>}
+              <div className="admin-record-filters">
+                <label><Search aria-hidden="true" /><input type="search" value={testimonialQuery} onChange={(event) => setTestimonialQuery(event.target.value)} placeholder="Search person, role, or testimonial" aria-label="Search testimonials" /></label>
+                <label><span>Visibility</span><select value={testimonialStatusFilter} onChange={(event) => setTestimonialStatusFilter(event.target.value)}><option value="all">All testimonials</option><option value="published">Published</option><option value="draft">Private</option></select></label>
+              </div>
+              <div className="admin-skill-table-wrap">
+                <table className="admin-skill-table">
+                  <thead><tr><th>Person</th><th>Testimonial</th><th>Approval / publication</th><th>Order</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {filteredTestimonials.map((item) => {
+                      const isPublic = item.is_approved && item.is_published
+                      return (
+                        <tr key={item.id}>
+                          <td><strong>{item.person_name}</strong><small>{[item.person_position, item.organization].filter(Boolean).join(' · ') || 'No role or organization'}</small></td>
+                          <td>{skillText(item.message)}</td>
+                          <td><span className={`admin-skill-status${isPublic ? ' is-published' : ''}`}>{isPublic ? 'Published' : item.is_approved ? 'Approved · private' : 'Needs approval'}</span></td>
+                          <td>{item.display_order}</td>
+                          <td><div className="admin-skill-actions">
+                            <button type="button" className="admin-row-action" onClick={() => setContentPreview({ type: 'testimonial', title: item.person_name, description: [item.person_position, item.organization].filter(Boolean).join(' · '), body: skillText(item.message), image: item.photo_url || '' })}><Eye /> Preview</button>
+                            <button type="button" className="admin-row-action" onClick={() => setEditingTestimonialId(item.id)} disabled={busy}><Pencil /> Edit</button>
+                            <button type="button" className="admin-row-action" onClick={() => toggleTestimonialPublication(item)} disabled={busy}>{isPublic ? 'Unpublish' : item.is_approved ? 'Publish' : 'Approve & publish'}</button>
+                            <button type="button" className="admin-row-action is-danger" onClick={() => deleteTestimonial(item)} disabled={busy}><Trash2 /> Delete</button>
+                          </div></td>
+                        </tr>
+                      )
+                    })}
+                    {filteredTestimonials.length === 0 && !contentModuleLoading.testimonials && !contentModuleErrors.testimonials && <tr><td colSpan="5"><p className="admin-empty-state">{testimonialQuery || testimonialStatusFilter !== 'all' ? 'No testimonials match these filters.' : 'No testimonials have been added. Only add genuine feedback.'}</p></td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'education' && (
+          <div className="admin-record-workspace">
+            <form className="admin-editor" key={editingEducation?.id || 'new-education'} onSubmit={saveEducation}>
+              <h2>{editingEducation ? 'Edit education' : 'Add education'}</h2>
+              <label>Institution <span aria-hidden="true">*</span>
+                <input name="institution" required maxLength="255" defaultValue={editingEducation?.institution || ''} />
+              </label>
+              <div className="admin-editor-grid">
+                <label>Qualification <span aria-hidden="true">*</span>
+                  <input name="qualification" required maxLength="255" defaultValue={skillText(editingEducation?.qualification)} />
+                </label>
+                <label>Field of study
+                  <input name="field_of_study" maxLength="255" defaultValue={skillText(editingEducation?.field_of_study)} />
+                </label>
+              </div>
+              <div className="admin-editor-grid">
+                <label>Start date<input name="start_date" type="date" defaultValue={dateInputValue(editingEducation?.start_date)} /></label>
+                <label>Completion date<input name="end_date" type="date" defaultValue={dateInputValue(editingEducation?.end_date)} /></label>
+              </div>
+              <div className="admin-editor-grid">
+                <label>Grade or result<input name="grade" maxLength="80" defaultValue={editingEducation?.grade || ''} /></label>
+                <label>Display order<input name="display_order" type="number" min="0" step="1" defaultValue={editingEducation?.display_order ?? 0} /></label>
+              </div>
+              <label>Description<textarea name="description" maxLength="5000" defaultValue={skillText(editingEducation?.description)} /></label>
+              {hasAdminPermission(admin, 'media.manage') && (
+                <label>Associated certificate document
+                  <select name="certificate_media_id" defaultValue={editingEducation?.certificate_media_id || ''}>
+                    <option value="">No certificate linked</option>
+                    {media.filter((item) => item.resource_type === 'image' || item.resource_type === 'document').map((item) => (
+                      <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label className="admin-checkbox">
+                <input name="is_published" type="checkbox" defaultChecked={editingEducation?.is_published || false} />
+                Published on public portfolio
+              </label>
+              <div className="admin-skill-form-actions">
+                <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : editingEducation ? 'Save changes' : 'Save education'}</button>
+                {editingEducation && <button className="button button-secondary" type="button" disabled={busy} onClick={() => setEditingEducationId(null)}>Cancel edit</button>}
+              </div>
+            </form>
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Education records</h2><p>Manage qualifications, date ranges, certificate links, and publication.</p></div>
+                <span className="admin-skill-count">{filteredEducationRecords.length} of {educationRecords.length}</span>
+              </div>
+              <div className="admin-record-filters">
+                <label><Search aria-hidden="true" /><input type="search" value={educationQuery} onChange={(event) => setEducationQuery(event.target.value)} placeholder="Search institution or qualification" aria-label="Search education records" /></label>
+                <label><span>Publication</span><select value={educationStatusFilter} onChange={(event) => setEducationStatusFilter(event.target.value)}><option value="all">All records</option><option value="published">Published</option><option value="draft">Draft</option></select></label>
+              </div>
+              <div className="admin-skill-table-wrap">
+                <table className="admin-skill-table">
+                  <thead><tr><th>Qualification</th><th>Institution</th><th>Dates</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {filteredEducationRecords.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{skillText(item.qualification) || 'Untitled qualification'}</strong><small>{skillText(item.field_of_study) || 'No field specified'}</small></td>
+                        <td>{item.institution}</td>
+                        <td>{dateInputValue(item.start_date) || '—'}{item.start_date && item.end_date ? ' – ' : ''}{dateInputValue(item.end_date) || (item.start_date ? 'Present' : '')}</td>
+                        <td><span className={`admin-skill-status${item.is_published ? ' is-published' : ''}`}>{item.is_published ? 'Published' : 'Draft'}</span></td>
+                        <td><div className="admin-skill-actions"><button type="button" className="admin-row-action" onClick={() => setEditingEducationId(item.id)} disabled={busy}><Pencil /> Edit</button><button type="button" className="admin-row-action is-danger" onClick={() => deleteEducation(item)} disabled={busy}><Trash2 /> Delete</button></div></td>
+                      </tr>
+                    ))}
+                    {filteredEducationRecords.length === 0 && <tr><td colSpan="5"><p className="admin-empty-state">{educationQuery || educationStatusFilter !== 'all' ? 'No education records match these filters.' : 'No education records have been added yet.'}</p></td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'experience' && (
+          <div className="admin-record-workspace">
+            <form className="admin-editor" key={editingExperience?.id || 'new-experience'} onSubmit={saveExperience}>
+              <h2>{editingExperience ? 'Edit experience' : 'Add experience'}</h2>
+              <label>Organization <span aria-hidden="true">*</span>
+                <input name="organization" required maxLength="200" defaultValue={editingExperience?.organization || ''} />
+              </label>
+              <div className="admin-editor-grid">
+                <label>Position <span aria-hidden="true">*</span>
+                  <input name="position" required maxLength="255" defaultValue={skillText(editingExperience?.position)} />
+                </label>
+                <label>Employment type
+                  <input name="employment_type" maxLength="60" defaultValue={editingExperience?.employment_type || ''} placeholder="Full-time, contract, internship…" />
+                </label>
+              </div>
+              <label>Location<input name="location" maxLength="200" defaultValue={editingExperience?.location || ''} /></label>
+              <div className="admin-editor-grid">
+                <label>Start date<input name="start_date" type="date" defaultValue={dateInputValue(editingExperience?.start_date)} /></label>
+                <label>End date<input name="end_date" type="date" defaultValue={dateInputValue(editingExperience?.end_date)} disabled={editingExperience?.is_current || undefined} /></label>
+              </div>
+              <label>Description<textarea name="description" maxLength="5000" defaultValue={skillText(editingExperience?.description)} /></label>
+              <div className="admin-editor-grid">
+                <label>Display order<input name="display_order" type="number" min="0" step="1" defaultValue={editingExperience?.display_order ?? 0} /></label>
+                <div className="admin-record-checkboxes">
+                  <label className="admin-checkbox"><input name="is_current" type="checkbox" defaultChecked={editingExperience?.is_current || false} onChange={(event) => {
+                    const endDateInput = event.currentTarget.form?.elements.namedItem('end_date')
+                    if (endDateInput instanceof HTMLInputElement) {
+                      endDateInput.disabled = event.target.checked
+                      if (event.target.checked) endDateInput.value = ''
+                    }
+                  }} /> Current position</label>
+                  <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked={editingExperience?.is_published || false} /> Published on public portfolio</label>
+                </div>
+              </div>
+              <div className="admin-skill-form-actions">
+                <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : editingExperience ? 'Save changes' : 'Save experience'}</button>
+                {editingExperience && <button className="button button-secondary" type="button" disabled={busy} onClick={() => setEditingExperienceId(null)}>Cancel edit</button>}
+              </div>
+            </form>
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Experience records</h2><p>Manage positions, date ranges, current status, and publication.</p></div>
+                <span className="admin-skill-count">{filteredExperienceRecords.length} of {experienceRecords.length}</span>
+              </div>
+              <div className="admin-record-filters">
+                <label><Search aria-hidden="true" /><input type="search" value={experienceQuery} onChange={(event) => setExperienceQuery(event.target.value)} placeholder="Search organization or position" aria-label="Search experience records" /></label>
+                <label><span>Publication</span><select value={experienceStatusFilter} onChange={(event) => setExperienceStatusFilter(event.target.value)}><option value="all">All records</option><option value="published">Published</option><option value="draft">Draft</option></select></label>
+              </div>
+              <div className="admin-skill-table-wrap">
+                <table className="admin-skill-table">
+                  <thead><tr><th>Position</th><th>Organization</th><th>Dates</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    {filteredExperienceRecords.map((item) => (
+                      <tr key={item.id}>
+                        <td><strong>{skillText(item.position) || 'Untitled position'}</strong><small>{item.employment_type || 'Employment type not set'}</small></td>
+                        <td>{item.organization}</td>
+                        <td>{dateInputValue(item.start_date) || '—'}{item.start_date && (item.end_date || item.is_current) ? ' – ' : ''}{item.is_current ? 'Present' : dateInputValue(item.end_date)}</td>
+                        <td><span className={`admin-skill-status${item.is_published ? ' is-published' : ''}`}>{item.is_published ? 'Published' : 'Draft'}</span></td>
+                        <td><div className="admin-skill-actions"><button type="button" className="admin-row-action" onClick={() => setEditingExperienceId(item.id)} disabled={busy}><Pencil /> Edit</button><button type="button" className="admin-row-action is-danger" onClick={() => deleteExperience(item)} disabled={busy}><Trash2 /> Delete</button></div></td>
+                      </tr>
+                    ))}
+                    {filteredExperienceRecords.length === 0 && <tr><td colSpan="5"><p className="admin-empty-state">{experienceQuery || experienceStatusFilter !== 'all' ? 'No experience records match these filters.' : 'No experience records have been added yet.'}</p></td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'settings' && (
+          <section className="admin-settings-workspace">
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Public portfolio settings</h2><p>Only allowlisted public settings are shown here. Secrets and server credentials are not exposed.</p></div>
+              </div>
+              {siteSettings.length ? (
+                <div className="admin-settings-list">
+                  {siteSettings.map((setting) => (
+                    <form className="admin-setting-card" key={setting.setting_key} onSubmit={(event) => saveSiteSetting(event, setting)}>
+                      <div><h3>{setting.setting_key}</h3><p>{setting.description || 'Public portfolio setting'}</p></div>
+                      <label>JSON value
+                        <textarea
+                          name="setting_value"
+                          rows="5"
+                          spellCheck="false"
+                          aria-label={`${setting.setting_key} JSON value`}
+                          value={siteSettingDrafts[setting.setting_key] ?? JSON.stringify(setting.setting_value, null, 2)}
+                          onChange={(event) => setSiteSettingDrafts((drafts) => ({
+                            ...drafts,
+                            [setting.setting_key]: event.target.value,
+                          }))}
+                        />
+                      </label>
+                      <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save setting'}</button>
+                    </form>
+                  ))}
+                </div>
+              ) : <p className="admin-empty-state">No public settings are currently configured.</p>}
+            </div>
+          </section>
+        )}
+
         {tab === 'skills' && (
           <div className="admin-skills-layout">
             <div className="admin-skills-forms">
@@ -2144,8 +3427,9 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {tab === 'projects' && (
+        {(tab === 'projects' || tab === 'certifications') && (
           <div className="admin-projects-workspace">
+            <div className="admin-projects-content" hidden={tab !== 'projects'}>
             {projectFormVisible && <form ref={projectFormRef} className="admin-editor admin-cv-uploader" onSubmit={saveProject} aria-busy={busy}>
               <h2>Add project</h2>
               <div className="admin-editor-grid">
@@ -2556,141 +3840,289 @@ export default function AdminDashboard() {
                       {project.media?.length > 0 && !project.media.some((media) => projectScreenshotMatchesFilters(media, galleryQuery, galleryStatusFilter))
                         && <p className="admin-empty-state">No screenshots match the current search and status filter.</p>}
                     </div>
-
-                    {tab === 'certifications' && (
-                      <div className="admin-cv-layout">
-                        <form className="admin-editor admin-cv-uploader" onSubmit={saveCertification}>
-                          <h2>Add certification</h2>
-                          <div className="admin-editor-grid">
-                            <label>Certificate title<input name="name" required /></label>
-                            <label>Unique slug<input name="slug" placeholder="full-stack-development" /></label>
-                            <label>Issuing organization<input name="issuing_organization" /></label>
-                            <label>Recipient name<input name="recipient_name" /></label>
-                            <label>Credential ID<input name="credential_id" /></label>
-                            <label>Verification URL<input name="credential_url" type="url" /></label>
-                            <label>Issue date<input name="issue_date" type="date" /></label>
-                            <label>Expiry date<input name="expiry_date" type="date" /></label>
-                            <label>Description<textarea name="description" /></label>
-                            <label>Learning outcomes<textarea name="learning_outcomes" placeholder="One outcome per line" /></label>
-                            <label>Skills gained<textarea name="skills_gained" placeholder="One skill per line" /></label>
-                            <label>Display order<input name="display_order" type="number" min="0" defaultValue="0" /></label>
-                          </div>
-                          <label>Certificate image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCertificateImageFile(event.target.files?.[0] || null)} /></label>
-                          <label>Or select an existing certificate image
-                            <select name="image_media_id" defaultValue="">
-                              <option value="">No image selected</option>
-                              {media.filter((item) => item.resource_type === 'image').map((item) => (
-                                <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
-                              ))}
-                            </select>
-                          </label>
-                          <label>Certificate PDF<input type="file" accept="application/pdf,.pdf" onChange={(event) => setCertificatePdfFile(event.target.files?.[0] || null)} /></label>
-                          <label>Or select an existing certificate PDF
-                            <select name="pdf_media_id" defaultValue="">
-                              <option value="">No PDF selected</option>
-                              {media.filter((item) => mediaHasVerifiedPdfDelivery(item)).map((item) => (
-                                <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
-                              ))}
-                            </select>
-                          </label>
-                          <label className="admin-checkbox"><input name="is_featured" type="checkbox" /> Featured certificate</label>
-                          <label className="admin-checkbox"><input name="is_published" type="checkbox" defaultChecked /> Publish certificate</label>
-                          <button className="button" type="submit" disabled={busy}>Save certification</button>
-                        </form>
-
-                        <div className="admin-table-card">
-                          <div className="admin-skill-table-heading">
-                            <div><h2>Certifications</h2><p>Manage certificate details, media, credentials and publishing.</p></div>
-                            <span className="admin-skill-count">{certifications.length} certificates</span>
-                          </div>
-                          <label className="admin-skill-search"><Search /><input value={certQuery} onChange={(event) => setCertQuery(event.target.value)} placeholder="Search certifications" /></label>
-                          {editingCertificationId && (
-                            <form className="admin-editor admin-cv-edit" onSubmit={saveCertificationEdit}>
-                              <h3>Edit certification</h3>
-                              <div className="admin-editor-grid">
-                                <label>Certificate title<input value={certificationDraft.name || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, name: event.target.value }))} /></label>
-                                <label>Unique slug<input value={certificationDraft.slug || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, slug: event.target.value }))} /></label>
-                                <label>Issuing organization<input value={certificationDraft.issuing_organization || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, issuing_organization: event.target.value }))} /></label>
-                                <label>Recipient name<input value={certificationDraft.recipient_name || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, recipient_name: event.target.value }))} /></label>
-                                <label>Credential ID<input value={certificationDraft.credential_id || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, credential_id: event.target.value }))} /></label>
-                                <label>Verification URL<input type="url" value={certificationDraft.credential_url || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, credential_url: event.target.value }))} /></label>
-                                <label>Issue date<input type="date" value={certificationDraft.issue_date || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, issue_date: event.target.value }))} /></label>
-                                <label>Expiry date<input type="date" value={certificationDraft.expiry_date || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, expiry_date: event.target.value }))} /></label>
-                                <label>Description<textarea value={certificationDraft.description || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, description: event.target.value }))} /></label>
-                                <label>Learning outcomes<textarea value={certificationDraft.learning_outcomes || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, learning_outcomes: event.target.value }))} /></label>
-                                <label>Skills gained<textarea value={certificationDraft.skills_gained || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, skills_gained: event.target.value }))} /></label>
-                                <label>Display order<input type="number" min="0" value={certificationDraft.display_order ?? 0} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, display_order: event.target.value }))} /></label>
-                              </div>
-                              <label>Choose certificate image from Media Library
-                                <select
-                                  value={certificationDraft.clear_certificate_image ? '' : certificationDraft.image_media_id || ''}
-                                  onChange={(event) => setCertificationDraft((draft) => ({
-                                    ...draft,
-                                    image_media_id: event.target.value || null,
-                                    clear_certificate_image: !event.target.value,
-                                  }))}
-                                >
-                                  <option value="">No certificate image</option>
-                                  {media.filter((item) => item.resource_type === 'image').map((item) => (
-                                    <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
-                                  ))}
-                                </select>
-                              </label>
-                              <label>Or upload a replacement certificate image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
-                                const file = event.target.files?.[0] || null
-                                setCertificateImageFile(file)
-                                if (file) setCertificationDraft((draft) => ({ ...draft, clear_certificate_image: false }))
-                                event.target.value = ''
-                              }} /></label>
-                              {certificationDraft.clear_certificate_image && <p className="admin-project-section-help">The certificate image reference will be removed when saved.</p>}
-                              <label>Choose certificate PDF from Media Library
-                                <select
-                                  value={certificationDraft.clear_certificate_pdf ? '' : certificationDraft.pdf_media_id || ''}
-                                  onChange={(event) => setCertificationDraft((draft) => ({
-                                    ...draft,
-                                    pdf_media_id: event.target.value || null,
-                                    clear_certificate_pdf: !event.target.value,
-                                  }))}
-                                >
-                                  <option value="">No certificate PDF</option>
-                                  {media.filter((item) => mediaHasVerifiedPdfDelivery(item)).map((item) => (
-                                    <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>
-                                  ))}
-                                </select>
-                              </label>
-                              <label>Or upload a replacement certificate PDF<input type="file" accept="application/pdf,.pdf" onChange={(event) => {
-                                const file = event.target.files?.[0] || null
-                                setCertificatePdfFile(file)
-                                if (file) setCertificationDraft((draft) => ({ ...draft, clear_certificate_pdf: false }))
-                                event.target.value = ''
-                              }} /></label>
-                              {certificationDraft.clear_certificate_pdf && <p className="admin-project-section-help">The certificate PDF reference will be removed when saved.</p>}
-                              <label className="admin-checkbox"><input type="checkbox" checked={certificationDraft.is_featured} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, is_featured: event.target.checked }))} /> Featured</label>
-                              <label className="admin-checkbox"><input type="checkbox" checked={certificationDraft.is_published} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, is_published: event.target.checked }))} /> Published</label>
-                              <div className="admin-skill-form-actions"><button className="button" type="submit" disabled={busy}>Save certification</button><button className="button button-secondary" type="button" onClick={() => setEditingCertificationId(null)}>Cancel</button></div>
-                            </form>
-                          )}
-                          {certifications
-                            .filter((certification) => !certQuery.trim() || JSON.stringify(certification).toLowerCase().includes(certQuery.trim().toLowerCase()))
-                            .map((certification) => (
-                              <div className="admin-cv-row" key={certification.id}>
-                                <div className="admin-cv-details">
-                                  <strong>{certification.name?.en || certification.name}</strong>
-                                  <span>{certification.issuing_organization || 'Issuing organization not set'} · {certification.is_published ? 'Published' : 'Draft'}</span>
-                                </div>
-                                <div className="admin-cv-actions">
-                                  <button type="button" className="icon-button" aria-label={`Edit ${certification.name?.en || certification.name}`} onClick={() => startCertificationEdit(certification)}><Pencil /></button>
-                                  <button type="button" className="icon-button" aria-label={`${certification.is_published ? 'Unpublish' : 'Publish'} ${certification.name?.en || certification.name}`} onClick={() => toggleCertificationPublication(certification)}>{certification.is_published ? <EyeOff /> : <Eye />}</button>
-                                  <button type="button" className="icon-button" aria-label={`Delete ${certification.name?.en || certification.name}`} onClick={() => deleteCertification(certification)}><Trash2 /></button>
-                                </div>
-                              </div>
-                            ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ))}
             </div>
+            </div>
+
+            {tab === 'certifications' && (
+                      <section className="admin-certifications">
+                        <div className="admin-certification-stats" aria-label="Certification summary">
+                          <article><span>Total certifications</span><strong>{certificationSummary.total}</strong></article>
+                          <article><span>Published</span><strong>{certificationSummary.published}</strong></article>
+                          <article><span>Draft / unpublished</span><strong>{certificationSummary.drafts}</strong></article>
+                          <article><span>Missing / broken documents</span><strong>{certificationSummary.missingDocuments}</strong></article>
+                          <article><span>Expired</span><strong>{certificationSummary.expired}</strong></article>
+                          <article><span>Expiring in 30 days</span><strong>{certificationSummary.expiringSoon}</strong></article>
+                        </div>
+
+                        <div className="admin-cv-layout">
+                          {!editingCertificationId && (
+                          <form className="admin-editor admin-cv-uploader" onSubmit={saveCertification}>
+                            <h2>Add certification</h2>
+                            <p className="admin-form-hint">Save as a draft while details or the certificate document are still being prepared.</p>
+                            <div className="admin-editor-grid">
+                              <label>Certificate title<input name="name" required maxLength={255} /></label>
+                              <label>Unique slug<input name="slug" placeholder="full-stack-development" /></label>
+                              <label>Issuing organization<input name="issuing_organization" required maxLength={200} /></label>
+                              <label>Category
+                                <select name="category" defaultValue="General">
+                                  {[...new Set(['General', 'Professional', 'Technical', 'Security', 'Cloud', 'Design', 'Data', 'Other', ...certificationCategories])].map((category) => <option key={category}>{category}</option>)}
+                                </select>
+                              </label>
+                              <label>Recipient name<input name="recipient_name" maxLength={255} /></label>
+                              <label>Credential ID<input name="credential_id" maxLength={150} /></label>
+                              <label>Verification URL<input name="credential_url" type="url" maxLength={2048} placeholder="https://" /></label>
+                              <label>Issue date<input name="issue_date" type="date" required /></label>
+                              <label>Expiration date<input name="expiry_date" type="date" /></label>
+                              <label>Description<textarea name="description" /></label>
+                              <label>Learning outcomes<textarea name="learning_outcomes" placeholder="One outcome per line" /></label>
+                              <label>Skills gained<textarea name="skills_gained" placeholder="One skill per line" /></label>
+                              <label>Display order<input name="display_order" type="number" min="0" step="1" defaultValue="0" /></label>
+                            </div>
+                            <label>Certificate image (JPG or PNG)
+                              <input type="file" accept="image/jpeg,.jpg,.jpeg,image/png,.png" onChange={(event) => {
+                                const file = event.target.files?.[0] || null
+                                event.target.value = ''
+                                selectCertificationUpload(file, 'image')
+                              }} />
+                            </label>
+                            <label>Image alternative text<input name="image_alt_text" maxLength={255} placeholder="Describe the certificate image" /></label>
+                            {certificateImageFile && <p className="admin-form-hint">Selected: {certificateImageFile.name} · {certificateImageFile.type || 'Unknown type'} · {formatFileSize(certificateImageFile.size)}</p>}
+                            <label>Or choose an existing certificate image
+                              <select name="image_media_id" value={certificateImageMediaId} onChange={(event) => {
+                                setCertificateImageMediaId(event.target.value)
+                                setCertificateImageFile(null)
+                                setCertificateImagePreview(null)
+                                setPendingCertificationUploads((pending) => ({ ...pending, image: null }))
+                              }}>
+                                <option value="">No image selected</option>
+                                {media.filter(mediaHasVerifiedCertificateImage).map((item) => <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>)}
+                              </select>
+                            </label>
+                            {(certificateImagePreviewUrl || media.find((item) => item.id === certificateImageMediaId)?.public_url) && (
+                              <div className="admin-certification-preview">
+                                <CertificateImage src={certificateImagePreviewUrl || media.find((item) => item.id === certificateImageMediaId)?.public_url} alt="Certificate image preview" />
+                              </div>
+                            )}
+                            <label>Certificate PDF
+                              <input type="file" accept="application/pdf,.pdf" onChange={(event) => {
+                                const file = event.target.files?.[0] || null
+                                event.target.value = ''
+                                selectCertificationUpload(file, 'pdf')
+                              }} />
+                            </label>
+                            {certificatePdfFile && <p className="admin-form-hint">Selected: {certificatePdfFile.name} · {certificatePdfFile.type || 'Unknown type'} · {formatFileSize(certificatePdfFile.size)}</p>}
+                            <label>Or choose an existing certificate PDF
+                              <select name="pdf_media_id" value={certificatePdfMediaId} onChange={(event) => {
+                                setCertificatePdfMediaId(event.target.value)
+                                setCertificatePdfFile(null)
+                                setCertificatePdfPreview(null)
+                                setPendingCertificationUploads((pending) => ({ ...pending, pdf: null }))
+                              }}>
+                                <option value="">No PDF selected</option>
+                                {media.filter(mediaHasVerifiedPdfDelivery).map((item) => <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>)}
+                              </select>
+                            </label>
+                            {(certificatePdfPreviewUrl || media.find((item) => item.id === certificatePdfMediaId)?.public_url) && (
+                              <div className="admin-certification-preview">
+                                <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || media.find((item) => item.id === certificatePdfMediaId)?.public_url} />
+                              </div>
+                            )}
+                            {certUploadProgress && <div className="admin-cert-upload-progress" role="status"><span>Uploading {certUploadProgress.type} · {certUploadProgress.percent}%</span><progress max="100" value={certUploadProgress.percent} /></div>}
+                            <label className="admin-checkbox"><input name="is_featured" type="checkbox" /> Featured certificate</label>
+                            <label className="admin-checkbox"><input name="is_published" type="checkbox" /> Publish certificate</label>
+                            <p className="admin-form-hint">Publishing requires a valid, deliverable certificate image or PDF.</p>
+                            <button className="button" type="submit" disabled={busy}>{busy ? 'Adding certification…' : 'Add certification'}</button>
+                          </form>
+                          )}
+
+                          <div className="admin-table-card">
+                            <div className="admin-skill-table-heading">
+                              <div><h2>Certifications</h2><p>Search by title or issuer, then filter and sort the current records.</p></div>
+                              <span className="admin-skill-count">{certifications.length} certificates</span>
+                            </div>
+                            <div className="admin-certification-filters">
+                              <label className="admin-skill-search"><Search /><input value={certQuery} onChange={(event) => setCertQuery(event.target.value)} placeholder="Search title or organization" aria-label="Search certifications by title or issuing organization" /></label>
+                              <label>Publication status
+                                <select value={certStatusFilter} onChange={(event) => setCertStatusFilter(event.target.value)}>
+                                  <option value="all">All statuses</option>
+                                  <option value="published">Published</option>
+                                  <option value="draft">Draft / unpublished</option>
+                                </select>
+                              </label>
+                              <label>Category
+                                <select value={certCategoryFilter} onChange={(event) => setCertCategoryFilter(event.target.value)}>
+                                  <option value="all">All categories</option>
+                                  {certificationCategories.map((category) => <option key={category}>{category}</option>)}
+                                </select>
+                              </label>
+                              <label>Issue year
+                                <select value={certIssueYearFilter} onChange={(event) => setCertIssueYearFilter(event.target.value)}>
+                                  <option value="all">All years</option>
+                                  {certificationIssueYears.map((year) => <option key={year}>{year}</option>)}
+                                </select>
+                              </label>
+                              <label>Expiration
+                                <select value={certExpirationFilter} onChange={(event) => setCertExpirationFilter(event.target.value)}>
+                                  <option value="all">All expiration states</option>
+                                  <option value="valid">Valid</option>
+                                  <option value="expiring-soon">Expiring in 30 days</option>
+                                  <option value="expired">Expired</option>
+                                  <option value="no-expiration">No expiration</option>
+                                  <option value="unknown">Unknown date</option>
+                                </select>
+                              </label>
+                              <label>Sort
+                                <select value={certSort} onChange={(event) => setCertSort(event.target.value)}>
+                                  <option value="newest">Newest</option>
+                                  <option value="oldest">Oldest</option>
+                                  <option value="title">Title A–Z</option>
+                                </select>
+                              </label>
+                            </div>
+                            {editingCertificationId && (
+                              <form className="admin-editor admin-cv-edit" onSubmit={saveCertificationEdit}>
+                                <h3>Edit certification</h3>
+                                <div className="admin-editor-grid">
+                                  <label>Certificate title<input required maxLength={255} value={certificationDraft.name || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, name: event.target.value }))} /></label>
+                                  <label>Unique slug<input value={certificationDraft.slug || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, slug: event.target.value }))} /></label>
+                                  <label>Issuing organization<input required maxLength={200} value={certificationDraft.issuing_organization || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, issuing_organization: event.target.value }))} /></label>
+                                  <label>Category
+                                    <select value={certificationDraft.category || 'General'} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, category: event.target.value }))}>
+                                      {[...new Set(['General', 'Professional', 'Technical', 'Security', 'Cloud', 'Design', 'Data', 'Other', ...certificationCategories])].map((category) => <option key={category}>{category}</option>)}
+                                    </select>
+                                  </label>
+                                  <label>Recipient name<input maxLength={255} value={certificationDraft.recipient_name || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, recipient_name: event.target.value }))} /></label>
+                                  <label>Credential ID<input maxLength={150} value={certificationDraft.credential_id || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, credential_id: event.target.value }))} /></label>
+                                  <label>Verification URL<input type="url" maxLength={2048} value={certificationDraft.credential_url || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, credential_url: event.target.value }))} /></label>
+                                  <label>Issue date<input type="date" required value={certificationDraft.issue_date || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, issue_date: event.target.value }))} /></label>
+                                  <label>Expiration date<input type="date" min={certificationDraft.issue_date || undefined} value={certificationDraft.expiry_date || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, expiry_date: event.target.value }))} /></label>
+                                  <label>Description<textarea value={certificationDraft.description || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, description: event.target.value }))} /></label>
+                                  <label>Learning outcomes<textarea value={certificationDraft.learning_outcomes || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, learning_outcomes: event.target.value }))} /></label>
+                                  <label>Skills gained<textarea value={certificationDraft.skills_gained || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, skills_gained: event.target.value }))} /></label>
+                                  <label>Display order<input type="number" min="0" step="1" value={certificationDraft.display_order ?? 0} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, display_order: event.target.value }))} /></label>
+                                </div>
+                                <label>Choose certificate image from Media Library
+                                  <select value={certificationDraft.clear_certificate_image ? '' : certificationDraft.image_media_id || ''} onChange={(event) => {
+                                    setCertificateImageFile(null)
+                                    setCertificateImagePreview(null)
+                                    setPendingCertificationUploads((pending) => ({ ...pending, image: null }))
+                                    setCertificationDraft((draft) => ({
+                                      ...draft,
+                                      image_media_id: event.target.value || null,
+                                      clear_certificate_image: !event.target.value,
+                                    }))
+                                  }}>
+                                    <option value="">No certificate image</option>
+                                    {media.filter(mediaHasVerifiedCertificateImage).map((item) => <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>)}
+                                  </select>
+                                </label>
+                                <label>Or upload a replacement certificate image
+                                  <input type="file" accept="image/jpeg,.jpg,.jpeg,image/png,.png" onChange={(event) => {
+                                    const file = event.target.files?.[0] || null
+                                    event.target.value = ''
+                                    selectCertificationUpload(file, 'image')
+                                  }} />
+                                </label>
+                                <label>Alternative text for replacement image<input maxLength={255} value={certificationDraft.image_alt_text || ''} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, image_alt_text: event.target.value }))} /></label>
+                                {certificateImageFile && <p className="admin-form-hint">Selected: {certificateImageFile.name} · {certificateImageFile.type || 'Unknown type'} · {formatFileSize(certificateImageFile.size)}</p>}
+                                {(certificateImagePreviewUrl || media.find((item) => item.id === certificationDraft.image_media_id)?.public_url || certificationDraft.image_url) && !certificationDraft.clear_certificate_image && (
+                                  <div className="admin-certification-preview">
+                                    <CertificateImage src={certificateImagePreviewUrl || media.find((item) => item.id === certificationDraft.image_media_id)?.public_url || certificationDraft.image_url} alt={`${certificationDraft.name} certificate preview`} />
+                                  </div>
+                                )}
+                                {certificationDraft.clear_certificate_image && <p className="admin-project-section-help">The certificate image reference will be removed when saved.</p>}
+                                <label>Choose certificate PDF from Media Library
+                                  <select value={certificationDraft.clear_certificate_pdf ? '' : certificationDraft.pdf_media_id || ''} onChange={(event) => {
+                                    setCertificatePdfFile(null)
+                                    setCertificatePdfPreview(null)
+                                    setPendingCertificationUploads((pending) => ({ ...pending, pdf: null }))
+                                    setCertificationDraft((draft) => ({
+                                      ...draft,
+                                      pdf_media_id: event.target.value || null,
+                                      clear_certificate_pdf: !event.target.value,
+                                    }))
+                                  }}>
+                                    <option value="">No certificate PDF</option>
+                                    {media.filter(mediaHasVerifiedPdfDelivery).map((item) => <option value={item.id} key={item.id}>{item.original_name || item.file_name}</option>)}
+                                  </select>
+                                </label>
+                                <label>Or upload a replacement certificate PDF
+                                  <input type="file" accept="application/pdf,.pdf" onChange={(event) => {
+                                    const file = event.target.files?.[0] || null
+                                    event.target.value = ''
+                                    selectCertificationUpload(file, 'pdf')
+                                  }} />
+                                </label>
+                                {certificatePdfFile && <p className="admin-form-hint">Selected: {certificatePdfFile.name} · {certificatePdfFile.type || 'Unknown type'} · {formatFileSize(certificatePdfFile.size)}</p>}
+                                {(certificatePdfPreviewUrl || media.find((item) => item.id === certificationDraft.pdf_media_id)?.public_url || certificationDraft.pdf_url) && !certificationDraft.clear_certificate_pdf && (
+                                  <div className="admin-certification-preview">
+                                    <iframe title="Certificate PDF preview" src={certificatePdfPreviewUrl || media.find((item) => item.id === certificationDraft.pdf_media_id)?.public_url || certificationDraft.pdf_url} />
+                                  </div>
+                                )}
+                                {certificationDraft.clear_certificate_pdf && <p className="admin-project-section-help">The certificate PDF reference will be removed when saved.</p>}
+                                {certUploadProgress && <div className="admin-cert-upload-progress" role="status"><span>Uploading {certUploadProgress.type} · {certUploadProgress.percent}%</span><progress max="100" value={certUploadProgress.percent} /></div>}
+                                <label className="admin-checkbox"><input type="checkbox" checked={certificationDraft.is_featured} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, is_featured: event.target.checked }))} /> Featured</label>
+                                <label className="admin-checkbox"><input type="checkbox" checked={certificationDraft.is_published} onChange={(event) => setCertificationDraft((draft) => ({ ...draft, is_published: event.target.checked }))} /> Published</label>
+                                {!hasCertificateDelivery(certificationDraft) && !certificateImageFile && !certificatePdfFile && <p className="admin-form-hint">A valid image or PDF is required before this certification can be published.</p>}
+                                <div className="admin-skill-form-actions">
+                                  <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save certification'}</button>
+                                  <button className="button button-secondary" type="button" disabled={busy} onClick={resetCertificationEditor}>Cancel</button>
+                                </div>
+                              </form>
+                            )}
+                            {visibleCertifications.length === 0 && <p className="admin-empty-state">
+                              {certifications.length === 0
+                                ? 'No certifications yet. Add your first certificate using the form.'
+                                : 'No certifications match these filters.'}
+                            </p>}
+                            <div className="admin-certification-list">
+                              {visibleCertifications.map((certification) => (
+                                <article className="admin-certification-row" key={certification.id}>
+                                  <div className="admin-certification-row-preview">
+                                    {certification.image_url
+                                      ? <CertificateImage
+                                        src={certification.image_url}
+                                        alt={typeof certification.image_alt_text === 'string'
+                                          ? certification.image_alt_text
+                                          : certification.image_alt_text?.en || ''}
+                                        onUnavailable={() => setBrokenCertificationIds((ids) => (
+                                          ids.includes(certification.id) ? ids : [...ids, certification.id]
+                                        ))}
+                                      />
+                                      : <FileText aria-hidden="true" />}
+                                  </div>
+                                  <div className="admin-certification-row-details">
+                                    <strong>{certificationTitle(certification)}</strong>
+                                    <span>{certification.issuing_organization} · {certification.category || 'General'}</span>
+                                    <small>
+                                      {certification.issue_date ? `Issued ${String(certification.issue_date).slice(0, 10)}` : 'Issue date not set'}
+                                      {certification.expiry_date ? ` · Expires ${String(certification.expiry_date).slice(0, 10)}` : ''}
+                                      {' · Updated '}{formatCertificationUpdatedAt(certification.updated_at)}
+                                    </small>
+                                    {(!hasCertificateDelivery(certification) || (brokenCertificationIds.includes(certification.id) && !certification.pdf_delivery_available && !certification.pdf_url)) && <small className="admin-certification-warning">Certificate document missing or delivery unavailable.</small>}
+                                  </div>
+                                  <span className={`admin-certification-status${certification.is_published && hasCertificateDelivery(certification) && !brokenCertificationIds.includes(certification.id) ? ' is-published' : ''}`}>
+                                    {certification.is_published
+                                      ? hasCertificateDelivery(certification) && !brokenCertificationIds.includes(certification.id)
+                                        ? 'Published'
+                                        : 'Not public · document unavailable'
+                                      : 'Draft'}
+                                  </span>
+                                  <div className="admin-cv-actions">
+                                    {certification.pdf_url && <a className="icon-button" href={certification.pdf_url} target="_blank" rel="noopener noreferrer" aria-label={`Preview ${certificationTitle(certification)} PDF`}><Eye /></a>}
+                                    <button type="button" className="icon-button" aria-label={`Edit ${certificationTitle(certification)}`} disabled={busy} onClick={() => startCertificationEdit(certification)}><Pencil /></button>
+                                    <button type="button" className="icon-button" aria-label={`${certification.is_published ? 'Unpublish' : 'Publish'} ${certificationTitle(certification)}`} disabled={busy || (!certification.is_published && !hasCertificateDelivery(certification))} onClick={() => toggleCertificationPublication(certification)}>{certification.is_published ? <EyeOff /> : <Eye />}</button>
+                                    <button type="button" className="icon-button" aria-label={`Delete ${certificationTitle(certification)}`} disabled={busy} onClick={() => deleteCertification(certification)}><Trash2 /></button>
+                                  </div>
+                                </article>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    )}
           </div>
         )}
 
@@ -2971,6 +4403,68 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {tab === 'contacts' && (
+          <section className="admin-contacts-workspace">
+            <div className="admin-table-card">
+              <div className="admin-skill-table-heading">
+                <div><h2>Contact inbox</h2><p>Messages submitted through the public portfolio. New messages are treated as unread; changing status marks work in progress without deleting the message.</p></div>
+                <span className="admin-skill-count">{contactTotal} messages</span>
+              </div>
+              <form className="admin-record-filters" onSubmit={(event) => {
+                event.preventDefault()
+                setContactSearch(contactQuery.trim())
+                setContactPage(1)
+              }}>
+                <label><Search aria-hidden="true" /><input type="search" value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="Search name, email, or subject" aria-label="Search contact messages" /></label>
+                <label><span>Status</span><select value={contactStatusFilter} onChange={(event) => {
+                  setContactStatusFilter(event.target.value)
+                  setContactPage(1)
+                }}><option value="all">All messages</option><option value="new">New · unread</option><option value="in_progress">In progress</option><option value="closed">Closed</option><option value="spam">Spam</option></select></label>
+                <button className="button button-secondary" type="submit">Search</button>
+              </form>
+              {contactLoadError && <p className="admin-error" role="alert">{contactLoadError}</p>}
+              {contactLoading ? <p className="admin-empty-state" role="status">Loading contact messages…</p>
+                : contactMessages.length ? (
+                  <div className="admin-contact-list">
+                    {contactMessages.map((message) => (
+                      <article className="admin-contact-card" key={message.id}>
+                        <div className="admin-contact-heading">
+                          <div>
+                            <h3>{message.subject || 'No subject'}</h3>
+                            <p><strong>{message.sender_name}</strong> · <a href={`mailto:${message.sender_email}`}>{message.sender_email}</a></p>
+                          </div>
+                          <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString()}</time>
+                        </div>
+                        <p className="admin-contact-message">{message.message}</p>
+                        <div className="admin-contact-actions">
+                          <span className={`admin-skill-status${message.status === 'new' ? ' is-new' : ''}`}>
+                            {message.status === 'new' ? 'New · unread' : message.status.replace('_', ' ')}
+                          </span>
+                          {message.replied_at && <small>Replied {new Date(message.replied_at).toLocaleDateString()}</small>}
+                          <label>Status
+                            <select value={message.status} disabled={busy} onChange={(event) => updateContactStatus(message, event.target.value)}>
+                              <option value="new">New · unread</option>
+                              <option value="in_progress">In progress</option>
+                              <option value="closed">Closed</option>
+                              <option value="spam">Spam</option>
+                            </select>
+                          </label>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="admin-empty-state" role="status">{contactSearch || contactStatusFilter !== 'all' ? 'No contact messages match these filters.' : 'No contact messages have been received yet.'}</p>}
+              <div className="admin-pagination" aria-label="Contact message pages">
+                <span>Page {contactPage} of {Math.max(1, Math.ceil(contactTotal / contactPageSize))}</span>
+                <div>
+                  <button type="button" className="button button-secondary" disabled={contactPage <= 1 || contactLoading} onClick={() => setContactPage((page) => page - 1)}>Previous</button>
+                  <button type="button" className="button button-secondary" disabled={contactPage >= Math.ceil(contactTotal / contactPageSize) || contactLoading} onClick={() => setContactPage((page) => page + 1)}>Next</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {tab === 'notifications' && (
           <div className="admin-table-card">
             <button className="button button-secondary" type="button" onClick={readAllNotifications}>Mark all read</button>
@@ -3227,6 +4721,26 @@ export default function AdminDashboard() {
                   && <p className="admin-empty-state">No CVs match this search and status filter.</p>}
                 {!resumes.length && <p className="admin-empty-state">No CV documents have been uploaded yet.</p>}
               </div>
+            </section>
+          </div>
+        )}
+        {contentPreview && (
+          <div
+            className="admin-image-lightbox"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setContentPreview(null)
+            }}
+          >
+            <section className="admin-image-lightbox-panel admin-content-preview" role="dialog" aria-modal="true" aria-labelledby="admin-content-preview-title">
+              <button type="button" className="admin-image-lightbox-close" autoFocus onClick={() => setContentPreview(null)} aria-label="Close content preview"><X /></button>
+              <p className="eyebrow">{contentPreview.type === 'blog' ? 'Article preview' : contentPreview.type === 'service' ? 'Service preview' : 'Testimonial preview'}</p>
+              {contentPreview.image && <img className="admin-content-preview-image" src={contentPreview.image} alt="" />}
+              <h2 id="admin-content-preview-title">{contentPreview.title || 'Untitled'}</h2>
+              {contentPreview.description && <p>{contentPreview.description}</p>}
+              {contentPreview.type === 'testimonial' && <blockquote>{contentPreview.body}</blockquote>}
+              {contentPreview.type === 'blog' && contentPreview.body && <div className="admin-content-preview-body">{contentPreview.body}</div>}
+              {contentPreview.type === 'service' && contentPreview.icon && <small>Icon: {contentPreview.icon}</small>}
             </section>
           </div>
         )}

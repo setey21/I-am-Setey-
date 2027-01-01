@@ -23,7 +23,7 @@
 
 ## Media
 
-- `media_assets`: Cloudinary metadata only. No binary media is stored in PostgreSQL.
+- `media_assets`: Cloudinary metadata only. No binary media is stored in PostgreSQL. The current API stores original filename, MIME type, size, delivery URL, storage public ID/resource type, checksum, alt text, upload date, publication state, and JSONB title/description. Legacy metadata columns remain available during the additive schema upgrade.
 
 ## Experience and Education
 
@@ -31,7 +31,7 @@
 - `experience_translations`: optional translated position and description.
 - `education`: degrees and academic records.
 - `education_translations`: optional translated qualification and description.
-- `certifications`: credentials and optional evidence media.
+- `certifications`: slugs, localized details, issue/expiry dates, category, publication state, and optional image/PDF `media_assets` references (plus the legacy media reference). Public delivery requires a valid Cloudinary image or raw PDF; certificate media is preserved when a certification record is deleted.
 
 ## Contact
 

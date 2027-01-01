@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRight, ArrowUp, Award, BriefcaseBusiness, Check, ChevronRight, Code2,
-  Download, ExternalLink, GraduationCap, Mail, MapPin, Menu, Moon, Phone, Quote, ShieldCheck,
+  Download, ExternalLink, GraduationCap, Mail, MapPin, Menu, Moon, Phone, Quote,
   Sun, X,
 } from 'lucide-react'
 import {
@@ -10,6 +10,7 @@ import {
 } from './data/content'
 import { translations } from './data/translations'
 import { projects as realProjects } from './data/projects'
+import CertificateImage from './components/CertificateImage'
 import ServicesPage from './pages/ServicesPage'
 import BlogPage from './pages/BlogPage'
 import BlogArticlePage from './pages/BlogArticlePage'
@@ -19,11 +20,10 @@ import NotFoundPage from './pages/NotFoundPage'
 import DynamicProjectPage from './pages/DynamicProjectPage'
 import CertificationDetail from './pages/CertificationDetail'
 import { publicApi } from './api/publicApi'
-import { adminApi } from './api/adminApi'
-import { hasVerifiedAdminSession } from './utils/adminSession'
 import { publishedContentOrFallback } from './utils/publicContent'
 import { formatYearRange } from './utils/dateRange'
 import { filterSkillGroups, groupPublishedSkills } from './utils/skillGroups'
+import ProjectMediaImage from './components/ProjectMediaImage'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const AdminPasswordRecovery = lazy(() => import('./AdminPasswordRecovery'))
@@ -147,7 +147,7 @@ function NavigationLinks({ activeSection, scrollTo, reducedMotion, instance, t }
   )
 }
 
-function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadUrl, reducedMotion, variants, t, adminAuthenticated }) {
+function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadUrl, reducedMotion, variants, t }) {
   return (
     <motion.div className="nav-actions" variants={variants}>
       <label className="language-switch" aria-label={t.language.label}>
@@ -179,11 +179,6 @@ function NavigationActions({ theme, setTheme, language, setLanguage, cvDownloadU
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
           <Download /> {t.education.download}
-        </motion.a>
-      )}
-      {adminAuthenticated && (
-        <motion.a className="nav-admin-link" href="/admin" aria-label="Admin Dashboard" title="Admin Dashboard">
-          <ShieldCheck /><span>Admin Dashboard</span>
         </motion.a>
       )}
     </motion.div>
@@ -229,31 +224,10 @@ function Portfolio() {
   const [formStatus, setFormStatus] = useState('')
   const [contactTrap, setContactTrap] = useState('')
   const [sendingContact, setSendingContact] = useState(false)
-  const [adminAuthenticated, setAdminAuthenticated] = useState(false)
   const t = translations[language] || translations.en
   const cvDownloadUrl = loadedPublicContent.resume
     ? liveResume?.public_url || ''
     : fallbackCvDownloadUrl
-
-  useEffect(() => {
-    let cancelled = false
-    const verifySession = () => {
-      adminApi.status()
-        .then((payload) => {
-          if (!cancelled) setAdminAuthenticated(hasVerifiedAdminSession(payload))
-        })
-        .catch(() => {
-          if (!cancelled) setAdminAuthenticated(false)
-        })
-    }
-
-    verifySession()
-    window.addEventListener('focus', verifySession)
-    return () => {
-      cancelled = true
-      window.removeEventListener('focus', verifySession)
-    }
-  }, [])
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return undefined
@@ -493,7 +467,6 @@ function Portfolio() {
               reducedMotion={reducedMotion}
               variants={reducedMotion ? reducedRevealVariants : fadeUpVariants}
               t={t}
-              adminAuthenticated={adminAuthenticated}
             />
           </div>
           <div className="mobile-nav-position" id="primary-navigation">
@@ -517,7 +490,6 @@ function Portfolio() {
                     reducedMotion={reducedMotion}
                     variants={reducedMotion ? reducedRevealVariants : fadeUpVariants}
                     t={t}
-                    adminAuthenticated={adminAuthenticated}
                   />
                 </motion.div>
               )}
@@ -673,12 +645,11 @@ function Portfolio() {
                   transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut', layout: { duration: 0.3 } }}
                 >
                   <div className="project-visual">
-                    <motion.img
+                    <ProjectMediaImage
+                      className="project-card-image"
                       src={project.coverImage || projectIllustrations[project.category] || projectIllustrations['Web Development']}
                       alt={`${project.title} project preview`}
-                      loading="lazy"
-                      whileHover={reducedMotion ? undefined : { scale: 1.04 }}
-                      transition={{ duration: 0.4, ease: 'easeOut' }}
+                      fallbackLabel="Project preview unavailable"
                     />
                     {project.featured && <span className="featured-label">Flagship project</span>}
                     <span>{project.category}</span>
@@ -781,21 +752,26 @@ function Portfolio() {
               const localizedCertificate = loadedPublicContent.certifications ? {
                 title: certificate.name,
                 organization: certificate.issuing_organization,
+                category: certificate.category,
+                imageAltText: certificate.image_alt_text,
                 year: certificate.issue_date
                   ? new Intl.DateTimeFormat(language, { year: 'numeric', timeZone: 'UTC' })
                     .format(new Date(`${String(certificate.issue_date).slice(0, 10)}T00:00:00Z`))
                   : '',
               } : t.certifications.items[index]
               return (
-              <motion.article className="card certificate-card" key={certificate.id || certificate.title || certificate.name} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+              <motion.article className="card certificate-card" key={certificate.slug || certificate.title || certificate.name} variants={revealVariants} whileHover={reducedMotion ? undefined : { y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
                 {loadedPublicContent.certifications && certificate.image_url
-                  ? <img className="certificate-preview-image" src={certificate.image_url} alt={`${localizedCertificate.title} certificate`} loading="lazy" />
+                  ? <CertificateImage className="certificate-preview-image" src={certificate.image_url} alt={localizedCertificate.imageAltText || `${localizedCertificate.title} certificate`} />
                   : <motion.div className="certificate-icon" variants={reducedMotion ? reducedRevealVariants : iconVariants}><Award /></motion.div>}
                 <p className="certificate-year">{localizedCertificate.year}</p>
                 <h3>{localizedCertificate.title}</h3>
                 <p>{localizedCertificate.organization}</p>
+                {localizedCertificate.category && <p className="certificate-year">{localizedCertificate.category}</p>}
                 {loadedPublicContent.certifications && certificate.slug
-                  && <a className="project-action primary" href={`/certifications/${encodeURIComponent(certificate.slug)}`}>View Details <ArrowRight /></a>}
+                  && <a className="project-action primary" href={`/certifications/${encodeURIComponent(certificate.slug)}`}>View Certificate <ArrowRight /></a>}
+                {loadedPublicContent.certifications && certificate.credential_url
+                  && <a className="project-action" href={certificate.credential_url} target="_blank" rel="noopener noreferrer">Verify credential <ExternalLink /></a>}
               </motion.article>
               )
             })}
@@ -810,6 +786,7 @@ function Portfolio() {
               <motion.article className="card testimonial-card" key={testimonial.id} variants={revealVariants}>
                 <Quote aria-hidden="true" />
                 <p>{testimonial.message}</p>
+                {testimonial.photo_url && <img className="testimonial-avatar" src={testimonial.photo_url} alt={testimonial.author_name || 'Testimonial author'} loading="lazy" />}
                 <h3>{testimonial.author_name}</h3>
                 {(testimonial.author_title || testimonial.organization) && <span>{[testimonial.author_title, testimonial.organization].filter(Boolean).join(' · ')}</span>}
               </motion.article>
