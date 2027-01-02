@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, BarChart3, Bell, BriefcaseBusiness, ExternalLink, Eye, EyeOff, FileText,
-  FolderKanban, GraduationCap, LogOut, Mail, Moon, Pencil, Plus, Search, Settings, ShieldCheck,
+  FolderKanban, GraduationCap, LogOut, Mail, Moon, Pencil, Plus, RotateCcw, Search, Settings, ShieldCheck,
   Sun, Trash2, Upload, Users, X, ZoomIn, ZoomOut,
 } from 'lucide-react'
 import { adminApi } from './api/adminApi'
@@ -4343,8 +4343,26 @@ export default function AdminDashboard() {
                               <div><h2>Certifications</h2><p>Search by title or issuer, then filter and sort the current records.</p></div>
                               <span className="admin-skill-count">{certifications.length} certificates</span>
                             </div>
+                            <div className="admin-certification-searchbar">
+                              <label className="admin-skill-search"><Search aria-hidden="true" /><input value={certQuery} onChange={(event) => setCertQuery(event.target.value)} placeholder="Search title or organization" aria-label="Search certifications by title or issuing organization" /></label>
+                              <button
+                                type="button"
+                                className="button button-secondary admin-certification-reset"
+                                disabled={!certQuery && certStatusFilter === 'all' && certCategoryFilter === 'all' && certIssueYearFilter === 'all' && certExpirationFilter === 'all' && certSort === 'newest'}
+                                onClick={() => {
+                                  setCertQuery('')
+                                  setCertStatusFilter('all')
+                                  setCertCategoryFilter('all')
+                                  setCertIssueYearFilter('all')
+                                  setCertExpirationFilter('all')
+                                  setCertSort('newest')
+                                }}
+                              >
+                                <RotateCcw aria-hidden="true" />
+                                Reset filters
+                              </button>
+                            </div>
                             <div className="admin-certification-filters">
-                              <label className="admin-skill-search"><Search /><input value={certQuery} onChange={(event) => setCertQuery(event.target.value)} placeholder="Search title or organization" aria-label="Search certifications by title or issuing organization" /></label>
                               <label>Publication status
                                 <select value={certStatusFilter} onChange={(event) => setCertStatusFilter(event.target.value)}>
                                   <option value="all">All statuses</option>
