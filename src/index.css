@@ -237,6 +237,9 @@ main { width: 100%; min-width: 0; overflow: visible; }
 .experience-type { margin: 0; color: var(--accent) !important; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 :root[data-theme='dark'] .experience-type { color: var(--accent) !important; }
 .experience-org { margin-bottom: 3px; color: var(--text) !important; font-weight: 700; }
+.experience-org a { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.experience-org a:hover { color: var(--accent); }
+.experience-org a svg { width: 14px; height: 14px; flex: 0 0 auto; }
 .experience-date { margin-top: 3px; font-size: 13px; }
 .experience-card ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 17px 0 0; padding: 0; list-style: none; }
 .experience-card li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }

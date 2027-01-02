@@ -33,6 +33,7 @@ import { useLanguage } from './i18n/language'
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
 const AdminPasswordRecovery = lazy(() => import('./AdminPasswordRecovery'))
 const copyrightYear = new Date().getFullYear()
+const ERKAB_WEBSITE_URL = 'https://erkab-website.vercel.app/'
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 14 },
   visible: { opacity: 1, y: 0, transition: motionTransition(false, 'enter', 'enter') },
@@ -605,7 +606,11 @@ function Portfolio() {
                 <motion.div className="timeline-marker" variants={reducedMotion ? reducedRevealVariants : iconVariants}></motion.div>
                 <motion.div className="card experience-card" whileHover={reducedMotion ? undefined : { y: -3 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
                   <p className="experience-type">{localizedExperience.type}</p><h3>{localizedExperience.role}</h3>
-                  <p className="experience-org">{localizedExperience.organization}</p><p className="experience-date">{localizedExperience.date}</p>
+                  <p className="experience-org">
+                    {item.organization === 'Erkab Skills Training Organization'
+                      ? <a href={ERKAB_WEBSITE_URL} target="_blank" rel="noopener noreferrer">{localizedExperience.organization} <ExternalLink aria-hidden="true" /></a>
+                      : localizedExperience.organization}
+                  </p><p className="experience-date">{localizedExperience.date}</p>
                   <p className="prose-copy-sm">{localizedExperience.description}</p>
                   <ul>{localizedExperience.points.map((point) => <li key={point}><Check /> <span>{point}</span></li>)}</ul>
                 </motion.div>
@@ -837,7 +842,7 @@ function Portfolio() {
         <motion.div className="footer-main" variants={listStaggerVariants}>
           <motion.div variants={revealVariants}><motion.button className="brand footer-brand" type="button" whileHover={reducedMotion ? undefined : { y: -1 }} onClick={() => scrollTo('home')}>SBH<span>.</span></motion.button><p>{t.identity.title}<br />| {t.identity.roleLine}</p></motion.div>
           <motion.div variants={revealVariants}><h3>{t.footer.quickNavigation}</h3><div className="footer-links">{navItems.map(([, id]) => <motion.button type="button" key={id} whileHover={reducedMotion ? undefined : { x: 3 }} onClick={() => scrollTo(id)}>{t.navigation[id]}</motion.button>)}</div></motion.div>
-          <motion.div variants={revealVariants}><h3>{t.footer.profiles}</h3>{profileLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> {link.label || link.platform || t.contact.labels.github}</motion.a>)}{contactEmail && <motion.a href={`mailto:${contactEmail}`} whileHover={reducedMotion ? undefined : { x: 3 }}><Mail /> {t.contact.labels.email}</motion.a>}</motion.div>
+          <motion.div variants={revealVariants}><h3>{t.footer.profiles}</h3>{profileLinks.map((link) => <motion.a href={link.url} target="_blank" rel="noreferrer" key={link.id || link.url} whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> {link.label || link.platform || t.contact.labels.github}</motion.a>)}<motion.a href={ERKAB_WEBSITE_URL} target="_blank" rel="noopener noreferrer" whileHover={reducedMotion ? undefined : { x: 3 }}><ExternalLink /> Erkab Edtech</motion.a>{contactEmail && <motion.a href={`mailto:${contactEmail}`} whileHover={reducedMotion ? undefined : { x: 3 }}><Mail /> {t.contact.labels.email}</motion.a>}</motion.div>
         </motion.div>
         <motion.div className="footer-bottom" variants={revealVariants}><p>{t.footer.copyright.replace('{year}', copyrightYear)}</p></motion.div>
       </motion.footer>
