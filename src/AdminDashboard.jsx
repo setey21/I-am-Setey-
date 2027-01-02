@@ -3982,23 +3982,25 @@ export default function AdminDashboard() {
               )}
               {filteredProjects
                 .map((project) => (
-                  <div className={`admin-cv-row${editingProjectId === project.id ? ' is-expanded' : ''}`} key={project.id}>
-                    <div className="admin-cv-details">
-                      <strong>{project.title?.en || project.title}</strong>
-                      <div className="admin-lifecycle-badges">
-                        <span className="admin-lifecycle-badge is-saved">Saved</span>
-                        <span className={`admin-lifecycle-badge ${project.is_published ? 'is-published' : 'is-draft'}`}>
-                          {project.is_published ? 'Published' : 'Draft'}
-                        </span>
-                        {project.is_featured && <span className="admin-lifecycle-badge is-featured">Featured</span>}
+                  <article className="admin-project-entry" key={project.id}>
+                    <div className="admin-cv-row">
+                      <div className="admin-cv-details">
+                        <strong>{project.title?.en || project.title}</strong>
+                        <div className="admin-lifecycle-badges">
+                          <span className="admin-lifecycle-badge is-saved">Saved</span>
+                          <span className={`admin-lifecycle-badge ${project.is_published ? 'is-published' : 'is-draft'}`}>
+                            {project.is_published ? 'Published' : 'Draft'}
+                          </span>
+                          {project.is_featured && <span className="admin-lifecycle-badge is-featured">Featured</span>}
+                        </div>
+                        <span>{project.status}</span>
+                        {(project.media || []).length > 0 && <small>{project.media.length} screenshot{project.media.length === 1 ? '' : 's'}</small>}
                       </div>
-                      <span>{project.status}</span>
-                      {(project.media || []).length > 0 && <small>{project.media.length} screenshot{project.media.length === 1 ? '' : 's'}</small>}
-                    </div>
-                    <div className="admin-cv-actions">
-                      <button type="button" className="icon-button" aria-label={`Edit ${project.title?.en || project.title}`} onClick={() => startProjectEdit(project)}><Pencil /></button>
-                      <button type="button" className="icon-button" aria-label={`${project.is_published ? 'Unpublish' : 'Publish'} ${project.title?.en || project.title}`} onClick={() => requestProjectPublication(project)} disabled={busy}>{project.is_published ? <EyeOff /> : <Eye />}</button>
-                      <button type="button" className="icon-button" aria-label={`Delete ${project.title?.en || project.title}`} onClick={(event) => requestProjectDeletion(project, event)} disabled={busy || projectDeleteBusy}><Trash2 /></button>
+                      <div className="admin-cv-actions">
+                        <button type="button" className="icon-button" aria-label={`Edit ${project.title?.en || project.title}`} onClick={() => startProjectEdit(project)}><Pencil /></button>
+                        <button type="button" className="icon-button" aria-label={`${project.is_published ? 'Unpublish' : 'Publish'} ${project.title?.en || project.title}`} onClick={() => requestProjectPublication(project)} disabled={busy}>{project.is_published ? <EyeOff /> : <Eye />}</button>
+                        <button type="button" className="icon-button" aria-label={`Delete ${project.title?.en || project.title}`} onClick={(event) => requestProjectDeletion(project, event)} disabled={busy || projectDeleteBusy}><Trash2 /></button>
+                      </div>
                     </div>
                     {editingProjectId === project.id && (
                       <div className="admin-gallery-manager admin-project-gallery-panel">
@@ -4168,7 +4170,7 @@ export default function AdminDashboard() {
                       {project.media?.length > 0 && !project.media.some((media) => projectScreenshotMatchesFilters(media, galleryQuery, galleryStatusFilter))
                         && <p className="admin-empty-state">No screenshots match the current search and status filter.</p>}
                     </div>
-                  </div>
+                  </article>
                 ))}
               {projectPublicationCandidate && (
                 <div
