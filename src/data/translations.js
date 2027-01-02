@@ -314,6 +314,7 @@ export const translations = {
       quickNavigation: 'Quick navigation',
       profiles: 'Profiles',
       copyright: '© {year} Setey Brhaney Haftie. All rights reserved.',
+      erkabAcknowledgment: 'Erkab Skills Training helped me build practical full-stack web and mobile development skills. Congratulations and special thanks to Mr. Habibu (Co-founder), Ambelu Endalew (PhD Researcher), and Ashenafi Messle (Software Engineer) for their guidance and support.',
     },
   },
   am: {
@@ -632,6 +633,7 @@ export const translations = {
       quickNavigation: 'ፈጣን ዳሰሳ',
       profiles: 'መገለጫዎች',
       copyright: '© {year} በሰጠይ ብርሃነይ ሃፍቴ የተነደፈና የተገነባ።',
+      erkabAcknowledgment: 'Erkab Skills Training helped me build practical full-stack web and mobile development skills. Congratulations and special thanks to Mr. Habibu (Co-founder), Ambelu Endalew (PhD Researcher), and Ashenafi Messle (Software Engineer) for their guidance and support.',
     },
   },
   ti: {
@@ -950,6 +952,7 @@ export const translations = {
       quickNavigation: 'ቅልጡፍ ዳሰሳ',
       profiles: 'መገለጺታት',
       copyright: '© {year} ብሰጠይ ብርሃነይ ሃፍቴ ዝተነድፈን ዝተሃንጸን።',
+      erkabAcknowledgment: 'Erkab Skills Training helped me build practical full-stack web and mobile development skills. Congratulations and special thanks to Mr. Habibu (Co-founder), Ambelu Endalew (PhD Researcher), and Ashenafi Messle (Software Engineer) for their guidance and support.',
     },
   },
 }
@@ -1270,6 +1273,7 @@ const oromoOverrides = {
     quickNavigation: 'Navigeeshinii saffisaa',
     profiles: 'Profaayilota',
     copyright: '© {year} Kan qophaa’ee fi ijaarame Setey Brhaney Haftie. Mirgi hundi seeraan eegama.',
+    erkabAcknowledgment: 'Erkab Skills Training helped me build practical full-stack web and mobile development skills. Congratulations and special thanks to Mr. Habibu (Co-founder), Ambelu Endalew (PhD Researcher), and Ashenafi Messle (Software Engineer) for their guidance and support.',
   },
 }
 
