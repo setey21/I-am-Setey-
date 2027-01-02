@@ -7,9 +7,9 @@ export function normalizeTheme(value) {
 export function getInitialTheme(storage) {
   try {
     const savedTheme = (storage || globalThis.localStorage).getItem(THEME_STORAGE_KEY)
-    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light'
+    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'dark'
   } catch {
-    return 'light'
+    return 'dark'
   }
 }
 

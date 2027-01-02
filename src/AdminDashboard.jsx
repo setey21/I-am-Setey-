@@ -24,6 +24,11 @@ import {
   hasCertificateDelivery,
 } from './utils/certificationManagement'
 import { applyTheme, getInitialTheme, persistTheme } from './utils/theme'
+import {
+  blogMatchesLifecycle,
+  classifyAuditActivity,
+  projectMatchesLifecycle,
+} from './utils/contentLifecycle'
 import { LanguageSelector } from './i18n/LanguageContext'
 import { useLanguage } from './i18n/language'
 
@@ -208,11 +213,23 @@ export default function AdminDashboard() {
   const { language, setLanguage, t } = useLanguage()
   const adminCopy = t.pages.admin
   const [theme, setTheme] = useState(getInitialTheme)
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
   function toggleTheme() {
     const nextTheme = theme === 'dark' ? 'light' : 'dark'
     applyTheme(nextTheme)
     persistTheme(nextTheme)
     setTheme(nextTheme)
+  }
+
+  const refreshDashboard = async () => {
+    if (!hasAdminPermission(admin, 'dashboard.view')) return
+    try {
+      setDashboard(await adminApi.dashboard())
+    } catch (requestError) {
+      setError(requestError.message)
+    }
   }
   const [authStatus, setAuthStatus] = useState('checking')
   const [admin, setAdmin] = useState(null)
@@ -247,6 +264,7 @@ export default function AdminDashboard() {
   const [blogQuery, setBlogQuery] = useState('')
   const [blogStatusFilter, setBlogStatusFilter] = useState('all')
   const [blogCategoryFilter, setBlogCategoryFilter] = useState('all')
+  const [blogPublicationCandidate, setBlogPublicationCandidate] = useState(null)
   const [editingBlogId, setEditingBlogId] = useState(null)
   const [testimonials, setTestimonials] = useState([])
   const [testimonialQuery, setTestimonialQuery] = useState('')
@@ -278,6 +296,8 @@ export default function AdminDashboard() {
   const [projects, setProjects] = useState([])
   const [projectCategories, setProjectCategories] = useState([])
   const [projectQuery, setProjectQuery] = useState('')
+  const [projectLifecycleFilter, setProjectLifecycleFilter] = useState('all')
+  const [projectPublicationCandidate, setProjectPublicationCandidate] = useState(null)
   const [editingProjectId, setEditingProjectId] = useState(null)
   const [projectDeleteCandidate, setProjectDeleteCandidate] = useState(null)
   const [projectDeleteBusy, setProjectDeleteBusy] = useState(false)
@@ -945,6 +965,7 @@ export default function AdminDashboard() {
         ...items.filter((item) => item.id !== payload.item.id),
         itemWithDelivery,
       ].sort((left, right) => new Date(right.created_at) - new Date(left.created_at)))
+      await refreshDashboard()
       setEditingBlogId(null)
       formElement.reset()
       setSuccess(editingRecord
@@ -966,6 +987,7 @@ export default function AdminDashboard() {
     try {
       await adminApi.deleteBlogPost(item.id)
       setBlogPosts((items) => items.filter((record) => record.id !== item.id))
+      await refreshDashboard()
       if (editingBlogId === item.id) setEditingBlogId(null)
       setSuccess('Article deleted.')
     } catch (requestError) {
@@ -975,7 +997,13 @@ export default function AdminDashboard() {
     }
   }
 
-  const toggleBlogPublication = async (item) => {
+  const requestBlogPublication = (item) => {
+    setBlogPublicationCandidate(item)
+  }
+
+  const confirmBlogPublication = async () => {
+    const item = blogPublicationCandidate
+    if (!item || busy) return
     setBusy(true)
     setError('')
     setSuccess('')
@@ -995,7 +1023,9 @@ export default function AdminDashboard() {
       setBlogPosts((items) => items.map((record) => record.id === item.id
         ? { ...record, ...payload.item }
         : record))
+      await refreshDashboard()
       setSuccess(status === 'published' ? 'Article published.' : 'Article unpublished.')
+      setBlogPublicationCandidate(null)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -1306,11 +1336,14 @@ export default function AdminDashboard() {
         }
       }
       setProjects((await adminApi.projects()).items || [])
+      await refreshDashboard()
       formElement.reset()
       setProjectCoverFile(null)
       setProjectCoverPreviewFile(null)
       setProjectScreenshotFiles([])
-      setSuccess('Project created successfully!')
+      setSuccess(form.get('is_published') === 'on'
+        ? 'Project saved successfully and published.'
+        : 'Project saved successfully as a draft.')
       setError(screenshotErrors.length
         ? `The project was created, but some screenshots could not be added: ${screenshotErrors.join('; ')}`
         : '')
@@ -1327,7 +1360,9 @@ export default function AdminDashboard() {
         setProjectCoverPreviewFile(null)
         setProjectScreenshotFiles([])
         setProjectFormVisible(false)
-        setSuccess('Project created successfully!')
+        setSuccess(createdProject.is_published
+          ? 'Project saved successfully and published.'
+          : 'Project saved successfully as a draft.')
         setError(`The project was created, but the project list could not be refreshed: ${requestError.message}${screenshotErrors.length ? ` Screenshots not added: ${screenshotErrors.join('; ')}` : ''}`)
         requestAnimationFrame(() => projectListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
       } else {
@@ -1372,6 +1407,7 @@ export default function AdminDashboard() {
     try {
       const result = await adminApi.deleteProject(project.id)
       setProjects((items) => items.filter((item) => item.id !== project.id))
+      await refreshDashboard()
       if (editingProjectId === project.id) {
         setEditingProjectId(null)
         setEditingProjectOriginal(null)
@@ -1437,6 +1473,7 @@ export default function AdminDashboard() {
       await adminApi.updateProject(projectId, payload)
       projectUpdated = true
       setProjects((await adminApi.projects()).items || [])
+      await refreshDashboard()
       setEditingProjectId(null)
       setEditingProjectOriginal(null)
       setProjectEditCoverFile(null)
@@ -1465,13 +1502,22 @@ export default function AdminDashboard() {
     }
   }
 
-  const toggleProjectPublication = async (project) => {
+  const requestProjectPublication = (project) => {
+    setProjectPublicationCandidate(project)
+  }
+
+  const confirmProjectPublication = async () => {
+    const project = projectPublicationCandidate
+    if (!project || busy) return
     setBusy(true)
     setError('')
+    setSuccess('')
     try {
       await adminApi.updateProject(project.id, { is_published: !project.is_published })
       setProjects((await adminApi.projects()).items || [])
+      await refreshDashboard()
       setSuccess(project.is_published ? 'Project unpublished.' : 'Project published.')
+      setProjectPublicationCandidate(null)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -2768,17 +2814,12 @@ export default function AdminDashboard() {
       || (serviceStatusFilter === 'published' ? item.is_active : !item.is_active))
   })
   const filteredBlogPosts = blogPosts.filter((item) => {
-    const query = blogQuery.trim().toLocaleLowerCase()
-    const matchesQuery = !query || [
-      skillText(item.title),
-      item.slug,
-      skillText(item.excerpt),
-      skillText(item.body),
-    ].some((value) => String(value || '').toLocaleLowerCase().includes(query))
-    return matchesQuery
-      && (blogStatusFilter === 'all' || item.status === blogStatusFilter)
+    return blogMatchesLifecycle(item, blogQuery, blogStatusFilter)
       && (blogCategoryFilter === 'all' || item.category_id === blogCategoryFilter)
   })
+  const filteredProjects = projects.filter((project) => (
+    projectMatchesLifecycle(project, projectQuery, projectLifecycleFilter)
+  ))
   const filteredTestimonials = testimonials.filter((item) => {
     const query = testimonialQuery.trim().toLocaleLowerCase()
     const matchesQuery = !query || [
@@ -2804,19 +2845,62 @@ export default function AdminDashboard() {
           : !mediaIsPublished(item)))
   })
   const stats = dashboard?.stats
-  const statCards = stats ? [
-    { label: t.admin.tabs.projects, value: stats.projects, detail: `${stats.published_projects} ${t.admin.stats.published} · ${stats.draft_projects} ${t.admin.stats.drafts}` },
-    { label: t.admin.tabs.skills, value: stats.skills, detail: `${stats.skill_categories} ${t.admin.stats.categories}` },
-    { label: t.admin.tabs.education, value: stats.education },
-    { label: t.admin.tabs.experience, value: stats.experience },
-    { label: t.admin.tabs.certifications, value: stats.certifications },
-    { label: t.admin.tabs.services, value: stats.services },
-    { label: t.admin.stats.blogPosts, value: stats.blog_posts, detail: `${stats.published_blog_posts} ${t.admin.stats.published} · ${stats.draft_blog_posts} ${t.admin.stats.drafts}` },
-    { label: t.admin.stats.contactMessages, value: stats.contacts, detail: `${stats.unread_contacts} ${t.admin.stats.new}` },
-    { label: t.admin.stats.mediaAssets, value: stats.media },
-    { label: t.admin.stats.publishedCvs, value: stats.published_cvs },
-    { label: t.admin.stats.unreadNotifications, value: stats.unread_notifications },
+  const dashboardSections = stats ? [
+    {
+      title: 'Project Overview',
+      tab: 'projects',
+      cards: [
+        { label: 'Total Projects', value: stats.projects, detail: 'Persisted project records' },
+        { label: 'Saved Projects', value: stats.projects, detail: 'Successfully saved in the database' },
+        { label: 'Published Projects', value: stats.published_projects, detail: 'Publicly available' },
+        { label: 'Draft Projects', value: stats.draft_projects, detail: 'Saved but unpublished' },
+        { label: 'Featured Projects', value: stats.featured_projects ?? 0, detail: 'Independent featured designation' },
+      ],
+    },
+    {
+      title: 'Blog Overview',
+      tab: 'blog',
+      cards: [
+        { label: 'Total Blog Posts', value: stats.blog_posts, detail: 'All saved articles' },
+        { label: 'Saved Blog Posts', value: stats.blog_posts, detail: 'Successfully persisted articles' },
+        { label: 'Published Blog Posts', value: stats.published_blog_posts, detail: 'Status published with publication date' },
+        { label: 'Draft Blog Posts', value: stats.draft_blog_posts, detail: 'Status draft' },
+      ],
+    },
+    {
+      title: 'Content Overview',
+      tab: null,
+      cards: [
+        { label: 'Skills', value: stats.skills, detail: 'Total skill records' },
+        { label: 'Services', value: stats.services, detail: 'Total service records' },
+        { label: 'Education', value: stats.education, detail: 'Total education records' },
+        { label: 'Experience', value: stats.experience, detail: 'Total experience records' },
+        { label: 'Certifications', value: stats.certifications, detail: 'Total certification records' },
+        { label: 'Testimonials', value: stats.testimonials ?? 0, detail: 'Total testimonial records' },
+      ],
+    },
+    {
+      title: 'Communication Overview',
+      tab: 'contacts',
+      cards: [
+        { label: 'Total Messages', value: stats.contacts, detail: 'All received messages' },
+        { label: 'Unread Messages', value: stats.unread_contacts, detail: 'Status: new' },
+        { label: 'Read Messages', value: stats.read_contacts ?? 0, detail: 'Status: not new' },
+      ],
+    },
   ] : []
+  const recentActivitySections = ['created', 'updated', 'published', 'unpublished'].map((category) => ({
+    category,
+    label: {
+      created: 'Recently Created',
+      updated: 'Recently Updated',
+      published: 'Recently Published',
+      unpublished: 'Recently Unpublished',
+    }[category],
+    items: (dashboard?.activity || [])
+      .filter((item) => classifyAuditActivity(item.action, item.entity_type) === category)
+      .slice(0, 5),
+  }))
   const greeting = DASHBOARD_RENDERED_AT.getHours() < 12
     ? t.admin.greeting.morning
     : DASHBOARD_RENDERED_AT.getHours() < 18
@@ -2892,15 +2976,29 @@ export default function AdminDashboard() {
                 )}
               </section>
 
-              <section className="admin-stat-grid" aria-label={adminCopy.statistics}>
-                {statCards.map((item) => (
-                  <article className="admin-stat" key={item.label}>
-                    <span>{item.label}</span>
-                    <strong>{item.value ?? 0}</strong>
-                    {item.detail && <small>{item.detail}</small>}
-                  </article>
+              <div className="admin-lifecycle-overview" aria-label={adminCopy.statistics}>
+                {dashboardSections.map((section) => (
+                  <section className="admin-lifecycle-section" key={section.title}>
+                    <div className="admin-card-heading">
+                      <div><p className="eyebrow">Dashboard</p><h2>{section.title}</h2></div>
+                      {section.tab && (
+                        <button type="button" className="admin-row-action" onClick={() => selectTab(section.tab)}>
+                          Manage
+                        </button>
+                      )}
+                    </div>
+                    <div className="admin-lifecycle-cards">
+                      {section.cards.map((item) => (
+                        <article className="admin-lifecycle-card" key={item.label}>
+                          <span>{item.label}</span>
+                          <strong>{item.value ?? 0}</strong>
+                          <small>{item.detail}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
                 ))}
-              </section>
+              </div>
 
               <div className="admin-overview-columns">
                 <section className="admin-overview-card">
@@ -2991,22 +3089,29 @@ export default function AdminDashboard() {
 
                 <section className="admin-overview-card">
                   <div className="admin-card-heading">
-                    <div><p className="eyebrow">{adminCopy.auditLog}</p><h2>{adminCopy.recentActivity}</h2></div>
+                    <div><p className="eyebrow">{adminCopy.auditLog}</p><h2>Recent Activity</h2></div>
                   </div>
-                  {dashboard.activity?.length ? (
-                    <div className="admin-activity-list">
-                      {dashboard.activity.map((item) => (
-                        <article className="admin-activity-row" key={item.id}>
-                          <span className="admin-activity-marker" aria-hidden="true" />
-                          <div>
-                            <strong>{item.action.replace(/[._]/g, ' ')}</strong>
-                            <p>{item.entity_type || 'system'} · {item.actor || 'Administrator'}</p>
+                  <div className="admin-recent-activity-grid">
+                    {recentActivitySections.map((section) => (
+                      <article className="admin-recent-activity-column" key={section.category}>
+                        <h3>{section.label}</h3>
+                        {section.items.length ? (
+                          <div className="admin-activity-list">
+                            {section.items.map((item) => (
+                              <div className="admin-activity-row" key={item.id}>
+                                <span className="admin-activity-marker" aria-hidden="true" />
+                                <div>
+                                  <strong>{item.action.replace(/[._]/g, ' ')}</strong>
+                                  <p>{item.entity_type || 'system'} · {item.actor || 'Administrator'}</p>
+                                </div>
+                                <time dateTime={item.created_at}>{formatAuditTimestamp(item.created_at)}</time>
+                              </div>
+                            ))}
                           </div>
-                          <time dateTime={item.created_at}>{formatAuditTimestamp(item.created_at)}</time>
-                        </article>
-                      ))}
-                    </div>
-                  ) : <p className="admin-empty-state">{adminCopy.noRecentActivity}</p>}
+                        ) : <p className="admin-empty-state">No verified activity.</p>}
+                      </article>
+                    ))}
+                  </div>
                 </section>
               </div>
             </div>
@@ -3202,7 +3307,7 @@ export default function AdminDashboard() {
               {contentModuleErrors.blog && <p className="admin-error" role="alert">{contentModuleErrors.blog} <button type="button" className="admin-row-action" onClick={() => reloadContentModule('blog')}>Retry</button></p>}
               <div className="admin-record-filters">
                 <label><Search aria-hidden="true" /><input type="search" value={blogQuery} onChange={(event) => setBlogQuery(event.target.value)} placeholder="Search title, slug, or content" aria-label="Search blog articles" /></label>
-                <label><span>Publication</span><select value={blogStatusFilter} onChange={(event) => setBlogStatusFilter(event.target.value)}><option value="all">All articles</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+                <label><span>Lifecycle</span><select value={blogStatusFilter} onChange={(event) => setBlogStatusFilter(event.target.value)}><option value="all">All</option><option value="saved">Saved</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
                 <label><span>Category</span><select value={blogCategoryFilter} onChange={(event) => setBlogCategoryFilter(event.target.value)}><option value="all">All categories</option>{blogCategories.map((category) => <option key={category.id} value={category.id}>{skillText(category.name) || category.slug}</option>)}</select></label>
               </div>
               <div className="admin-skill-table-wrap">
@@ -3213,13 +3318,20 @@ export default function AdminDashboard() {
                       <tr key={item.id}>
                         <td><strong>{skillText(item.title)}</strong><small>/{item.slug}</small><small>{skillText(item.excerpt)}</small></td>
                         <td>{skillText(item.category_name) || '—'}</td>
-                        <td><span className={`admin-skill-status${item.status === 'published' && item.published_at ? ' is-published' : ''}`}>{item.status === 'published' && !item.published_at ? 'Published · not visible' : item.status}</span></td>
+                        <td>
+                          <div className="admin-lifecycle-badges">
+                            <span className="admin-lifecycle-badge is-saved">Saved</span>
+                            {item.status === 'published' && item.published_at
+                              ? <span className="admin-lifecycle-badge is-published">Published</span>
+                              : <span className="admin-lifecycle-badge is-draft">{item.status === 'archived' ? 'Archived' : 'Draft'}</span>}
+                          </div>
+                        </td>
                         <td>{item.published_at ? new Date(item.published_at).toLocaleDateString() : '—'}</td>
                         <td><div className="admin-skill-actions">
                           <button type="button" className="admin-row-action" onClick={() => setContentPreview({ type: 'blog', title: skillText(item.title), description: skillText(item.excerpt), body: skillText(item.body), image: item.cover_url || '' })}><Eye /> Preview</button>
                           {item.status === 'published' && item.published_at && <a className="admin-row-action" href={`/blog/${encodeURIComponent(item.slug)}`} target="_blank" rel="noopener noreferrer"><ExternalLink /> Public</a>}
                           <button type="button" className="admin-row-action" onClick={() => setEditingBlogId(item.id)} disabled={busy}><Pencil /> Edit</button>
-                          <button type="button" className="admin-row-action" onClick={() => toggleBlogPublication(item)} disabled={busy}>{item.status === 'published' && item.published_at ? 'Unpublish' : 'Publish'}</button>
+                          <button type="button" className="admin-row-action" onClick={() => requestBlogPublication(item)} disabled={busy}>{item.status === 'published' && item.published_at ? 'Unpublish' : 'Publish'}</button>
                           <button type="button" className="admin-row-action is-danger" onClick={() => deleteBlogPost(item)} disabled={busy}><Trash2 /> Delete</button>
                         </div></td>
                       </tr>
@@ -3229,6 +3341,34 @@ export default function AdminDashboard() {
                 </table>
               </div>
             </div>
+          </div>
+        )}
+
+        {blogPublicationCandidate && (
+          <div
+            className="admin-project-delete-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setBlogPublicationCandidate(null)
+            }}
+          >
+            <section className="admin-project-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="blog-publication-title" aria-describedby="blog-publication-description" aria-busy={busy}>
+              <p className="eyebrow">Publication status</p>
+              <h2 id="blog-publication-title">
+                {blogPublicationCandidate.status === 'published' && blogPublicationCandidate.published_at ? 'Unpublish' : 'Publish'} {skillText(blogPublicationCandidate.title) || 'this article'}?
+              </h2>
+              <p id="blog-publication-description">
+                {blogPublicationCandidate.status === 'published' && blogPublicationCandidate.published_at
+                  ? 'The article will remain saved as a draft and will no longer be publicly available.'
+                  : 'Publishing will save the published status and set the publication date through the existing backend API.'}
+              </p>
+              {busy && <p role="status">Updating publication…</p>}
+              <div className="admin-project-delete-actions">
+                <button type="button" className="button button-secondary" onClick={() => setBlogPublicationCandidate(null)} disabled={busy}>Cancel</button>
+                <button type="button" className="button" onClick={confirmBlogPublication} disabled={busy}>
+                  {busy ? 'Saving…' : (blogPublicationCandidate.status === 'published' && blogPublicationCandidate.published_at ? 'Unpublish article' : 'Publish article')}
+                </button>
+              </div>
+            </section>
           </div>
         )}
 
@@ -3649,7 +3789,18 @@ export default function AdminDashboard() {
                   requestAnimationFrame(() => projectFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
                 }}><Plus /> {adminCopy.addProject}</button>}
               </div>
-              <label className="admin-skill-search"><Search /><input value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder={adminCopy.searchProjects} aria-label={adminCopy.searchProjects} /></label>
+              <div className="admin-record-filters admin-lifecycle-filters">
+                <label className="admin-skill-search"><Search /><input value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder={adminCopy.searchProjects} aria-label={adminCopy.searchProjects} /></label>
+                <label><span>Lifecycle</span>
+                  <select value={projectLifecycleFilter} onChange={(event) => setProjectLifecycleFilter(event.target.value)}>
+                    <option value="all">All</option>
+                    <option value="saved">Saved</option>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="featured">Featured</option>
+                  </select>
+                </label>
+              </div>
               {editingProjectId && (
                 <form className="admin-editor admin-cv-edit admin-project-editor" onSubmit={saveProjectEdit} aria-busy={busy}>
                   <nav className="admin-project-breadcrumbs" aria-label={t.admin.sectionsLabel}>
@@ -3829,18 +3980,24 @@ export default function AdminDashboard() {
                   </footer>
                 </form>
               )}
-              {projects
-                .filter((project) => !projectQuery.trim() || JSON.stringify(project).toLowerCase().includes(projectQuery.trim().toLowerCase()))
+              {filteredProjects
                 .map((project) => (
-                  <div className="admin-cv-row" key={project.id}>
+                  <div className={`admin-cv-row${editingProjectId === project.id ? ' is-expanded' : ''}`} key={project.id}>
                     <div className="admin-cv-details">
                       <strong>{project.title?.en || project.title}</strong>
-                      <span>{project.status} · {project.is_published ? 'Published' : 'Draft'}</span>
+                      <div className="admin-lifecycle-badges">
+                        <span className="admin-lifecycle-badge is-saved">Saved</span>
+                        <span className={`admin-lifecycle-badge ${project.is_published ? 'is-published' : 'is-draft'}`}>
+                          {project.is_published ? 'Published' : 'Draft'}
+                        </span>
+                        {project.is_featured && <span className="admin-lifecycle-badge is-featured">Featured</span>}
+                      </div>
+                      <span>{project.status}</span>
                       {(project.media || []).length > 0 && <small>{project.media.length} screenshot{project.media.length === 1 ? '' : 's'}</small>}
                     </div>
                     <div className="admin-cv-actions">
                       <button type="button" className="icon-button" aria-label={`Edit ${project.title?.en || project.title}`} onClick={() => startProjectEdit(project)}><Pencil /></button>
-                      <button type="button" className="icon-button" aria-label={`${project.is_published ? 'Unpublish' : 'Publish'} ${project.title?.en || project.title}`} onClick={() => toggleProjectPublication(project)}>{project.is_published ? <EyeOff /> : <Eye />}</button>
+                      <button type="button" className="icon-button" aria-label={`${project.is_published ? 'Unpublish' : 'Publish'} ${project.title?.en || project.title}`} onClick={() => requestProjectPublication(project)} disabled={busy}>{project.is_published ? <EyeOff /> : <Eye />}</button>
                       <button type="button" className="icon-button" aria-label={`Delete ${project.title?.en || project.title}`} onClick={(event) => requestProjectDeletion(project, event)} disabled={busy || projectDeleteBusy}><Trash2 /></button>
                     </div>
                     {editingProjectId === project.id && (
@@ -4013,6 +4170,33 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 ))}
+              {projectPublicationCandidate && (
+                <div
+                  className="admin-project-delete-backdrop"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) setProjectPublicationCandidate(null)
+                  }}
+                >
+                  <section className="admin-project-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="project-publication-title" aria-describedby="project-publication-description" aria-busy={busy}>
+                    <p className="eyebrow">Publication status</p>
+                    <h2 id="project-publication-title">
+                      {projectPublicationCandidate.is_published ? 'Unpublish' : 'Publish'} {skillText(projectPublicationCandidate.title) || 'this project'}?
+                    </h2>
+                    <p id="project-publication-description">
+                      {projectPublicationCandidate.is_published
+                        ? 'The project will remain saved but will no longer be publicly available.'
+                        : 'The project is already saved. Publishing will make it publicly available through the portfolio API.'}
+                    </p>
+                    {busy && <p role="status">{projectPublicationCandidate.is_published ? 'Unpublishing…' : 'Publishing…'}</p>}
+                    <div className="admin-project-delete-actions">
+                      <button type="button" className="button button-secondary" onClick={() => setProjectPublicationCandidate(null)} disabled={busy}>Cancel</button>
+                      <button type="button" className="button" onClick={confirmProjectPublication} disabled={busy}>
+                        {busy ? 'Saving…' : (projectPublicationCandidate.is_published ? 'Unpublish project' : 'Publish project')}
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              )}
               {projectDeleteCandidate && (
                 <div
                   className="admin-project-delete-backdrop"

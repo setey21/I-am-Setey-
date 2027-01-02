@@ -22,16 +22,16 @@ const contrastRatio = (foreground, background) => {
     / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
 }
 
-test('uses only valid saved theme values and defaults to light', () => {
+test('uses only valid saved theme values and defaults to dark', () => {
   const saved = (value) => ({ getItem: (key) => key === THEME_STORAGE_KEY ? value : null })
-  assert.equal(getInitialTheme(saved(null)), 'light')
+  assert.equal(getInitialTheme(saved(null)), 'dark')
   assert.equal(getInitialTheme(saved('dark')), 'dark')
   assert.equal(getInitialTheme(saved('light')), 'light')
-  assert.equal(getInitialTheme(saved('invalid')), 'light')
+  assert.equal(getInitialTheme(saved('invalid')), 'dark')
 })
 
-test('localStorage failures do not prevent the light theme from rendering', () => {
-  assert.equal(getInitialTheme({ getItem() { throw new Error('blocked') } }), 'light')
+test('localStorage failures do not prevent the dark theme from rendering', () => {
+  assert.equal(getInitialTheme({ getItem() { throw new Error('blocked') } }), 'dark')
   assert.equal(persistTheme('dark', { setItem() { throw new Error('blocked') } }), false)
 })
 
@@ -72,7 +72,10 @@ test('persists and applies one normalized theme preference', () => {
 
 test('runs the saved-theme initializer before the Vite application and never checks OS theme', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
-  assert.match(html, /<html lang="en" data-theme="light">/)
+  assert.match(html, /<html lang="en" data-theme="dark">/)
+  assert.match(html, /var theme = 'dark';/)
+  assert.match(html, /savedTheme === 'light' \? 'light' : 'dark'/)
+  assert.match(html, /catch \{\s*theme = 'dark';/)
   assert.ok(html.indexOf("localStorage.getItem('theme')") < html.indexOf('<script type="module"'))
   assert.doesNotMatch(html, /matchMedia|prefers-color-scheme/)
 })

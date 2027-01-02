@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,11 +23,12 @@
     <script>
       (function () {
         var root = document.documentElement;
-        var theme = 'light';
+        var theme = 'dark';
         try {
-          theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+          var savedTheme = localStorage.getItem('theme');
+          theme = savedTheme === 'light' ? 'light' : 'dark';
         } catch {
-          theme = 'light';
+          theme = 'dark';
         }
         root.dataset.theme = theme;
         root.classList.toggle('dark', theme === 'dark');
